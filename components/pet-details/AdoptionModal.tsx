@@ -157,7 +157,7 @@ const AdoptionModal = ({
             </div>
             <div>
               <label className={labelClass}>Mobile Number</label>
-              <input type="tel" name="mobile_number" value={formData.mobile_number} onChange={handleChange} className={inputClass} placeholder="+91 99999 99999" />
+              <input type="tel" name="mobile_number" value={formData.mobile_number} onChange={handleChange} className={inputClass} placeholder="+63 9234567890" />
             </div>
           </div>
 
