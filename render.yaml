@@ -1,0 +1,17 @@
+# Optional Render Blueprint (Dashboard > New > Blueprint).
+# The same values can be typed in by hand under New > Web Service.
+services:
+  - type: web
+    name: pet-adoption-web
+    runtime: node
+    plan: free
+    region: singapore
+    branch: main
+    buildCommand: npm install && npm run build
+    startCommand: npm run start
+    envVars:
+      # Render asks for these values; they are never stored in the repository.
+      - key: NEXT_PUBLIC_SUPABASE_URL
+        sync: false
+      - key: NEXT_PUBLIC_SUPABASE_ANON_KEY
+        sync: false

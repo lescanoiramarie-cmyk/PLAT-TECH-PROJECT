@@ -1,0 +1,270 @@
+/* Fonts loaded via next/font in layout.tsx for optimal performance */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --canvas: 255 248 240;
+    --surface: 255 255 255;
+    --ink: 45 52 54;
+    --coral-text: 212 87 42;
+    --coral-fill: 255 127 80;
+    --coral-action: 212 87 42;
+    --teal-text: 14 126 119;
+    --teal-fill: 32 178 170;
+    --teal-action: 14 126 119;
+    --gray-50: 249 250 251;
+    --gray-100: 243 244 246;
+    --gray-200: 229 231 235;
+    --gray-300: 209 213 219;
+    --gray-400: 156 163 175;
+    --gray-500: 107 114 128;
+    --gray-600: 75 85 99;
+    --gray-700: 55 65 81;
+    --gray-800: 31 41 55;
+    --gray-900: 17 24 39;
+    --gray-950: 3 7 18;
+    --background: 0 0% 100%;
+    --foreground: 222.2 84% 4.9%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 222.2 84% 4.9%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 222.2 84% 4.9%;
+
+    --primary: 17 100% 66%;
+    /* Coral #FF7F50 */
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 173 70% 41%;
+    /* Teal #20B2AA */
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 210 40% 96.1%;
+    --muted-foreground: 215.4 16.3% 46.9%;
+
+    --accent: 48 100% 50%;
+    /* Sunshine Yellow #FFD700 */
+    --accent-foreground: 222.2 47.4% 11.2%;
+
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 210 40% 98%;
+
+    --border: 214.3 31.8% 91.4%;
+    --input: 214.3 31.8% 91.4%;
+    --ring: 17 100% 66%;
+
+    --radius: 1rem;
+    --sidebar-width: 0px;
+  }
+
+  .dark {
+    color-scheme: dark;
+    --canvas: 25 20 17;
+    --surface: 36 29 24;
+    --ink: 244 232 221;
+    --coral-text: 255 163 111;
+    --coral-fill: 189 75 36;
+    --coral-action: 189 75 36;
+    --teal-text: 114 207 190;
+    --teal-fill: 20 110 100;
+    --teal-action: 20 110 100;
+    --gray-50: 39 32 27;
+    --gray-100: 48 39 32;
+    --gray-200: 69 55 45;
+    --gray-300: 105 86 70;
+    --gray-400: 170 149 131;
+    --gray-500: 188 167 148;
+    --gray-600: 205 185 167;
+    --gray-700: 223 205 188;
+    --gray-800: 238 221 205;
+    --gray-900: 247 235 223;
+    --gray-950: 255 247 239;
+    --background: 23 19% 8%;
+    --foreground: 29 51% 91%;
+    --card: 25 20% 12%;
+    --card-foreground: 29 51% 91%;
+    --popover: 25 20% 12%;
+    --popover-foreground: 29 51% 91%;
+    --primary: 22 100% 72%;
+    --primary-foreground: 23 19% 8%;
+    --secondary: 169 49% 63%;
+    --secondary-foreground: 23 19% 8%;
+    --muted: 26 20% 17%;
+    --muted-foreground: 29 23% 70%;
+    --accent: 28 29% 23%;
+    --accent-foreground: 29 51% 91%;
+    --border: 27 21% 22%;
+    --input: 27 21% 22%;
+    --ring: 22 100% 72%;
+  }
+}
+
+.dark .prose {
+  --tw-prose-body: rgb(var(--gray-600));
+  --tw-prose-headings: rgb(var(--ink));
+  --tw-prose-links: rgb(var(--teal-text));
+  --tw-prose-bold: rgb(var(--ink));
+  --tw-prose-counters: rgb(var(--gray-500));
+  --tw-prose-bullets: rgb(var(--gray-400));
+  --tw-prose-hr: rgb(var(--gray-200));
+  --tw-prose-quotes: rgb(var(--ink));
+  --tw-prose-quote-borders: rgb(var(--gray-300));
+  --tw-prose-code: rgb(var(--ink));
+  --tw-prose-pre-bg: rgb(var(--canvas));
+}
+
+.comment-submit { background: #bd4b24; color: white; }
+.comment-submit:hover:not(:disabled) { background: #a33d1b; }
+.comment-submit:disabled { background: rgb(var(--gray-100)); color: rgb(var(--gray-500)); }
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-playful-cream text-playful-text font-sans antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  :where(a, button, input, select, textarea):focus-visible {
+    outline: 2px solid theme('colors.playful.teal-text');
+    outline-offset: 3px;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    @apply font-heading font-bold;
+  }
+}
+
+@layer utilities {
+  .text-shadow-sm {
+    text-shadow: 2px 2px 0px rgba(0, 0, 0, 0.1);
+  }
+
+  .blob-shape {
+    border-radius: 60% 40% 30% 70% / 60% 30% 70% 40%;
+  }
+
+  /* Mobile App Utilities */
+  .tap-transparent {
+    -webkit-tap-highlight-color: transparent;
+  }
+  
+  .hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+  .hide-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .pb-safe {
+    padding-bottom: env(safe-area-inset-bottom, 20px);
+  }
+  .pt-safe {
+    padding-top: env(safe-area-inset-top, 20px);
+  }
+
+  /* Physical feel for buttons */
+  .active-scale {
+    @apply active:scale-95 transition-transform duration-100;
+  }
+}
+
+.playful-transition {
+  @apply transition-[background-color,border-color,color,opacity,box-shadow,transform] duration-200;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+.hover-lift {
+  @apply hover:-translate-y-0.5 hover:shadow-md transition-[transform,box-shadow] duration-200;
+  transition-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+
+/* Global mobile resets */
+@media (max-width: 1024px) {
+  * {
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    overscroll-behavior-y: none; /* Prevent bounce on mobile */
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Reserve space for lazy-loaded bottom nav to prevent CLS */
+@media (max-width: 1023px) {
+  main {
+    /* Bottom nav is 64px + safe area. pb-20 (80px) already handles this in LayoutShell */
+  }
+}
+
+/* Reserve space for lazy-loaded sidebar to prevent CLS */
+@media (min-width: 1024px) {
+  :root {
+    --sidebar-width: 260px; /* Matches default non-collapsed sidebar */
+  }
+}
+
+/* Sidebar slide-in animation */
+@keyframes slide-in-left {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+.animate-slide-in-left {
+  animation: slide-in-left 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Auth modal: strip full-page wrappers from LoginForm/SignupForm */
+.auth-modal-content > div {
+  min-height: auto !important;
+  padding-top: 0 !important;
+  padding-bottom: 1rem !important;
+  background: transparent !important;
+}
+.auth-modal-content > div > div {
+  max-width: 100% !important;
+}
+/* Hide the header (paw icon, title, subtitle) inside modal — the tabs handle it */
+.auth-modal-content > div > div > .text-center:first-child {
+  display: none;
+}
+/* Strip shadow/border from the card — modal itself is the card */
+.auth-modal-content > div > div > .bg-white {
+  box-shadow: none !important;
+  border: none !important;
+  border-radius: 0 !important;
+  padding-left: 1.5rem !important;
+  padding-right: 1.5rem !important;
+}
+
