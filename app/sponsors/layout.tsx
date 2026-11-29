@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Our Sponsors | AdoptDontShop',
+  title: 'Our Sponsors',
   description: 'Meet the generous sponsors and partners who help us connect pets with loving families.',
 };
 

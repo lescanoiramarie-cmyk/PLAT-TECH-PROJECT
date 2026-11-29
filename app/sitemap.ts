@@ -1,7 +1,8 @@
 import type { MetadataRoute } from 'next';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { BROWSE_PAGE_SIZE, getBrowsePageHref } from '@/lib/browse-pagination';
-import { PUBLIC_CONTENT_REVIEWED } from '@/lib/site';
+import { PUBLIC_CONTENT_REVIEWED, SITE_URL } from '@/lib/site';
+import { ADOPTABLE_PET_STATUSES } from '@/lib/adoption';
 
 // Top Indian cities for SEO landing pages
 const CITY_SLUGS = [
@@ -11,7 +12,7 @@ const CITY_SLUGS = [
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const supabase = await createServerSupabaseClient();
-    const baseUrl = 'https://adoptdontshop.xyz';
+    const baseUrl = SITE_URL;
 
     // Static pages (only include canonical URLs, not redirect sources)
     const staticPages = [
@@ -29,7 +30,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const { count: availablePetCount } = await supabase
         .from('pet_listings')
         .select('id', { count: 'exact', head: true })
-        .eq('status', 'available');
+        .in('status', [...ADOPTABLE_PET_STATUSES]);
 
     const browsePageCount = Math.ceil((availablePetCount ?? 0) / BROWSE_PAGE_SIZE);
     const browsePagePages = Array.from(
@@ -55,7 +56,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     const { data: pets } = await supabase
         .from('pet_listings')
         .select('slug, updated_at')
-        .eq('status', 'available');
+        .in('status', [...ADOPTABLE_PET_STATUSES]);
 
     const petPages = (pets || []).map(pet => ({
         url: `${baseUrl}/pet/${pet.slug}`,

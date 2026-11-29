@@ -47,7 +47,7 @@ const OurStoryWidget = () => {
                                     Every pet deserves a <br className="hidden md:block" /><span className="text-playful-coral-text">second chance</span>.
                                 </h2>
                                 <p className="text-lg md:text-2xl text-gray-500 font-medium leading-relaxed mb-8 font-heading">
-                                    Founded in 2025, Adopt Don't Shop was born from a simple belief: that no animal should be left behind. We connect stray and rescue animals with loving, forever families.
+                                    Pawdoption is based on Adopt Don't Shop, founded in 2025 and born from a simple belief: that no animal should be left behind. We connect stray and rescue animals with loving, forever families.
                                 </p>
                                 <Link
                                     href="/about"

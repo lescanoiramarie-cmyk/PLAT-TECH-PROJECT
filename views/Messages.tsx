@@ -4,44 +4,56 @@ import { useEffect } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { ArrowLeft, Loader2, MessageCircle } from 'lucide-react';
-import { useConversations, useConversationMessages, useSendMessage, useStartConversation, useMessageRealtime, useMarkAsRead } from '@/hooks/useMessages';
-import { isMemberId, useMessageMember } from '@/hooks/useMessageMembers';
+import { useConversations, useConversationMessages, useSendMessage, useStartConversation, useStartSupportConversation, useMessageRealtime, useMarkAsRead, SUPPORT_NAME } from '@/hooks/useMessages';
+import { isMemberId, useMessageMember, type MessageMember } from '@/hooks/useMessageMembers';
 import { useAuth } from '@/contexts/AuthContext';
 import MessageSidebar from '@/components/messaging/MessageSidebar';
 import MessageThread from '@/components/messaging/MessageThread';
 import PawprintLoader from '@/components/ui/PawprintLoader';
 
+// Stands for the admin team while a support conversation does not exist yet
+const SUPPORT_RECIPIENT: MessageMember = { id: '', display_name: SUPPORT_NAME, username: null, avatar_url: null };
+
 export default function Messages() {
     const searchParams = useSearchParams();
     const requestedConversation = searchParams.get('conversation');
     const recipientId = searchParams.get('to') || '';
+    const wantsSupport = searchParams.get('support') === '1';
+    const about = (searchParams.get('about') || '').slice(0, 100);
     const router = useRouter();
-    const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+    const { user, isAdmin, isAuthenticated, isLoading: authLoading } = useAuth();
     const conversationsQuery = useConversations();
     const conversations = conversationsQuery.data ?? [];
     const selectedConversation = requestedConversation
         ? conversations.find(conversation => conversation.id === requestedConversation) ?? null
-        : conversations.find(conversation => recipientId && conversation.participant_ids.includes(recipientId)) ?? null;
+        : wantsSupport ? conversations.find(conversation => conversation.is_support) ?? null
+        : conversations.find(conversation => recipientId && !conversation.is_support && conversation.participant_ids.includes(recipientId)) ?? null;
     const selectedId = selectedConversation?.id ?? null;
     const recipientQuery = useMessageMember(recipientId, !conversationsQuery.isLoading && !conversationsQuery.isError && !selectedConversation);
-    const recipient = !selectedConversation ? recipientQuery.data ?? null : null;
+    const recipient = selectedConversation ? null : wantsSupport ? SUPPORT_RECIPIENT : recipientQuery.data ?? null;
     const { data: messages = [], isLoading: messagesLoading } = useConversationMessages(selectedId);
     const sendMessage = useSendMessage();
     const startConversation = useStartConversation();
+    const startSupport = useStartSupportConversation();
     useMessageRealtime(selectedId);
     const markAsRead = useMarkAsRead();
     useEffect(() => {
         if (selectedId) markAsRead(selectedId);
-    }, [selectedId, markAsRead]);
+    }, [selectedId, messages.length, markAsRead]);
 
     const selectConversation = (id: string) => router.replace(`/messages?conversation=${encodeURIComponent(id)}`);
     const selectMember = (id: string) => router.replace(`/messages?to=${encodeURIComponent(id)}`);
+    const selectSupport = () => router.replace('/messages?support=1');
     const back = () => router.replace('/messages');
-    const showThread = !!(requestedConversation || recipientId);
+    const showThread = !!(requestedConversation || recipientId || wantsSupport);
 
     async function send(content: string) {
         if (selectedId) {
             await sendMessage.mutateAsync({ conversationId: selectedId, content });
+        } else if (wantsSupport) {
+            const id = await startSupport.mutateAsync(content);
+            await conversationsQuery.refetch();
+            selectConversation(id);
         } else if (recipient) {
             const id = await startConversation.mutateAsync({ recipientId: recipient.id, initialMessage: content });
             // Refresh the list before selecting the new conversation. Opening a draft
@@ -56,7 +68,8 @@ export default function Messages() {
     if (authLoading) return <PawprintLoader fullScreen size="lg" message="Loading messages..." />;
     if (!isAuthenticated) {
         const destination = requestedConversation ? `/messages?conversation=${encodeURIComponent(requestedConversation)}`
-            : recipientId ? `/messages?to=${encodeURIComponent(recipientId)}` : '/messages';
+            : recipientId ? `/messages?to=${encodeURIComponent(recipientId)}`
+                : wantsSupport ? `/messages?support=1${about ? `&about=${encodeURIComponent(about)}` : ''}` : '/messages';
         return <div className="mx-auto flex min-h-[70vh] max-w-lg items-center px-4 py-12">
             <section className="w-full rounded-2xl border border-gray-100 bg-white p-8 text-center">
                 <MessageCircle aria-hidden="true" className="mx-auto mb-4 h-9 w-9 text-playful-coral-text" />
@@ -77,11 +90,12 @@ export default function Messages() {
     else if (recipientQuery.isError) { status = 'Could not load this member.'; retry = () => { recipientQuery.refetch(); }; }
     else if (!waiting && recipientId && !selectedConversation && !recipient) status = 'This member is unavailable.';
 
-    return <div className="fixed bottom-0 right-0 top-0 z-10 flex min-w-0 flex-col bg-white pb-20 pt-14 lg:pb-0 lg:pt-0" style={{ left: 'var(--sidebar-width, 0px)' }}>
+    return <div className="fixed bottom-0 right-0 top-0 z-10 flex min-w-0 flex-col bg-white pb-20 pt-14 lg:pb-0" style={{ left: 'var(--sidebar-width, 0px)' }}>
         <div className="flex min-h-0 flex-1 overflow-hidden">
             <div className={`h-full min-h-0 w-full shrink-0 border-gray-100 lg:w-[320px] xl:w-[340px] lg:border-r ${showThread ? 'hidden lg:block' : 'block'}`}>
                 <MessageSidebar conversations={conversations} selectedId={selectedId} draftRecipient={recipient} isLoading={conversationsQuery.isLoading} isError={conversationsQuery.isError}
-                    onRetry={() => { conversationsQuery.refetch(); }} onSelect={selectConversation} onSelectMember={selectMember} />
+                    onRetry={() => { conversationsQuery.refetch(); }} onSelect={selectConversation} onSelectMember={id => (id ? selectMember(id) : selectSupport())}
+                    onSelectSupport={isAdmin ? undefined : selectSupport} />
             </div>
             <div className={`min-h-0 min-w-0 flex-1 flex-col ${showThread ? 'flex' : 'hidden lg:flex'}`}>
                 {waiting || status ? <div className="flex min-h-0 flex-1 flex-col bg-playful-cream/30">
@@ -90,8 +104,9 @@ export default function Messages() {
                         {waiting ? <p role="status" className="flex items-center gap-2"><Loader2 aria-hidden="true" className="h-5 w-5 animate-spin" />Loading conversation…</p>
                             : <><p role="alert">{status}</p>{retry && <button type="button" onClick={retry} className="mt-3 min-h-11 text-playful-teal-text underline">Try again</button>}</>}
                     </div>
-                </div> : <MessageThread key={selectedId || recipientId || 'empty'} conversation={selectedConversation} recipient={recipient} messages={messages} isLoading={messagesLoading}
-                    onSend={send} isSending={sendMessage.isPending || startConversation.isPending} onBack={back} />}
+                </div> : <MessageThread key={selectedId || recipientId || (wantsSupport ? 'support' : 'empty')} conversation={selectedConversation} recipient={recipient} messages={messages} isLoading={messagesLoading}
+                    onSend={send} isSending={sendMessage.isPending || startConversation.isPending || startSupport.isPending} onBack={back}
+                    initialInput={wantsSupport && about ? `Hi! I have a question about ${about}. ` : ''} />}
             </div>
         </div>
     </div>;

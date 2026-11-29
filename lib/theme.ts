@@ -1,5 +1,5 @@
-export const THEME_STORAGE_KEY = 'adoptdontshop-theme';
-export const THEME_EVENT = 'adoptdontshop:theme';
+export const THEME_STORAGE_KEY = 'pawdoption-theme';
+export const THEME_EVENT = 'pawdoption:theme';
 
 // Runs before paint; preferences are local to this browser and need no account.
 export const THEME_BOOTSTRAP = `(function(){try{var t=localStorage.getItem('${THEME_STORAGE_KEY}');var d=t==='dark'||(t!=='light'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.classList.toggle('dark',d);}catch(e){document.documentElement.classList.toggle('dark',matchMedia('(prefers-color-scheme: dark)').matches);}})();`;

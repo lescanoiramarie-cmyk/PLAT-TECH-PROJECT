@@ -1,8 +1,9 @@
 import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { SITE_URL } from '@/lib/site';
 
 export async function GET() {
     const supabase = await createServerSupabaseClient();
-    const baseUrl = 'https://adoptdontshop.xyz';
+    const baseUrl = SITE_URL;
 
     const { data: posts } = await supabase
         .from('community_posts')
@@ -29,9 +30,9 @@ export async function GET() {
     const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>AdoptDontShop Community</title>
+    <title>Pawdoption Community</title>
     <link>${baseUrl}/community</link>
-    <description>Pet adoption stories, care tips, and community posts from AdoptDontShop.</description>
+    <description>Pet adoption stories, care tips, and community posts from Pawdoption.</description>
     <language>en-in</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml" />

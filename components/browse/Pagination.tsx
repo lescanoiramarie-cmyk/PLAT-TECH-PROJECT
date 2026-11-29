@@ -6,19 +6,28 @@ import { getBrowsePageHref } from '@/lib/browse-pagination';
 interface PaginationProps {
     currentPage: number;
     totalPages: number;
+    /** Change the page without leaving it, so that search and filters are kept. */
+    onPageChange?: (page: number) => void;
 }
 
-const Pagination = ({ currentPage, totalPages }: PaginationProps) => {
+const Pagination = ({ currentPage, totalPages, onPageChange }: PaginationProps) => {
+    const goTo = (page: number) => (event: React.MouseEvent) => {
+        // Let the browser handle "open in a new tab".
+        if (!onPageChange || event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+        event.preventDefault();
+        onPageChange(page);
+    };
     const pageNumbers = [];
     for (let i = 1; i <= totalPages; i++) {
         pageNumbers.push(i);
     }
 
     return (
-        <nav aria-label="Browse pets pages" className="flex justify-center items-center gap-2 mt-12">
+        <nav aria-label="Browse pets pages" className="flex flex-wrap justify-center items-center gap-2 mt-12">
             {currentPage > 1 ? (
                 <Link
                     href={getBrowsePageHref(currentPage - 1)}
+                    onClick={goTo(currentPage - 1)}
                     rel="prev"
                     aria-label="Previous page of pets"
                     className="flex h-11 w-11 items-center justify-center rounded-full text-playful-text transition-colors hover:bg-playful-cream"
@@ -35,6 +44,7 @@ const Pagination = ({ currentPage, totalPages }: PaginationProps) => {
                 <Link
                     key={number}
                     href={getBrowsePageHref(number)}
+                    onClick={goTo(number)}
                     aria-current={currentPage === number ? 'page' : undefined}
                     className={`flex h-11 min-w-11 items-center justify-center rounded-full font-bold transition-[background-color,box-shadow,transform] duration-200 ${currentPage === number
                         ? 'bg-playful-coral text-white shadow-md scale-110'
@@ -48,6 +58,7 @@ const Pagination = ({ currentPage, totalPages }: PaginationProps) => {
             {currentPage < totalPages ? (
                 <Link
                     href={getBrowsePageHref(currentPage + 1)}
+                    onClick={goTo(currentPage + 1)}
                     rel="next"
                     aria-label="Next page of pets"
                     className="flex h-11 w-11 items-center justify-center rounded-full text-playful-text transition-colors hover:bg-playful-cream"

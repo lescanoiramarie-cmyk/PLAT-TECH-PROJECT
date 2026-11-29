@@ -56,7 +56,7 @@ describe('Navbar', () => {
   it('renders the logo/brand name', () => {
     renderWithClient(<Navbar />);
 
-    const brandElements = screen.getAllByText(/adopt/i);
+    const brandElements = screen.getAllByText(/doption/i);
     expect(brandElements.length).toBeGreaterThan(0);
   });
 

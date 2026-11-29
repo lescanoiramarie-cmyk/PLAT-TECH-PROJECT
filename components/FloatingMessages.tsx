@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import { MessageCircle, Maximize2, Minus, ArrowLeft } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useConversations, useConversationMessages, useSendMessage, useStartConversation, useMessageRealtime } from '@/hooks/useMessages';
+import { useConversations, useConversationMessages, useSendMessage, useStartConversation, useMessageRealtime, useMarkAsRead } from '@/hooks/useMessages';
 import ConversationList from '@/components/messaging/ConversationList';
 import MessageThread from '@/components/messaging/MessageThread';
 import Link from 'next/link';
@@ -22,6 +22,12 @@ export default function FloatingMessages() {
 
     // Set up realtime subscriptions for messages and conversations
     useMessageRealtime(selectedConversationId);
+
+    // Reading a chat here counts as reading it
+    const markAsRead = useMarkAsRead();
+    useEffect(() => {
+        if (isOpen && selectedConversationId) void markAsRead(selectedConversationId);
+    }, [isOpen, selectedConversationId, messages.length, markAsRead]);
 
     // Listen for 'open-floating-chat' custom events from other components
     const handleOpenChat = useCallback(async (e: Event) => {

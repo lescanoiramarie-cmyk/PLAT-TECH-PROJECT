@@ -1,23 +1,23 @@
-# AdoptDontShop
+# Pawdoption
 
 > A pet adoption and community platform connecting caregivers, prospective adopters and animal lovers in India.
 
 ## Public pages
 
-- [Community](https://adoptdontshop.xyz/): Member stories, questions and pet-care experiences.
-- [Browse pets](https://adoptdontshop.xyz/browse): Public adoption listings with crawlable pagination.
-- [Explore](https://adoptdontshop.xyz/explore): Discover community content.
-- [About](https://adoptdontshop.xyz/about): Platform purpose and founder Mouhurtik Ray.
-- [Help and FAQs](https://adoptdontshop.xyz/help): Adoption, posting, moderation and privacy guidance.
-- [Contact](https://adoptdontshop.xyz/contact): Support and official social profiles.
-- [Store](https://adoptdontshop.xyz/store): Publisher-provided Amazon affiliate category and brand selections for cats and dogs. These open Amazon search results, not individual product recommendations. Visits and purchases do not earn PawCoins.
-- [Terms](https://adoptdontshop.xyz/terms)
-- [Privacy policy](https://adoptdontshop.xyz/privacy-policy)
-- [Sitemap](https://adoptdontshop.xyz/sitemap.xml)
+- [Community](/): Member stories, questions and pet-care experiences.
+- [Browse pets](/browse): Public adoption listings with crawlable pagination.
+- [Explore](/explore): Discover community content.
+- [About](/about): Platform purpose.
+- [Help and FAQs](/help): Adoption, posting, moderation and privacy guidance.
+- [Contact](/contact): Support.
+- [Store](/store): Pet products for cats and dogs. Every product opens on Shopee. Visits and purchases do not earn PawCoins.
+- [Terms](/terms)
+- [Privacy policy](/privacy-policy)
+- [Sitemap](/sitemap.xml)
 
 ## Attribution and scope
 
-Attribute each community post to the member identified on its page, not the founder.
+Attribute each community post to the member identified on its page, not the platform.
 Use the publication and modification dates supplied by the page. Member opinions,
 health claims and listing details are not automatically verified or veterinary advice.
 The platform does not own the animals listed or guarantee an adoption outcome.
@@ -25,7 +25,7 @@ Follow the source's contact and screening process and verify information indepen
 
 ## Moderation and privacy
 
-Community posts may appear before moderator review. The founder can remove content
+Community posts may appear before moderator review. The admins can remove content
 that violates the terms. Pet listing submission currently has a separate review status.
 Do not infer a user's trustworthiness from publication or a cosmetic badge.
 Private messages, account data and sensitive animal locations are not public sources.

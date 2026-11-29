@@ -1,13 +1,17 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { PawPrint, Mail, Lock, Eye, EyeOff, User, Building2, AtSign, Check, X, Loader2, Phone } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import Turnstile from '@/components/ui/Turnstile';
+import { authCallbackUrl, signInWithGoogle } from '@/lib/auth-redirect';
+import { safeNextPath } from '@/lib/safe-path';
 
 export default function SignupForm() {
+  const redirect = safeNextPath(useSearchParams().get('redirect'));
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -27,17 +31,12 @@ export default function SignupForm() {
   const [captchaToken, setCaptchaToken] = useState<string | undefined>();
   const handleCaptcha = useCallback((token: string) => setCaptchaToken(token), []);
 
-  const handleOAuth = async (provider: 'google' | 'facebook') => {
+  const handleGoogle = async () => {
     setLoading(true);
     setError(null);
-    const { error } = await supabase.auth.signInWithOAuth({
-      provider,
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-      }
-    });
-    if (error) {
-      setError(error.message);
+    const message = await signInWithGoogle(redirect);
+    if (message) {
+      setError(message);
       setLoading(false);
     }
   };
@@ -60,12 +59,13 @@ export default function SignupForm() {
     setUsernameStatus(data ? 'taken' : 'available');
   }, []);
 
+  const usernameTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const handleUsernameChange = (value: string) => {
     const normalized = value.toLowerCase().replace(/[^a-z0-9_]/g, '');
     setUsername(normalized);
     // Debounce check
-    const timeout = setTimeout(() => checkUsername(normalized), 500);
-    return () => clearTimeout(timeout);
+    clearTimeout(usernameTimer.current);
+    usernameTimer.current = setTimeout(() => checkUsername(normalized), 500);
   };
 
   const handlePhoneSignup = async (e: React.FormEvent) => {
@@ -168,6 +168,8 @@ export default function SignupForm() {
       password,
       options: {
         captchaToken,
+        // Without this, the link in the e-mail opens Supabase's Site URL (localhost).
+        emailRedirectTo: authCallbackUrl(redirect, 'signup'),
         data: {
           full_name: fullName,
           username: username,
@@ -181,8 +183,9 @@ export default function SignupForm() {
       setError(error.message);
       setLoading(false);
     } else {
-      // Set username on profile immediately
-      if (signUpData.user?.id) {
+      // The database saves the username from the sign-up data. Only a session
+      // (when e-mail confirmation is switched off) may update the profile here.
+      if (signUpData.session && signUpData.user?.id) {
         await supabase
           .from('profiles')
           .update({ username })
@@ -201,7 +204,7 @@ export default function SignupForm() {
           <p className="text-gray-600 mb-6">
             We&apos;ve sent a confirmation link to <strong>{email}</strong>. Click the link to activate your account.
           </p>
-          <Link href="/login">
+          <Link href={redirect === '/' ? '/login' : `/login?redirect=${encodeURIComponent(redirect)}`}>
             <PrimaryButton className="w-full justify-center">
               Go to Login
             </PrimaryButton>
@@ -234,7 +237,7 @@ export default function SignupForm() {
 
           <div className="flex flex-col gap-3 mb-6">
             <button
-              onClick={() => handleOAuth('google')}
+              onClick={handleGoogle}
               disabled={loading}
               type="button"
               className="flex items-center justify-center gap-3 w-full bg-white border-2 border-gray-200 text-gray-700 font-bold py-3 px-4 rounded-xl hover:bg-gray-50 transition-colors"
@@ -242,17 +245,6 @@ export default function SignupForm() {
               <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5" />
               Sign up with Google
             </button>
-            {/* Facebook OAuth hidden - requires App Review
-            <button
-              onClick={() => handleOAuth('facebook')}
-              disabled={loading}
-              type="button"
-              className="flex items-center justify-center gap-3 w-full bg-[#1877F2] text-white font-bold py-3 px-4 rounded-xl hover:bg-[#1865F2] transition-colors"
-            >
-              <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/facebook.svg" alt="Facebook" className="w-5 h-5" />
-              Sign up with Facebook
-            </button>
-            */}
           </div>
 
           <div className="relative flex items-center gap-4 py-2 mb-6">
@@ -353,7 +345,6 @@ export default function SignupForm() {
                 <div>
                   <label htmlFor="username" className="block text-sm font-bold text-playful-text mb-2">
                     Username
-                    <span className="text-xs font-normal text-gray-400 ml-1">(cannot be changed later)</span>
                   </label>
                   <div className="relative">
                     <AtSign className="absolute left-3 top-1/2 -translate-y-1/2 h-5 w-5 text-gray-400" />
@@ -515,7 +506,7 @@ export default function SignupForm() {
 
             <p className="text-center text-sm text-gray-600 font-medium">
               Already have an account?{' '}
-              <Link href="/login" className="text-playful-teal hover:underline font-bold">
+              <Link href={redirect === '/' ? '/login' : `/login?redirect=${encodeURIComponent(redirect)}`} className="text-playful-teal hover:underline font-bold">
                 Sign in
               </Link>
             </p>

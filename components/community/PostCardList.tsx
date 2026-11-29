@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Heart, MessageCircle, Eye } from 'lucide-react';
 import { useLikePost, useUserLiked } from '@/hooks/useCommunity';
 import { useAuth } from '@/contexts/AuthContext';
+import PostOwnerActions from './PostOwnerActions';
 import { TAG_COLORS, TAG_LABELS, type PostCardData } from './PostCard';
 
 interface PostCardListProps {
@@ -120,6 +121,8 @@ const PostCardList = ({ post, rank }: PostCardListProps) => {
                         {preview}
                     </p>
                 </div>
+
+                <PostOwnerActions post={post} className="mt-3" />
 
                 {/* Bottom: Author + Stats */}
                 <div className="mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 pt-2 border-t border-gray-100/80">

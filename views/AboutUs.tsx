@@ -10,6 +10,7 @@ import {
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import Store from './Store';
+import ContactLink from '@/components/ContactLink';
 
 type TabKey = 'story' | 'patrons' | 'store';
 
@@ -58,12 +59,12 @@ const AboutUsInner = () => {
                 <ScrollReveal mode="fade-up" delay={0.05} width="100%" className={`flex justify-center mb-12 ${activeTab === 'store' ? 'hidden lg:flex' : ''}`}>
                     <div className="inline-flex bg-white rounded-full p-1.5 shadow-soft border border-gray-100">
                         {tabs.map((tab) => tab.key === 'store' ? (
-                            <Link key={tab.key} href="/store" className="flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-gray-500 hover:bg-gray-50 hover:text-gray-700">{tab.icon}{tab.label}</Link>
+                            <Link key={tab.key} href="/store" className="flex min-h-11 items-center gap-1.5 rounded-full px-3 py-2.5 sm:gap-2 sm:px-5 text-sm font-semibold text-gray-500 hover:bg-gray-50 hover:text-gray-700">{tab.icon}{tab.label}</Link>
                         ) : (
                             <button
                                 key={tab.key}
                                 onClick={() => setActiveTab(tab.key)}
-                                className={`flex items-center gap-2 px-5 py-2.5 rounded-full font-bold text-sm transition-all duration-300 ${
+                                className={`flex items-center gap-1.5 px-3 py-2.5 sm:gap-2 sm:px-5 rounded-full font-bold text-sm whitespace-nowrap transition-all duration-300 ${
                                     activeTab === tab.key
                                         ? 'bg-playful-teal text-white shadow-md'
                                         : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
@@ -112,7 +113,7 @@ function OurStoryTab() {
                     </div>
                     <div className="text-xl text-gray-600 font-medium leading-relaxed space-y-4">
                         <p>
-                            At Adopt Don&apos;t Shop, we believe every pet deserves a loving home. Our mission is
+                            At Pawdoption, we believe every pet deserves a loving home. Our mission is
                             to connect abandoned, surrendered, and rescued animals with compassionate
                             individuals and families who will provide them with the care and love they
                             deserve.
@@ -135,7 +136,7 @@ function OurStoryTab() {
                     <div className="bg-playful-yellow/20 p-4 rounded-full text-yellow-600">
                         <Award className="h-8 w-8" />
                     </div>
-                    <h2 id="founder" className="scroll-mt-20 text-4xl font-heading font-black text-playful-text">Our Founder</h2>
+                    <h2 id="founder" className="scroll-mt-20 text-4xl font-heading font-black text-playful-text">Original Project Founder</h2>
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
@@ -153,7 +154,7 @@ function OurStoryTab() {
                     <div className="lg:col-span-2">
                         <h3 className="text-3xl font-heading font-black text-playful-text mb-2">Mouhurtik Ray</h3>
                         <p className="text-xl text-playful-teal font-bold mb-6 bg-playful-teal/10 px-4 py-2 rounded-full inline-block">
-                            Founder &amp; CEO
+                            Founder of Adopt Don&apos;t Shop, the open-source project Pawdoption is based on
                         </p>
                         <div className="text-xl text-gray-600 font-medium leading-relaxed space-y-4">
                             <p>
@@ -335,11 +336,11 @@ function PatronsTab() {
                                 <span className="font-bold">Recognition</span>
                             </div>
                         </div>
-                        <a href="mailto:founder@adoptdontshop.xyz"
+                        <ContactLink
                             className="inline-flex items-center gap-2 bg-white text-playful-coral px-8 py-4 rounded-full font-bold text-lg hover:bg-white/90 transition-all shadow-lg hover:shadow-xl">
                             <Mail className="h-5 w-5" />
                             Get in Touch
-                        </a>
+                        </ContactLink>
                     </div>
                 </div>
             </ScrollReveal>

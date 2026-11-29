@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import AdminSidebar from './AdminSidebar';
+import NotificationBell from '@/components/notifications/NotificationBell';
 
 const AUTH_TIMEOUT_MS = 8000;
 const STORAGE_KEY = 'admin-sidebar-collapsed';
@@ -36,7 +37,7 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
 
     useEffect(() => {
         if (timedOut || (!isLoading && !user)) {
-            router.replace('/login?redirect=/admin');
+            router.replace(`/login?redirect=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         } else if (!isLoading && user && !isAdmin) {
             router.replace('/');
         }
@@ -61,8 +62,9 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
         <div className="min-h-screen bg-gray-50">
             <AdminSidebar collapsed={collapsed} onToggle={toggleCollapse} />
             <main
-                className={`min-h-screen p-6 md:p-8 transition-all duration-300 ${collapsed ? 'md:ml-[68px]' : 'md:ml-64'}`}
+                className={`min-h-screen min-w-0 p-4 sm:p-6 md:p-8 transition-all duration-300 ${collapsed ? 'md:ml-[68px]' : 'md:ml-64'}`}
             >
+                <div className="-mt-3 mb-3 flex justify-end"><NotificationBell /></div>
                 {children}
             </main>
         </div>

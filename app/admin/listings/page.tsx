@@ -2,20 +2,15 @@
 
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { supabase } from '@/lib/supabase/client';
-import { Trash2, Search, Eye, CheckCheck, UserPlus, ChevronDown } from 'lucide-react';
+import { Trash2, Search, Eye, CheckCheck, UserPlus, ChevronDown, Pencil, Plus } from 'lucide-react';
 import Link from 'next/link';
 import { generatePetSlug } from '@/utils/slugUtils';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import PetListingForm, { type EditablePet } from '@/components/pet-listing/PetListingForm';
+import { useTableChanges } from '@/hooks/useTableChanges';
+import { toast } from 'sonner';
 
-interface Listing {
-    id: string;
-    pet_name: string;
-    breed: string;
-    animal_type: string | null;
-    location: string;
-    status: string;
-    image_url: string | null;
-    caregiver_name: string;
+interface Listing extends EditablePet {
     created_at: string;
     slug: string | null;
     user_id: string | null;
@@ -27,10 +22,11 @@ interface UserProfile {
     location: string | null;
 }
 
-const statusOptions = ['available', 'adopted', 'pending', 'rejected', 'archived'] as const;
+const statusOptions = ['available', 'urgent', 'adopted', 'pending', 'rejected', 'archived'] as const;
 
 const statusStyles: Record<string, { bg: string; text: string; dot: string }> = {
     available: { bg: 'bg-green-50 hover:bg-green-100', text: 'text-green-700', dot: 'bg-green-500' },
+    urgent: { bg: 'bg-orange-50 hover:bg-orange-100', text: 'text-orange-700', dot: 'bg-orange-500' },
     pending: { bg: 'bg-yellow-50 hover:bg-yellow-100', text: 'text-yellow-700', dot: 'bg-yellow-500' },
     adopted: { bg: 'bg-blue-50 hover:bg-blue-100', text: 'text-blue-700', dot: 'bg-blue-500' },
     rejected: { bg: 'bg-red-50 hover:bg-red-100', text: 'text-red-700', dot: 'bg-red-500' },
@@ -102,12 +98,13 @@ export default function ListingsPage() {
     const [userResults, setUserResults] = useState<UserProfile[]>([]);
     const [searchingUsers, setSearchingUsers] = useState(false);
 
-    const loadListings = useCallback(async () => {
-        setLoading(true);
+    // Add / edit dialog: 'new', a listing, or closed
+    const [editing, setEditing] = useState<Listing | 'new' | null>(null);
 
+    const loadListings = useCallback(async () => {
         let query = supabase
             .from('pet_listings')
-            .select('id, pet_name, breed, animal_type, location, status, image_url, caregiver_name, created_at, slug, user_id')
+            .select('id, pet_name, breed, animal_type, age, location, description, medical_info, status, image_url, caregiver_name, mobile, created_at, slug, user_id')
             .order('created_at', { ascending: false });
 
         if (statusFilter !== 'all') {
@@ -120,8 +117,10 @@ export default function ListingsPage() {
     }, [statusFilter]);
 
     useEffect(() => {
+        setLoading(true);
         loadListings();
     }, [loadListings]);
+    useTableChanges('pet_listings', loadListings);
 
     // Optimistic status update — update local state immediately, then persist
     const updateStatus = async (id: string, status: string) => {
@@ -136,6 +135,7 @@ export default function ListingsPage() {
         // If failed, revert by refetching
         if (error) {
             console.error('Failed to update status:', error);
+            toast.error('The status could not be changed.');
             await loadListings();
         }
     };
@@ -157,7 +157,11 @@ export default function ListingsPage() {
         setDeleteTarget(null);
         // Optimistic removal
         setListings(prev => prev.filter(l => l.id !== id));
-        await supabase.from('pet_listings').delete().eq('id', id);
+        const { error } = await supabase.from('pet_listings').delete().eq('id', id);
+        if (error) {
+            toast.error('The listing could not be deleted.');
+            await loadListings();
+        }
     };
 
     // --- Assign user ---
@@ -202,6 +206,14 @@ export default function ListingsPage() {
             <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-6">
                 <h1 className="text-3xl font-heading font-bold text-playful-text">Listing Moderation</h1>
 
+                <div className="flex flex-wrap gap-3">
+                <button
+                    onClick={() => setEditing('new')}
+                    className="flex items-center gap-2 px-4 py-2.5 bg-playful-coral-text text-white text-sm font-semibold rounded-xl hover:bg-playful-coral-text/90 transition-colors shadow-sm"
+                >
+                    <Plus className="w-4 h-4" />
+                    Add Pet
+                </button>
                 {pendingCount > 0 && (
                     <button
                         onClick={() => setShowApproveAll(true)}
@@ -212,6 +224,7 @@ export default function ListingsPage() {
                         {bulkUpdating ? 'Approving...' : `Approve All Pending (${pendingCount})`}
                     </button>
                 )}
+                </div>
             </div>
 
             {/* Filters */}
@@ -228,7 +241,7 @@ export default function ListingsPage() {
                 </div>
 
                 <div className="flex gap-2 flex-wrap">
-                    {['all', 'available', 'pending', 'adopted', 'rejected', 'archived'].map(s => (
+                    {['all', 'available', 'urgent', 'pending', 'adopted', 'rejected', 'archived'].map(s => (
                         <button
                             key={s}
                             onClick={() => setStatusFilter(s)}
@@ -295,6 +308,15 @@ export default function ListingsPage() {
                                 >
                                     <Eye className="w-4 h-4" />
                                 </Link>
+
+                                <button
+                                    onClick={() => setEditing(listing)}
+                                    aria-label={`Edit ${listing.pet_name}`}
+                                    className="p-2 bg-playful-teal/10 text-playful-teal-text rounded-lg hover:bg-playful-teal/20 transition-colors"
+                                    title="Edit listing"
+                                >
+                                    <Pencil className="w-4 h-4" />
+                                </button>
 
                                 {/* Assign user */}
                                 {!listing.user_id && (
@@ -374,6 +396,19 @@ export default function ListingsPage() {
                 <div
                     className="fixed inset-0 z-40"
                     onClick={() => { setAssigningId(null); setUserSearch(''); setUserResults([]); }}
+                />
+            )}
+
+            {editing && (
+                <PetListingForm
+                    key={editing === 'new' ? 'new' : editing.id}
+                    pet={editing === 'new' ? undefined : editing}
+                    open
+                    onOpenChange={(open) => { if (!open) setEditing(null); }}
+                    onSaved={() => {
+                        if (editing === 'new') toast.success('The pet was added and is now up for adoption');
+                        void loadListings();
+                    }}
                 />
             )}
 

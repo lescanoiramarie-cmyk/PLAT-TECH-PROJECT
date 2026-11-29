@@ -3,6 +3,7 @@
 
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { supabase } from '@/lib/supabase/client';
+import { authCallbackUrl } from '@/lib/auth-redirect';
 import type { User, AuthState, AuthContextValue, Profile, UserRole } from '@/types';
 
 /**
@@ -149,6 +150,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
                 ...prev,
                 user,
                 isAuthenticated: true,
+                // A different person signed in: wait for their profile and roles, so
+                // that an admin is not treated as a normal member for a moment.
+                isLoading: prev.user?.id === user.id ? prev.isLoading : true,
                 error: null,
             }));
 
@@ -228,7 +232,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             const { error } = await supabase.auth.signUp({
                 email,
                 password,
-                options: metadata ? { data: metadata } : undefined,
+                options: { emailRedirectTo: authCallbackUrl(undefined, 'signup'), ...(metadata ? { data: metadata } : {}) },
             });
 
             if (error) {

@@ -22,6 +22,9 @@ export function useCommunityPosts({ tag = 'all', sort = 'new', limit = 20, offse
         queryKey: ['community-posts', tag, sort, limit, offset],
         // The server seed is the unfiltered newest feed, not a filtered/sorted result.
         initialData: tag === 'all' && sort === 'new' && offset === 0 ? initialData : undefined,
+        // Server-rendered posts are shown at once and refreshed on open, so that
+        // new, edited and deleted posts are never up to five minutes late.
+        initialDataUpdatedAt: 0,
         queryFn: async (): Promise<PostCardData[]> => {
             // Use plain select without typed FK join — FK exists in DB but not in generated types
             let query = supabase
@@ -108,9 +111,10 @@ export function useCommunityPost(slug: string) {
                 .select('*')
                 .eq('slug', slug)
                 .eq('status', 'published')
-                .single();
+                .maybeSingle();
 
             if (error) throw error;
+            if (!post) return null; // deleted or unpublished
 
             // Fetch author profile separately
             const { data: profile } = await supabase

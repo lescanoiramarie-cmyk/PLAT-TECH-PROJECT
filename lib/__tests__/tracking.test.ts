@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 let tracking: typeof import('../tracking');
-const collection = { id: 'cat-food-dry', name: 'Dry food', petType: 'cat', group: 'food', description: 'Dry food selection', affiliateLink: 'https://link.amazon/B0brLSDMX' } as const;
+const product = { id: 'product-1', category: 'food', pet_type: 'cat' };
 
 beforeEach(async () => {
     vi.resetModules();
@@ -19,28 +19,28 @@ beforeEach(async () => {
 afterEach(() => vi.unstubAllEnvs());
 
 describe('Optional public-page tracking', () => {
-    it('records collection clicks only after analytics consent, without URLs or member details', () => {
+    it('records product clicks only after analytics consent, without URLs or member details', () => {
         window.history.replaceState({}, '', '/store');
         window.gtag = vi.fn();
-        tracking.trackAffiliateClick(collection);
+        tracking.trackProductClick(product);
         expect(window.gtag).not.toHaveBeenCalled();
         tracking.saveTrackingChoices({ version: 1, analytics: true, marketing: false });
-        tracking.trackAffiliateClick(collection);
-        expect(window.gtag).toHaveBeenCalledExactlyOnceWith('event', 'affiliate_click', {
-            collection_id: 'cat-food-dry', merchant: 'amazon', category: 'food',
-            pet_type: 'cat', link_type: 'collection', placement: 'store', platform: 'web',
+        tracking.trackProductClick(product);
+        expect(window.gtag).toHaveBeenCalledExactlyOnceWith('event', 'product_click', {
+            product_id: 'product-1', merchant: 'shopee', category: 'food',
+            pet_type: 'cat', placement: 'store', platform: 'web',
         });
         tracking.saveTrackingChoices({ version: 1, analytics: false, marketing: false });
-        tracking.trackAffiliateClick(collection);
+        tracking.trackProductClick(product);
         expect(window.gtag).toHaveBeenCalledTimes(1);
     });
 
-    it('does not emit web affiliate events in the native shell', () => {
+    it('does not emit web product events in the native shell', () => {
         window.history.replaceState({}, '', '/store');
         window.gtag = vi.fn();
         tracking.saveTrackingChoices({ version: 1, analytics: true, marketing: false });
         (window as unknown as Record<string, unknown>).Capacitor = { isNativePlatform: () => true };
-        tracking.trackAffiliateClick(collection);
+        tracking.trackProductClick(product);
         expect(window.gtag).not.toHaveBeenCalled();
     });
     it('loads no optional vendor script without an explicit choice', () => {
@@ -53,8 +53,8 @@ describe('Optional public-page tracking', () => {
     it('keeps analytics and advertising consent independent', () => {
         tracking.saveTrackingChoices({ version: 1, analytics: true, marketing: false });
         tracking.synchronizeTracking('/');
-        expect(document.getElementById('adoptdontshop-ga')).not.toBeNull();
-        expect(document.getElementById('adoptdontshop-meta-pixel')).toBeNull();
+        expect(document.getElementById('pawdoption-ga')).not.toBeNull();
+        expect(document.getElementById('pawdoption-meta-pixel')).toBeNull();
     });
 
     it('sends one Pixel page view per public route without email matching', () => {
@@ -62,7 +62,7 @@ describe('Optional public-page tracking', () => {
         tracking.synchronizeTracking('/');
         tracking.synchronizeTracking('/');
         tracking.synchronizeTracking('/browse');
-        expect(document.getElementById('adoptdontshop-ga')).toBeNull();
+        expect(document.getElementById('pawdoption-ga')).toBeNull();
         expect(window.fbq?.queue.filter(command => command[0] === 'track')).toEqual([
             ['track', 'PageView'], ['track', 'PageView'],
         ]);
@@ -70,7 +70,7 @@ describe('Optional public-page tracking', () => {
         expect(window.fbq?.queue).toContainEqual(['set', 'autoConfig', false, tracking.META_PIXEL_ID]);
     });
 
-    it.each(['/admin/users', '/messages', '/profile', '/auth/callback', '/community/write', '/community/saved', '/map'])('does not initialise tracking on %s', path => {
+    it.each(['/admin/users', '/messages', '/profile', '/auth/callback', '/community/write', '/community/saved', '/community/my-posts', '/my-adoptions', '/map'])('does not initialise tracking on %s', path => {
         tracking.saveTrackingChoices({ version: 1, analytics: true, marketing: true });
         tracking.synchronizeTracking(path);
         expect(document.querySelectorAll('script')).toHaveLength(0);

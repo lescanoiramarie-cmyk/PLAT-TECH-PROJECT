@@ -6,7 +6,7 @@ export const dynamic = 'force-static';
 export const metadata: Metadata = {
     alternates: { canonical: '/success-stories' },
     title: 'Adoption Success Stories',
-    description: 'Read heartwarming stories of pets who found their forever homes through AdoptDontShop.',
+    description: 'Read heartwarming stories of pets who found their forever homes through Pawdoption.',
 };
 
 export default function SuccessStoriesPage() {

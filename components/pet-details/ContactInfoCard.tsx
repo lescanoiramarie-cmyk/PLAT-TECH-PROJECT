@@ -50,10 +50,16 @@ const ContactInfoCard = ({ petId, petLocation }: ContactInfoCardProps) => {
 
   const handleMessageClick = () => {
     if (!isAuthenticated) {
-      router.push('/login');
+      router.push(`/login?redirect=${encodeURIComponent(window.location.pathname)}`);
       return;
     }
     if (!caregiverInfo?.user_id) return;
+
+    // The chat popout exists on large screens only
+    if (!window.matchMedia('(min-width: 1024px)').matches) {
+      router.push(`/messages?to=${caregiverInfo.user_id}`);
+      return;
+    }
 
     // Dispatch custom event to open the FloatingMessages chat popout
     window.dispatchEvent(
@@ -63,7 +69,8 @@ const ContactInfoCard = ({ petId, petLocation }: ContactInfoCardProps) => {
     );
   };
 
-  const isOwnPet = user?.id === caregiverInfo?.user_id;
+  const isOwnPet = !!user && user.id === caregiverInfo?.user_id;
+  const supportLink = `/messages?support=1&about=${encodeURIComponent(caregiverInfo?.pet_name ?? '')}`;
 
   return (
     <motion.div
@@ -121,19 +128,17 @@ const ContactInfoCard = ({ petId, petLocation }: ContactInfoCardProps) => {
         </button>
       )}
 
-      {/* Map Placeholder */}
-      <div className="mt-6 rounded-2xl overflow-hidden h-48 bg-gray-100 relative group">
-        <img
-          src="/images/map-placeholder.webp"
-          alt="Map location"
-          className="w-full h-full object-cover opacity-80 group-hover:opacity-100 transition-opacity duration-300"
-        />
-        <div className="absolute inset-0 flex items-center justify-center bg-black/10 group-hover:bg-transparent transition-colors">
-          <div className="bg-white p-2 rounded-full shadow-lg">
-            <MapPin className="w-6 h-6 text-playful-coral" />
-          </div>
-        </div>
-      </div>
+      {/* Listings without an account owner are answered by the admins */}
+      {!isLoading && caregiverInfo && !caregiverInfo.user_id && (
+        <button
+          onClick={() => router.push(isAuthenticated ? supportLink : `/login?redirect=${encodeURIComponent(supportLink)}`)}
+          className="w-full mt-6 flex items-center justify-center gap-2 bg-playful-teal text-white py-3 px-6 rounded-full font-bold hover:bg-playful-teal/90 transition-all shadow-md hover:shadow-lg"
+        >
+          <MessageCircle className="w-5 h-5" />
+          Message Pawdoption
+        </button>
+      )}
+
     </motion.div>
   );
 };

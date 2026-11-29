@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Search, X, Loader2 } from 'lucide-react';
+import { LifeBuoy, Search, X, Loader2 } from 'lucide-react';
 import type { Conversation } from '@/hooks/useMessages';
 import { normalizeMemberSearch, useMessageMemberSearch, type MessageMember } from '@/hooks/useMessageMembers';
 import ConversationList from './ConversationList';
@@ -15,9 +15,10 @@ interface Props {
     onRetry: () => void;
     onSelect: (id: string) => void;
     onSelectMember: (id: string) => void;
+    onSelectSupport?: () => void;
 }
 
-export default function MessageSidebar({ conversations, selectedId, draftRecipient, isLoading, isError, onRetry, onSelect, onSelectMember }: Props) {
+export default function MessageSidebar({ conversations, selectedId, draftRecipient, isLoading, isError, onRetry, onSelect, onSelectMember, onSelectSupport }: Props) {
     const [search, setSearch] = useState('');
     const [debounced, setDebounced] = useState('');
     const needle = normalizeMemberSearch(search).toLocaleLowerCase();
@@ -28,7 +29,7 @@ export default function MessageSidebar({ conversations, selectedId, draftRecipie
     const members = useMessageMemberSearch(debounced);
     const filtered = conversations.filter(conversation => !needle ||
         [conversation.other_participant_name, conversation.other_participant_username].some(value => value?.toLocaleLowerCase().includes(needle)));
-    const existingIds = new Set(conversations.map(conversation => conversation.other_participant_id));
+    const existingIds = new Set(conversations.map(conversation => conversation.other_participant_id).filter(Boolean));
     const people = (members.data ?? []).filter(member => !existingIds.has(member.id) && member.id !== draftRecipient?.id);
     const searching = needle !== debounced || members.isFetching;
 
@@ -44,6 +45,9 @@ export default function MessageSidebar({ conversations, selectedId, draftRecipie
             </div>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
+            {onSelectSupport && !needle && <button type="button" onClick={onSelectSupport} className="flex min-h-14 w-full items-center gap-3 border-b border-gray-100 px-4 py-2.5 text-left text-sm font-semibold text-playful-teal-text transition-colors hover:bg-playful-cream/60">
+                <LifeBuoy aria-hidden="true" className="h-5 w-5 shrink-0" />Ask the Pawdoption admins
+            </button>}
             {draftRecipient && <div className="border-b border-gray-100">
                 <p className="px-4 pt-4 text-xs font-semibold uppercase tracking-wide text-gray-500">New message</p>
                 <MemberRow member={draftRecipient} selected onSelect={() => onSelectMember(draftRecipient.id)} />

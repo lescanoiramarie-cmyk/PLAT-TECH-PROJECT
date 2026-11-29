@@ -3,7 +3,7 @@ import AdminGuard from './AdminGuard';
 
  
 export const metadata: Metadata = {
-    title: 'Admin Dashboard | AdoptDontShop',
+    title: 'Admin Dashboard',
     description: 'Admin dashboard for managing users, listings, and applications.',
 };
 

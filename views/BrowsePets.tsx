@@ -9,7 +9,7 @@ import { Search, Filter, PawPrint } from 'lucide-react';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import SmoothScroll from '@/components/ui/SmoothScroll';
-import { BROWSE_PAGE_SIZE } from '@/lib/browse-pagination';
+import { BROWSE_PAGE_SIZE, getBrowsePageHref } from '@/lib/browse-pagination';
 
 interface BrowsePetsProps {
   initialPets?: import('@/types/pet.types').Pet[];
@@ -65,7 +65,9 @@ const BrowsePets = ({ initialPets, initialPage = 1, initialTotalPets }: BrowsePe
     ? filteredAndSortedPets.length
     : initialTotalPets ?? filteredAndSortedPets.length;
   const totalPages = Math.max(1, Math.ceil(totalPetCount / BROWSE_PAGE_SIZE));
-  const indexOfLastPet = currentPage * BROWSE_PAGE_SIZE;
+  // Pets can leave the list while it is open (adopted), so the last page can disappear.
+  const shownPage = Math.min(currentPage, totalPages);
+  const indexOfLastPet = shownPage * BROWSE_PAGE_SIZE;
   const indexOfFirstPet = indexOfLastPet - BROWSE_PAGE_SIZE;
   const currentPets = hasFetchedFullCollection
     ? filteredAndSortedPets.slice(indexOfFirstPet, indexOfLastPet)
@@ -75,6 +77,19 @@ const BrowsePets = ({ initialPets, initialPage = 1, initialTotalPets }: BrowsePe
   const handleSearchChange = (value: string) => {
     updateFilter('searchTerm', value);
     setCurrentPage(1); // Reset to first page when searching
+  };
+
+  // Filters start again from the first page
+  const handleFilterChange: typeof updateFilter = (key, value) => {
+    updateFilter(key, value);
+    setCurrentPage(1);
+  };
+
+  // Once every pet is loaded, pages are switched here so that filters are kept
+  const handlePageChange = (page: number) => {
+    setCurrentPage(page);
+    window.history.replaceState(null, '', getBrowsePageHref(page));
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Handle sort change
@@ -166,8 +181,8 @@ const BrowsePets = ({ initialPets, initialPage = 1, initialTotalPets }: BrowsePe
         {/* Filters */}
         <PetFilters
           filters={filters}
-          onFilterChange={updateFilter}
-          onResetFilters={resetFilters}
+          onFilterChange={handleFilterChange}
+          onResetFilters={() => { resetFilters(); setCurrentPage(1); }}
           showFilters={showFilters}
           onClose={toggleFilters}
         />
@@ -176,7 +191,9 @@ const BrowsePets = ({ initialPets, initialPage = 1, initialTotalPets }: BrowsePe
         <PetGrid
           pets={currentPets}
           isLoading={isLoading}
-          currentPage={currentPage}
+          currentPage={shownPage}
+          totalPets={totalPetCount}
+          onPageChange={hasFetchedFullCollection ? handlePageChange : undefined}
           totalPages={totalPages}
           sortBy={filters.sortBy}
           onSortChange={handleSortChange}

@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
-import { User, MapPin, Building2, Calendar, PawPrint, FileText, ArrowLeft, Heart, Bookmark, Share2, Check, MessageCircle } from 'lucide-react';
+import { User, MapPin, Building2, Calendar, PawPrint, FileText, ArrowLeft, Heart, Bookmark, Share2, Check, MessageCircle, HeartHandshake, History, ListChecks, Pencil, Settings } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/motion/tabs';
 import ScrollReveal from '@/components/ui/ScrollReveal';
@@ -12,6 +12,7 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 import PawprintLoader from '@/components/ui/PawprintLoader';
 import UserBadge from '@/components/ui/UserBadge';
 import { format } from 'date-fns';
+import { isAdoptable, PET_STATUS_LABELS } from '@/lib/adoption';
 
 interface UserProfile {
     id: string;
@@ -73,7 +74,7 @@ function PublicProfile({ userId }: { userId: string }) {
     const _privacy = profile?.privacy_settings ?? { show_favorites: false, show_posts: true, show_likes: true };
 
     const handleShare = async () => {
-        const shareUrl = `https://adoptdontshop.xyz/user/${profile?.username || userId}`;
+        const shareUrl = `${window.location.origin}/user/${profile?.username || userId}`;
         if (navigator.share) {
             try {
                 await navigator.share({ title: profile?.display_name || 'User Profile', url: shareUrl });
@@ -295,6 +296,15 @@ function PublicProfile({ userId }: { userId: string }) {
                                         {pets.length} pet{pets.length !== 1 ? 's' : ''} listed
                                     </span>
                                 </div>
+                                {user?.id === profile.id && (
+                                    <Link
+                                        href="/profile/settings"
+                                        className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#c34b24] dark:bg-playful-coral-text px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#ad401c]"
+                                    >
+                                        <Pencil aria-hidden="true" className="h-4 w-4" />
+                                        Edit Profile
+                                    </Link>
+                                )}
                                 {user?.id !== profile.id && (
                                     <Link
                                         href={`/messages?to=${profile.id}`}
@@ -314,6 +324,22 @@ function PublicProfile({ userId }: { userId: string }) {
                         )}
                     </div>
                 </ScrollReveal>
+
+                {user?.id === profile.id && (
+                    <nav aria-label="My account" className="mb-8 flex flex-wrap justify-center gap-2">
+                        {[
+                            { href: '/my-adoptions', label: 'My Adoptions', icon: HeartHandshake },
+                            { href: '/my-adoptions/history', label: 'Adoption History', icon: History },
+                            { href: '/profile/my-listings', label: 'My Listings', icon: ListChecks },
+                            { href: '/community/my-posts', label: 'My Posts', icon: FileText },
+                            { href: '/profile/settings', label: 'Settings', icon: Settings },
+                        ].map(({ href, label, icon: Icon }) => (
+                            <Link key={href} href={href} className="inline-flex min-h-11 items-center gap-2 rounded-full border border-gray-100 bg-white px-4 text-sm font-semibold text-gray-700 shadow-soft transition-colors hover:text-playful-coral-text">
+                                <Icon aria-hidden="true" className="h-4 w-4" />{label}
+                            </Link>
+                        ))}
+                    </nav>
+                )}
 
                 <Tabs variant="pill" icons="always" value={activeTab} onValueChange={(value) => setActiveTab(value as typeof activeTab)}>
                     <ScrollReveal mode="fade-up" delay={0.1} width="100%" className="mb-6">
@@ -379,7 +405,7 @@ function PetsGrid({ pets }: { pets: PetListing[] }) {
                                     ? 'bg-green-100 text-green-700'
                                     : 'bg-playful-yellow/20 text-yellow-700'
                                     }`}>
-                                    {pet.status === 'adopted' ? '🏠 Adopted' : '🔍 Available'}
+                                    {pet.status === 'adopted' ? '🏠 Adopted' : isAdoptable(pet.status) ? '🔍 Available' : PET_STATUS_LABELS[pet.status]?.label ?? pet.status}
                                 </span>
                             </div>
                         </div>

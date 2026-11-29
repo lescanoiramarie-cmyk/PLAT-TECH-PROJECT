@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Users, MessageCircle, FileText, Info, ArrowLeft, Lock, PenSquare, Crown, Shield, Star } from 'lucide-react';
@@ -43,7 +43,8 @@ const GroupDetail = ({ slug }: GroupDetailProps) => {
     const { data: members } = useGroupMembers(group?.id);
     const { data: posts } = useGroupPosts(group?.id);
     const { data: membership } = useIsMember(group?.id);
-    const { data: rooms = [] } = useGroupRooms(group?.id);
+    const { data: rooms = [], isSuccess: roomsLoaded } = useGroupRooms(group?.id);
+    const defaultRoomFor = useRef<string | null>(null);
     const createRoom = useCreateGroupRoom();
     const createDefaultRoom = useCreateGroupConversation();
     const joinGroup = useJoinGroup();
@@ -59,8 +60,10 @@ const GroupDetail = ({ slug }: GroupDetailProps) => {
         if (!group || !isMember) return;
         if (rooms.length > 0 && !activeRoom) {
             setActiveRoom(rooms[0]);
-        } else if (rooms.length === 0 && isOwner && !createDefaultRoom.isPending) {
-            // Auto-create General room for new groups
+        } else if (roomsLoaded && rooms.length === 0 && isOwner && defaultRoomFor.current !== group.id) {
+            // Auto-create General room for new groups. Once, and only after the rooms
+            // were loaded; before that the list is merely empty.
+            defaultRoomFor.current = group.id;
             const memberIds = members?.map(m => m.user_id) || (user ? [user.id] : []);
             createDefaultRoom.mutate({
                 groupId: group.id,
@@ -69,7 +72,7 @@ const GroupDetail = ({ slug }: GroupDetailProps) => {
                 memberIds,
             });
         }
-    }, [rooms, group, isMember, isOwner, activeRoom, members, user, createDefaultRoom]);
+    }, [rooms, roomsLoaded, group, isMember, isOwner, activeRoom, members, user, createDefaultRoom]);
 
     // Update activeRoom reference when rooms refresh
     useEffect(() => {
@@ -120,7 +123,7 @@ const GroupDetail = ({ slug }: GroupDetailProps) => {
     }
 
     return (
-        <div className="pt-6 lg:pt-24 pb-16 bg-playful-cream min-h-screen">
+        <div className="pt-6 lg:pt-8 pb-16 bg-playful-cream min-h-screen">
             <div className="max-w-7xl mx-auto px-4 lg:px-6">
                 {/* Back */}
                 <Link href="/communities" className="inline-flex items-center gap-2 text-sm font-bold text-gray-500 hover:text-playful-text transition-colors mb-6">
@@ -138,8 +141,8 @@ const GroupDetail = ({ slug }: GroupDetailProps) => {
                         </div>
 
                         {/* Info */}
-                        <div className="px-6 md:px-10 pb-6 -mt-10 relative">
-                            <div className="flex items-end gap-4 mb-4">
+                        <div className="px-5 md:px-10 pb-6 -mt-10 relative">
+                            <div className="flex flex-col items-start gap-3 mb-4 md:flex-row md:items-end md:gap-4">
                                 {/* Avatar */}
                                 <div className="w-20 h-20 rounded-2xl bg-white shadow-lg border-4 border-white overflow-hidden flex-shrink-0">
                                     {group.avatar_url ? (
@@ -151,14 +154,14 @@ const GroupDetail = ({ slug }: GroupDetailProps) => {
                                     )}
                                 </div>
 
-                                <div className="flex-1 min-w-0 pb-1">
+                                <div className="w-full flex-1 min-w-0 pb-1 md:w-auto">
                                     <div className="flex items-center gap-2 mb-1">
-                                        <h1 className="text-xl md:text-2xl font-heading font-black text-playful-text truncate">
+                                        <h1 className="text-xl md:text-2xl font-heading font-black text-playful-text break-words md:truncate">
                                             {group.name}
                                         </h1>
                                         {group.is_private && <Lock className="w-4 h-4 text-gray-400 flex-shrink-0" />}
                                     </div>
-                                    <div className="flex items-center gap-3 text-xs text-gray-400">
+                                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-gray-400">
                                         <span className="flex items-center gap-1">
                                             <Users className="w-3.5 h-3.5" /> {group.member_count} members
                                         </span>
@@ -306,7 +309,19 @@ const GroupDetail = ({ slug }: GroupDetailProps) => {
                                     {/* Chat Area */}
                                     <div className="flex-1 min-w-0">
                                         {/* Mobile room selector */}
-                                        <div className="md:hidden mb-3">
+                                        {isAdmin && (
+                                            <div className="mb-3 md:hidden">
+                                                <RoomSidebar
+                                                    rooms={rooms}
+                                                    activeRoomId={activeRoom?.id || null}
+                                                    onSelectRoom={setActiveRoom}
+                                                    onCreateRoom={handleCreateRoom}
+                                                    isCreating={createRoom.isPending}
+                                                    canCreate
+                                                />
+                                            </div>
+                                        )}
+                                        <div className={`md:hidden mb-3 ${isAdmin ? 'hidden' : ''}`}>
                                             <select
                                                 value={activeRoom?.id || ''}
                                                 onChange={(e) => {

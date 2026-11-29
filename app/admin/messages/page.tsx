@@ -1,11 +1,15 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
 import {
     MessageSquare, Search, AlertCircle, Eye, RefreshCw,
-    ArrowLeft, Check, CheckCheck, Users
+    ArrowLeft, Check, CheckCheck, Users, LifeBuoy, Send, Loader2
 } from 'lucide-react';
+import { useAuth } from '@/contexts/AuthContext';
+import { SUPPORT_NAME, useMarkAsRead } from '@/hooks/useMessages';
+import { useTableChanges } from '@/hooks/useTableChanges';
 import { formatDistanceToNow } from 'date-fns';
 
 interface AdminConversation {
@@ -15,10 +19,12 @@ interface AdminConversation {
     last_message: string | null;
     last_message_at: string | null;
     created_at: string | null;
+    is_support: boolean;
     // Enriched
     participant_names: Record<string, string>;
     pet_name?: string;
     message_count: number;
+    unread_count: number;
 }
 
 interface AdminMessage {
@@ -32,6 +38,18 @@ interface AdminMessage {
 }
 
 export default function AdminMessagesPage() {
+    return <Suspense fallback={null}><AdminMessages /></Suspense>;
+}
+
+function AdminMessages() {
+    const { user, profile } = useAuth();
+    const userId = user?.id;
+    const requestedId = useSearchParams().get('conversation');
+    const markAsRead = useMarkAsRead();
+    const [onlySupport, setOnlySupport] = useState(false);
+    const [reply, setReply] = useState('');
+    const [sending, setSending] = useState(false);
+    const [replyError, setReplyError] = useState('');
     const [conversations, setConversations] = useState<AdminConversation[]>([]);
     const [selectedConvo, setSelectedConvo] = useState<AdminConversation | null>(null);
     const [messages, setMessages] = useState<AdminMessage[]>([]);
@@ -43,7 +61,6 @@ export default function AdminMessagesPage() {
 
     // Load all conversations
     const loadConversations = useCallback(async () => {
-        setLoading(true);
         try {
             const { data: convos, error } = await supabase
                 .from('conversations')
@@ -88,12 +105,21 @@ export default function AdminMessagesPage() {
             const convoIds = convos.map(c => c.id);
             const { data: msgCounts } = await supabase
                 .from('messages')
-                .select('conversation_id')
+                .select('conversation_id, sender_id, read_by')
                 .in('conversation_id', convoIds);
 
+            // Unread for the admins: support chats and the admin's own chats
+            const mine = new Set(convos.filter(c => c.is_support || c.participant_ids?.includes(userId ?? '')).map(c => c.id));
+            const supportIds = new Map(convos.filter(c => c.is_support).map(c => [c.id, c.participant_ids]));
             const countMap: Record<string, number> = {};
+            const unreadMap: Record<string, number> = {};
             (msgCounts || []).forEach(m => {
                 countMap[m.conversation_id] = (countMap[m.conversation_id] || 0) + 1;
+                const readBy = (m.read_by as unknown as string[]) || [];
+                const fromMember = supportIds.get(m.conversation_id)?.includes(m.sender_id) ?? m.sender_id !== userId;
+                if (mine.has(m.conversation_id) && fromMember && !readBy.includes(userId ?? '')) {
+                    unreadMap[m.conversation_id] = (unreadMap[m.conversation_id] || 0) + 1;
+                }
             });
 
             const enriched: AdminConversation[] = convos.map(c => ({
@@ -103,6 +129,7 @@ export default function AdminMessagesPage() {
                 ),
                 pet_name: c.pet_listing_id ? petNameMap[c.pet_listing_id] : undefined,
                 message_count: countMap[c.id] || 0,
+                unread_count: unreadMap[c.id] || 0,
             }));
 
             setConversations(enriched);
@@ -111,11 +138,11 @@ export default function AdminMessagesPage() {
         } finally {
             setLoading(false);
         }
-    }, []);
+    }, [userId]);
 
     // Load messages for a conversation
-    const loadMessages = useCallback(async (convoId: string) => {
-        setMessagesLoading(true);
+    const loadMessages = useCallback(async (convoId: string, quiet = false) => {
+        if (!quiet) setMessagesLoading(true);
         try {
             const { data, error } = await supabase
                 .from('messages')
@@ -136,11 +163,71 @@ export default function AdminMessagesPage() {
         }
     }, []);
 
+    // Other members' chats are only looked at, so their read marks stay untouched
+    const markOwnAsRead = useCallback(async (convo: AdminConversation) => {
+        if (!convo.is_support && !convo.participant_ids.includes(userId ?? '')) return;
+        await markAsRead(convo.id);
+        setConversations(prev => prev.map(c => c.id === convo.id ? { ...c, unread_count: 0 } : c));
+    }, [markAsRead, userId]);
+
     const handleSelectConvo = useCallback((convo: AdminConversation) => {
         setSelectedConvo(convo);
+        setReply('');
+        setReplyError('');
         loadMessages(convo.id);
         setShowMobileThread(true);
-    }, [loadMessages]);
+        void markOwnAsRead(convo);
+    }, [loadMessages, markOwnAsRead]);
+
+    // Open the conversation named in the link of a notification
+    const openedRequest = useRef<string | null>(null);
+    useEffect(() => {
+        if (!requestedId || openedRequest.current === requestedId) return;
+        const convo = conversations.find(c => c.id === requestedId);
+        if (!convo) return;
+        openedRequest.current = requestedId;
+        handleSelectConvo(convo);
+    }, [requestedId, conversations, handleSelectConvo]);
+
+    // Live updates
+    useTableChanges('messages', () => {
+        void loadConversations();
+        if (selectedConvo) {
+            void loadMessages(selectedConvo.id, true);
+            void markOwnAsRead(selectedConvo);
+        }
+    }, { enabled: !!userId, scope: userId });
+
+    const handleReply = async (event: React.FormEvent) => {
+        event.preventDefault();
+        const content = reply.trim();
+        if (!content || !selectedConvo || !user || sending) return;
+
+        setSending(true);
+        setReplyError('');
+        const isParticipant = selectedConvo.participant_ids.includes(user.id);
+        const { error } = await supabase.from('messages').insert({
+            conversation_id: selectedConvo.id,
+            sender_id: user.id,
+            sender_name: isParticipant ? profile?.display_name || user.email : SUPPORT_NAME,
+            content,
+            message_type: 'text',
+            participants: [],
+            read_by: [user.id],
+        });
+        if (error) {
+            console.error('Failed to send reply:', error);
+            setReplyError('Your reply could not be sent. Please try again.');
+        } else {
+            setReply('');
+            await supabase
+                .from('conversations')
+                .update({ last_message: content.substring(0, 100), last_message_at: new Date().toISOString() })
+                .eq('id', selectedConvo.id);
+            await Promise.all([loadMessages(selectedConvo.id, true), loadConversations()]);
+        }
+        setSending(false);
+    };
 
     const handleBack = useCallback(() => {
         setShowMobileThread(false);
@@ -151,7 +238,9 @@ export default function AdminMessagesPage() {
     }, [loadConversations]);
 
     // Filter conversations
+    const unreadTotal = conversations.reduce((sum, c) => sum + c.unread_count, 0);
     const filteredConvos = conversations.filter(c => {
+        if (onlySupport && !c.is_support) return false;
         if (!search) return true;
         const q = search.toLowerCase();
         const names = Object.values(c.participant_names).join(' ').toLowerCase();
@@ -161,13 +250,14 @@ export default function AdminMessagesPage() {
     // Check if message has been read by all other participants
     const isReadByAll = (msg: AdminMessage, convo: AdminConversation) => {
         if (!msg.read_by || msg.read_by.length === 0) return false;
+        if (convo.is_support) return msg.read_by.some(id => id !== msg.sender_id);
         const others = convo.participant_ids.filter(id => id !== msg.sender_id);
         return others.every(id => msg.read_by!.includes(id));
     };
 
     return (
         <div className="-mt-2 -mb-4 lg:-mb-8">
-            <div className="flex h-[calc(100vh-10rem)] bg-white rounded-[2rem] shadow-soft border border-gray-100 overflow-hidden">
+            <div className="flex h-[calc(100dvh-8rem)] min-h-[24rem] bg-white rounded-[2rem] shadow-soft border border-gray-100 overflow-hidden">
                 {/* ── Left: Conversation List ── */}
                 <div className={`w-full lg:w-[360px] border-r border-gray-100 flex flex-col shrink-0 ${showMobileThread ? 'hidden lg:flex' : 'flex'}`}>
                     {/* Header */}
@@ -175,10 +265,10 @@ export default function AdminMessagesPage() {
                         <div className="flex items-center justify-between mb-3">
                             <h1 className="text-xl font-heading font-bold text-playful-text flex items-center gap-2">
                                 <MessageSquare className="w-5 h-5 text-playful-coral" />
-                                Message Monitor
+                                Messages
                             </h1>
                             <button
-                                onClick={loadConversations}
+                                onClick={() => { setLoading(true); void loadConversations(); }}
                                 className="p-2 text-gray-500 hover:text-playful-coral hover:bg-playful-cream rounded-xl transition-colors"
                                 title="Refresh"
                             >
@@ -195,7 +285,21 @@ export default function AdminMessagesPage() {
                                 className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-playful-coral/30 focus:border-playful-coral"
                             />
                         </div>
+                        <div className="mt-3 flex gap-2">
+                            {[false, true].map(value => (
+                                <button
+                                    key={String(value)}
+                                    type="button"
+                                    aria-pressed={onlySupport === value}
+                                    onClick={() => setOnlySupport(value)}
+                                    className={`px-3 py-1.5 text-xs font-semibold rounded-lg transition-colors ${onlySupport === value ? 'bg-playful-teal text-white' : 'bg-gray-100 text-gray-600 hover:bg-gray-200'}`}
+                                >
+                                    {value ? 'From adopters' : 'All'}
+                                </button>
+                            ))}
+                        </div>
                         <p className="text-xs text-gray-400 mt-2">
+                            {unreadTotal > 0 && <strong className="text-playful-coral-text">{unreadTotal} unread · </strong>}
                             {conversations.length} conversations · {conversations.reduce((s, c) => s + c.message_count, 0)} messages
                         </p>
                     </div>
@@ -230,12 +334,12 @@ export default function AdminMessagesPage() {
                                     >
                                         <div className="flex items-start gap-3">
                                             <div className="w-10 h-10 rounded-full bg-playful-teal text-white flex items-center justify-center font-bold text-sm shrink-0 shadow-sm">
-                                                <Users className="w-4 h-4" />
+                                                {convo.is_support ? <LifeBuoy className="w-4 h-4" /> : <Users className="w-4 h-4" />}
                                             </div>
                                             <div className="flex-1 min-w-0">
                                                 <div className="flex items-center justify-between gap-2 mb-0.5">
                                                     <p className="font-bold text-sm text-gray-800 truncate">
-                                                        {participantNames.join(' ↔ ')}
+                                                        {convo.is_support ? `${participantNames[0]} (to admins)` : participantNames.join(' ↔ ')}
                                                     </p>
                                                     <span className="text-[10px] text-gray-400 shrink-0">
                                                         {convo.last_message_at
@@ -254,6 +358,11 @@ export default function AdminMessagesPage() {
                                                 <span className="text-[10px] text-gray-400 mt-1 inline-block">
                                                     {convo.message_count} messages
                                                 </span>
+                                                {convo.unread_count > 0 && (
+                                                    <span className="ml-2 inline-block rounded-full bg-playful-coral-text px-2 py-0.5 text-[10px] font-bold text-white">
+                                                        {convo.unread_count} new
+                                                    </span>
+                                                )}
                                             </div>
                                         </div>
                                     </button>
@@ -264,7 +373,7 @@ export default function AdminMessagesPage() {
                 </div>
 
                 {/* ── Right: Message Thread ── */}
-                <div className={`flex-1 flex flex-col min-h-0 ${showMobileThread ? 'flex' : 'hidden lg:flex'}`}>
+                <div className={`min-w-0 flex-1 flex-col min-h-0 ${showMobileThread ? 'flex' : 'hidden lg:flex'}`}>
                     {selectedConvo ? (
                         <>
                             {/* Thread Header */}
@@ -280,7 +389,7 @@ export default function AdminMessagesPage() {
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <p className="font-bold text-gray-800 text-sm truncate">
-                                        {Object.values(selectedConvo.participant_names).join(' ↔ ')}
+                                        {Object.values(selectedConvo.participant_names).join(' ↔ ')}{selectedConvo.is_support ? ' (to admins)' : ''}
                                     </p>
                                     <div className="flex items-center gap-2">
                                         {selectedConvo.pet_name && (
@@ -293,10 +402,12 @@ export default function AdminMessagesPage() {
                                         </span>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-1 bg-playful-cream px-2 py-1 rounded-full">
-                                    <Eye className="w-3 h-3 text-playful-coral" />
-                                    <span className="text-[10px] font-bold text-playful-coral">MONITORING</span>
-                                </div>
+                                {!selectedConvo.is_support && !selectedConvo.participant_ids.includes(userId ?? '') && (
+                                    <div className="flex items-center gap-1 bg-playful-cream px-2 py-1 rounded-full">
+                                        <Eye className="w-3 h-3 text-playful-coral" />
+                                        <span className="text-[10px] font-bold text-playful-coral">MONITORING</span>
+                                    </div>
+                                )}
                             </div>
 
                             {/* Messages */}
@@ -313,9 +424,10 @@ export default function AdminMessagesPage() {
                                     messages.map(msg => {
                                         const senderName = selectedConvo.participant_names[msg.sender_id] || msg.sender_name || 'Unknown';
                                         const readByAll = isReadByAll(msg, selectedConvo);
+                                        const isMine = msg.sender_id === userId;
                                         return (
-                                            <div key={msg.id} className="flex justify-start">
-                                                <div className="max-w-[80%] rounded-2xl px-4 py-2.5 bg-white border border-gray-100 shadow-sm rounded-bl-md">
+                                            <div key={msg.id} className={`flex ${isMine ? 'justify-end' : 'justify-start'}`}>
+                                                <div className={`max-w-[80%] rounded-2xl px-4 py-2.5 border shadow-sm ${isMine ? 'bg-playful-coral/10 border-playful-coral/20 rounded-br-md' : 'bg-white border-gray-100 rounded-bl-md'}`}>
                                                     <div className="flex items-center gap-2 mb-1">
                                                         <p className="text-xs font-bold text-playful-teal">{senderName}</p>
                                                         <span className="text-[10px] text-gray-400">
@@ -338,13 +450,35 @@ export default function AdminMessagesPage() {
                                 <div ref={bottomRef} />
                             </div>
 
-                            {/* Admin notice footer */}
-                            <div className="border-t border-gray-100 px-4 py-3 bg-playful-cream/50 flex items-center justify-center gap-2">
-                                <Eye className="w-4 h-4 text-gray-400" />
-                                <span className="text-xs text-gray-500 font-medium">
-                                    Read-only monitoring · Admin cannot send messages
-                                </span>
-                            </div>
+                            {/* Reply */}
+                            <form onSubmit={handleReply} className="border-t border-gray-100 bg-white px-4 py-3">
+                                {replyError && <p role="alert" className="mb-2 text-sm text-red-600">{replyError}</p>}
+                                {!selectedConvo.participant_ids.includes(userId ?? '') && (
+                                    <p className="mb-2 text-xs text-gray-500">You are answering as {SUPPORT_NAME}.</p>
+                                )}
+                                <div className="flex items-center gap-2">
+                                    <label htmlFor="admin-reply" className="sr-only">Your reply</label>
+                                    <input
+                                        id="admin-reply"
+                                        type="text"
+                                        value={reply}
+                                        onChange={e => setReply(e.target.value)}
+                                        placeholder="Type a reply..."
+                                        maxLength={5000}
+                                        disabled={sending}
+                                        autoComplete="off"
+                                        className="min-h-11 min-w-0 flex-1 rounded-full border border-gray-200 bg-playful-cream/50 px-4 text-sm focus:outline-none focus:ring-2 focus:ring-playful-coral/30 focus:border-playful-coral"
+                                    />
+                                    <button
+                                        type="submit"
+                                        aria-label="Send reply"
+                                        disabled={!reply.trim() || sending}
+                                        className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-playful-coral-text text-white transition-colors hover:bg-playful-coral-text/90 disabled:opacity-50"
+                                    >
+                                        {sending ? <Loader2 className="h-5 w-5 animate-spin" /> : <Send className="h-5 w-5" />}
+                                    </button>
+                                </div>
+                            </form>
                         </>
                     ) : (
                         <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-playful-cream/30">
@@ -355,7 +489,7 @@ export default function AdminMessagesPage() {
                                 Select a conversation
                             </h3>
                             <p className="text-gray-500 text-sm max-w-xs">
-                                Choose a conversation from the sidebar to monitor messages
+                                Choose a conversation from the sidebar to read and answer messages
                             </p>
                         </div>
                     )}

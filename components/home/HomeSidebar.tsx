@@ -50,7 +50,7 @@ const ExploreSidebar = () => {
     }, []);
 
     return (
-        <aside className="hidden xl:block w-[300px] flex-shrink-0 space-y-5 sticky top-8 self-start">
+        <aside className="hidden xl:block w-[300px] flex-shrink-0 space-y-5 sticky top-20 self-start">
             {/* Pets Needing Homes */}
             <div className="bg-white rounded-[1.5rem] shadow-soft border border-gray-100 overflow-hidden">
                 <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100 bg-gradient-to-r from-playful-coral/5 to-transparent">
@@ -183,7 +183,7 @@ const ExploreSidebar = () => {
                     {[
                         { href: '/list-pet', label: 'List a Pet', icon: PenSquare, color: 'text-playful-coral' },
                         { href: '/success-stories', label: 'Success Stories', icon: Award, color: 'text-green-500' },
-                        { href: '/welcome', label: 'About AdoptDontShop', icon: BookOpen, color: 'text-playful-teal' },
+                        { href: '/welcome', label: 'About Pawdoption', icon: BookOpen, color: 'text-playful-teal' },
                     ].map(link => (
                         <Link
                             key={link.href}

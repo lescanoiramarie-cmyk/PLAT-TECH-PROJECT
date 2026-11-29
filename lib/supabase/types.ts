@@ -16,6 +16,13 @@ export type Database = {
     Tables: {
       adoption_applications: {
         Row: {
+          user_id: string | null
+          pet_name: string | null
+          pet_breed: string | null
+          pet_image_url: string | null
+          pet_status_before: string | null
+          admin_note: string | null
+          status_changed_at: string
           adoption_reason: string | null
           age: string | null
           agreed_responsibility: boolean
@@ -34,6 +41,13 @@ export type Database = {
           updated_at: string
         }
         Insert: {
+          user_id?: string | null
+          pet_name?: string | null
+          pet_breed?: string | null
+          pet_image_url?: string | null
+          pet_status_before?: string | null
+          admin_note?: string | null
+          status_changed_at?: string
           adoption_reason?: string | null
           age?: string | null
           agreed_responsibility?: boolean
@@ -52,6 +66,13 @@ export type Database = {
           updated_at?: string
         }
         Update: {
+          user_id?: string | null
+          pet_name?: string | null
+          pet_breed?: string | null
+          pet_image_url?: string | null
+          pet_status_before?: string | null
+          admin_note?: string | null
+          status_changed_at?: string
           adoption_reason?: string | null
           age?: string | null
           agreed_responsibility?: boolean
@@ -78,6 +99,33 @@ export type Database = {
             referencedColumns: ["id"]
           },
         ]
+      }
+      adoption_status_history: {
+        Row: {
+          id: string
+          application_id: string
+          status: string
+          note: string | null
+          changed_by: string | null
+          created_at: string
+        }
+        Insert: {
+          id?: string
+          application_id: string
+          status: string
+          note?: string | null
+          changed_by?: string | null
+          created_at?: string
+        }
+        Update: {
+          id?: string
+          application_id?: string
+          status?: string
+          note?: string | null
+          changed_by?: string | null
+          created_at?: string
+        }
+        Relationships: []
       }
       community_posts: {
         Row: {
@@ -135,6 +183,7 @@ export type Database = {
       }
       conversations: {
         Row: {
+          is_support: boolean
           created_at: string | null
           group_avatar_url: string | null
           group_id: string | null
@@ -148,6 +197,7 @@ export type Database = {
           room_name: string | null
         }
         Insert: {
+          is_support?: boolean
           created_at?: string | null
           group_avatar_url?: string | null
           group_id?: string | null
@@ -161,6 +211,7 @@ export type Database = {
           room_name?: string | null
         }
         Update: {
+          is_support?: boolean
           created_at?: string | null
           group_avatar_url?: string | null
           group_id?: string | null
@@ -502,6 +553,54 @@ export type Database = {
           },
         ]
       }
+      products: {
+        Row: {
+          id: string
+          name: string
+          description: string | null
+          category: string
+          pet_type: string
+          price: number | null
+          image_url: string | null
+          shopee_url: string
+          is_active: boolean
+          sort_order: number
+          created_by: string | null
+          created_at: string
+          updated_at: string
+        }
+        Insert: {
+          id?: string
+          name: string
+          description?: string | null
+          category?: string
+          pet_type?: string
+          price?: number | null
+          image_url?: string | null
+          shopee_url: string
+          is_active?: boolean
+          sort_order?: number
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Update: {
+          id?: string
+          name?: string
+          description?: string | null
+          category?: string
+          pet_type?: string
+          price?: number | null
+          image_url?: string | null
+          shopee_url?: string
+          is_active?: boolean
+          sort_order?: number
+          created_by?: string | null
+          created_at?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       profiles: {
         Row: {
           account_type: string | null
@@ -615,6 +714,7 @@ export type Database = {
         Args: { p_user_ids: string[] }
         Returns: { id: string; email: string | null }[]
       }
+      cancel_my_application: { Args: { p_application_id: string }; Returns: undefined }
       increment_view_count: { Args: { post_id: string }; Returns: undefined }
       is_admin: { Args: { check_user_id: string }; Returns: boolean }
     }

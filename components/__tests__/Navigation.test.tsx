@@ -23,6 +23,7 @@ vi.mock('next/link', () => ({
   ),
 }));
 vi.mock('@/contexts/AuthContext', () => ({ useAuth: mocks.auth }));
+vi.mock('@/components/notifications/NotificationBell', () => ({ default: () => <button type="button">Notifications</button> }));
 vi.mock('@/hooks/useMessages', () => ({ useUnreadCount: mocks.unread }));
 vi.mock('@/lib/supabase/client', () => ({ supabase: { from: mocks.from } }));
 
@@ -156,6 +157,7 @@ describe('desktop navigation', () => {
     expect(screen.getByRole('button', { name: 'Switch to dark mode' }).textContent).toBe(collapsed ? '' : 'Dark mode');
     expect(screen.queryByRole('link', { name: 'Create community' })).not.toBeInTheDocument();
     expect(mocks.from).not.toHaveBeenCalled();
+    expect(screen.getByRole('link', { name: 'My Adoptions' })).toHaveAttribute('href', '/my-adoptions');
     expect(screen.getByRole('link', { name: "View Alex's profile" })).toHaveAttribute('href', '/user/alex');
     await user.click(screen.getByRole('button', { name: 'Logout' }));
     expect(mocks.signOut).toHaveBeenCalledOnce();
@@ -177,12 +179,14 @@ describe('mobile top bar', () => {
     ['/store', 'Store'],
     ['/welcome', 'Welcome'],
     ['/list-pet', 'List a Pet'],
+    ['/my-adoptions/history', 'My Adoptions'],
     ['/signup', 'Sign Up'],
   ])('shows the %s route context as %s beside the accessible home link', (pathname, label) => {
     mocks.pathname.mockReturnValue(pathname);
     render(<TopBar />);
 
-    expect(screen.getByRole('link', { name: 'AdoptDontShop home' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('button', { name: 'Notifications' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Pawdoption home' })).toHaveAttribute('href', '/');
     expect(screen.getByText(label)).toBeInTheDocument();
   });
 });

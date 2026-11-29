@@ -1,8 +1,9 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase/client';
-import { PawPrint, Users, FileText, Clock, TrendingUp, CheckCircle, AlertTriangle } from 'lucide-react';
+import { PawPrint, Users, FileText, Clock, TrendingUp, CheckCircle, AlertTriangle, ClipboardList, MessageSquare, ShoppingBag } from 'lucide-react';
+import { useTableChanges } from '@/hooks/useTableChanges';
 import Link from 'next/link';
 
 interface Stats {
@@ -12,6 +13,7 @@ interface Stats {
     pendingListings: number;
     availableListings: number;
     adoptedListings: number;
+    pendingApplications: number;
 }
 
 const statCards = [
@@ -26,7 +28,7 @@ const statCards = [
 export default function AdminDashboard() {
     const [stats, setStats] = useState<Stats>({
         totalPets: 0, totalApplications: 0, totalUsers: 0,
-        pendingListings: 0, availableListings: 0, adoptedListings: 0,
+        pendingListings: 0, availableListings: 0, adoptedListings: 0, pendingApplications: 0,
     });
     const [recentListings, setRecentListings] = useState<Array<{
         id: string; pet_name: string; status: string; created_at: string;
@@ -34,8 +36,7 @@ export default function AdminDashboard() {
     }>>([]);
     const [loading, setLoading] = useState(true);
 
-    useEffect(() => {
-        const loadDashboard = async () => {
+    const loadDashboard = useCallback(async () => {
             try {
                 const [
                     { count: totalPets },
@@ -44,14 +45,16 @@ export default function AdminDashboard() {
                     { count: pendingListings },
                     { count: availableListings },
                     { count: adoptedListings },
+                    { count: pendingApplications },
                     { data: recent },
                 ] = await Promise.all([
                     supabase.from('pet_listings').select('*', { count: 'exact', head: true }),
                     supabase.from('adoption_applications').select('*', { count: 'exact', head: true }),
                     supabase.from('profiles').select('*', { count: 'exact', head: true }),
                     supabase.from('pet_listings').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
-                    supabase.from('pet_listings').select('*', { count: 'exact', head: true }).eq('status', 'available'),
+                    supabase.from('pet_listings').select('*', { count: 'exact', head: true }).in('status', ['available', 'urgent']),
                     supabase.from('pet_listings').select('*', { count: 'exact', head: true }).eq('status', 'adopted'),
+                    supabase.from('adoption_applications').select('*', { count: 'exact', head: true }).eq('status', 'pending'),
                     supabase.from('pet_listings')
                         .select('id, pet_name, status, created_at, caregiver_name, animal_type, slug')
                         .order('created_at', { ascending: false })
@@ -65,16 +68,18 @@ export default function AdminDashboard() {
                     pendingListings: pendingListings || 0,
                     availableListings: availableListings || 0,
                     adoptedListings: adoptedListings || 0,
+                    pendingApplications: pendingApplications || 0,
                 });
                 setRecentListings(recent || []);
             } catch (err) {
                 console.error('Failed to load dashboard:', err);
             }
             setLoading(false);
-        };
-
-        loadDashboard();
     }, []);
+
+    useEffect(() => { void loadDashboard(); }, [loadDashboard]);
+    useTableChanges('pet_listings', loadDashboard);
+    useTableChanges('adoption_applications', loadDashboard);
 
     const statusColors: Record<string, string> = {
         available: 'bg-green-100 text-green-700',
@@ -117,6 +122,21 @@ export default function AdminDashboard() {
 
             {/* Quick Actions */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+                {[
+                    { href: '/admin/applications', title: 'Review Applications', text: `${stats.pendingApplications} waiting`, icon: ClipboardList },
+                    { href: '/admin/messages', title: 'Answer Messages', text: 'Questions from adopters', icon: MessageSquare },
+                    { href: '/admin/products', title: 'Manage Products', text: 'Shopee store items', icon: ShoppingBag },
+                ].map(({ href, title, text, icon: Icon }) => (
+                    <Link key={href} href={href} className="flex items-center gap-3 p-4 bg-white rounded-2xl shadow-soft border border-playful-coral/20 hover:shadow-md transition-all group">
+                        <div className="p-2.5 bg-playful-coral/10 text-playful-coral-text rounded-xl">
+                            <Icon className="w-5 h-5" />
+                        </div>
+                        <div>
+                            <p className="font-bold text-playful-text text-sm group-hover:text-playful-coral-text transition-colors">{title}</p>
+                            <p className="text-xs text-gray-500">{text}</p>
+                        </div>
+                    </Link>
+                ))}
                 <Link href="/admin/listings?status=pending" className="flex items-center gap-3 p-4 bg-white rounded-2xl shadow-soft border border-yellow-200 hover:shadow-md transition-all group">
                     <div className="p-2.5 bg-yellow-50 text-yellow-600 rounded-xl">
                         <AlertTriangle className="w-5 h-5" />
@@ -155,7 +175,7 @@ export default function AdminDashboard() {
                     </Link>
                 </div>
                 <div className="overflow-x-auto">
-                    <table className="w-full text-sm">
+                    <table className="stack-table w-full text-sm">
                         <thead>
                             <tr className="border-b border-gray-100 bg-gray-50/50">
                                 <th className="text-left px-6 py-3 font-medium text-gray-500">Pet</th>
@@ -168,15 +188,15 @@ export default function AdminDashboard() {
                         <tbody>
                             {recentListings.map(listing => (
                                 <tr key={listing.id} className="border-b border-gray-50 hover:bg-gray-50/50">
-                                    <td className="px-6 py-3 font-medium text-playful-text">{listing.pet_name}</td>
-                                    <td className="px-6 py-3 text-gray-500 capitalize">{listing.animal_type || '—'}</td>
-                                    <td className="px-6 py-3 text-gray-500">{listing.caregiver_name}</td>
-                                    <td className="px-6 py-3">
+                                    <td data-label="Pet" className="px-6 py-3 font-medium text-playful-text">{listing.pet_name}</td>
+                                    <td data-label="Type" className="px-6 py-3 text-gray-500 capitalize">{listing.animal_type || '—'}</td>
+                                    <td data-label="Listed by" className="px-6 py-3 text-gray-500">{listing.caregiver_name}</td>
+                                    <td data-label="Status" className="px-6 py-3">
                                         <span className={`text-xs px-2 py-0.5 rounded-lg font-medium capitalize ${statusColors[listing.status] || 'bg-gray-100 text-gray-600'}`}>
                                             {listing.status}
                                         </span>
                                     </td>
-                                    <td className="px-6 py-3 text-gray-400 text-xs">
+                                    <td data-label="Date" className="px-6 py-3 text-gray-400 text-xs">
                                         {new Date(listing.created_at).toLocaleDateString()}
                                     </td>
                                 </tr>

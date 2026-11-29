@@ -84,7 +84,7 @@ export default function CreateGroupPage() {
     }
 
     return (
-        <div className="pt-6 lg:pt-32 pb-16 bg-playful-cream min-h-screen">
+        <div className="pt-6 lg:pt-8 pb-16 bg-playful-cream min-h-screen">
             <div className="container mx-auto px-6 max-w-2xl">
                 {/* Back link */}
                 <Link

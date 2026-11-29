@@ -16,7 +16,7 @@ const TrendingSidebar = ({ activeTag, onTagChange }: TrendingSidebarProps) => {
     const { data: trendingPosts } = useCommunityPosts({ sort: 'hot', limit: 5 });
 
     return (
-        <aside className="hidden xl:block w-[300px] flex-shrink-0 space-y-6 sticky top-8 self-start">
+        <aside className="hidden xl:block w-[300px] flex-shrink-0 space-y-6 sticky top-20 self-start">
             {/* Trending Posts */}
             <div className="bg-white rounded-[1.5rem] shadow-soft border border-gray-100 overflow-hidden">
                 <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100 bg-gradient-to-r from-playful-coral/5 to-transparent">

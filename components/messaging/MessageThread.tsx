@@ -15,6 +15,8 @@ interface MessageThreadProps {
     onSend: (content: string) => void | Promise<void>;
     isSending: boolean;
     onBack?: () => void;
+    /** Text to start with; it is not sent until the member presses Send. */
+    initialInput?: string;
 }
 
 /** Group messages by date */
@@ -48,8 +50,9 @@ const MessageThread = ({
     onSend,
     isSending,
     onBack,
+    initialInput = '',
 }: MessageThreadProps) => {
-    const [input, setInput] = useState('');
+    const [input, setInput] = useState(initialInput);
     const [error, setError] = useState('');
     const [submitting, setSubmitting] = useState(false);
     const bottomRef = useRef<HTMLDivElement>(null);

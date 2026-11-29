@@ -9,6 +9,7 @@ import {
   OFFICIAL_SOCIALS,
   serializeJsonLd,
   SITE_DESCRIPTION,
+  SITE_NAME,
   SITE_URL,
 } from "@/lib/site";
 import { THEME_BOOTSTRAP } from "@/lib/theme";
@@ -30,8 +31,8 @@ const nunito = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "AdoptDontShop: Rescue Pet Adoption & Care Community",
-    template: "%s | AdoptDontShop",
+    default: "Pawdoption: Rescue Pet Adoption & Care Community",
+    template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
   keywords: [
@@ -45,7 +46,7 @@ export const metadata: Metadata = {
     "Indian pariah dog adoption",
     "stray dog adoption India",
     "free pet adoption India",
-    "adopt dont shop",
+    "pawdoption",
     "puppy adoption near me",
     "adopt dog Mumbai",
     "adopt dog Delhi",
@@ -58,28 +59,28 @@ export const metadata: Metadata = {
     "pet adoption Kolkata",
     "pet adoption Mumbai",
   ],
-  metadataBase: new URL("https://adoptdontshop.xyz"),
+  metadataBase: new URL(SITE_URL),
   openGraph: {
     type: "website",
     locale: "en_IN",
-    url: "https://adoptdontshop.xyz",
-    siteName: "AdoptDontShop",
-    title: "AdoptDontShop: Adopt Dogs & Cats in India — Free Pet Adoption",
+    url: SITE_URL,
+    siteName: SITE_NAME,
+    title: "Pawdoption: Adopt Dogs & Cats in India — Free Pet Adoption",
     description: SITE_DESCRIPTION,
     images: [
       {
-        url: "https://adoptdontshop.xyz/og-image.webp",
+        url: "/og-image.webp",
         width: 1200,
         height: 630,
-        alt: "AdoptDontShop - Rescue Pet Adoption & Care Community",
+        alt: "Pawdoption - Rescue Pet Adoption & Care Community",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "AdoptDontShop: Adopt Dogs & Cats in India — Free Pet Adoption",
+    title: "Pawdoption: Adopt Dogs & Cats in India — Free Pet Adoption",
     description: SITE_DESCRIPTION,
-    images: ["https://adoptdontshop.xyz/og-image.webp"],
+    images: ["/og-image.webp"],
   },
   robots: {
     index: true,
@@ -105,25 +106,15 @@ const organizationSchema = {
   "@context": "https://schema.org",
   "@type": "Organization",
   "@id": `${SITE_URL}/#organization`,
-  name: "AdoptDontShop",
-  url: "https://adoptdontshop.xyz",
-  logo: "https://adoptdontshop.xyz/logo.png",
+  name: SITE_NAME,
+  url: SITE_URL,
+  logo: `${SITE_URL}/android-chrome-512x512.png`,
   description: SITE_DESCRIPTION,
   sameAs: OFFICIAL_SOCIALS.map((social) => social.url),
-  founder: {
-    "@type": "Person",
-    name: "Mouhurtik Ray",
-    url: `${SITE_URL}/about#founder`,
-    sameAs: [
-      "https://www.linkedin.com/in/mouhurtik/",
-      "https://x.com/mouhurtik",
-      "https://www.youtube.com/@mouhurtik",
-    ],
-  },
   contactPoint: {
     "@type": "ContactPoint",
     contactType: "customer support",
-    url: "https://adoptdontshop.xyz/contact",
+    url: `${SITE_URL}/contact`,
     availableLanguage: ["English", "Hindi", "Bengali"],
   },
 };
@@ -133,14 +124,13 @@ const websiteSchema = {
   "@context": "https://schema.org",
   "@type": "WebSite",
   "@id": `${SITE_URL}/#website`,
-  name: "AdoptDontShop",
-  url: "https://adoptdontshop.xyz",
+  name: SITE_NAME,
+  url: SITE_URL,
   potentialAction: {
     "@type": "SearchAction",
     target: {
       "@type": "EntryPoint",
-      urlTemplate:
-        "https://adoptdontshop.xyz/browse?search={search_term_string}",
+      urlTemplate: `${SITE_URL}/browse?search={search_term_string}`,
     },
     "query-input": "required name=search_term_string",
   },
@@ -161,7 +151,7 @@ export default function RootLayout({
         <link
           rel="alternate"
           type="application/rss+xml"
-          title="AdoptDontShop Community"
+          title="Pawdoption Community"
           href="/feed.xml"
         />
         {process.env.NEXT_PUBLIC_SUPABASE_URL && (

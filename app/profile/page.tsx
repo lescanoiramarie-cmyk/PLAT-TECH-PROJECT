@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Mail, MapPin, Phone, Building2, Edit, ListChecks, PawPrint, MessageCircle, FileText, Info, Shield, LogOut, ChevronRight, Bookmark, Settings } from 'lucide-react';
+import { User, Mail, MapPin, Phone, Building2, Edit, ListChecks, PawPrint, MessageCircle, FileText, Info, Shield, LogOut, ChevronRight, Bookmark, Settings, HeartHandshake, History } from 'lucide-react';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import PawprintLoader from '@/components/ui/PawprintLoader';
@@ -27,20 +27,12 @@ export default function ProfilePage() {
         .eq('user_id', user.id);
       setPetCount(pets ?? 0);
 
-      // Count applications for user's pets
-      const { data: userPets } = await supabase
-        .from('pet_listings')
-        .select('id')
+      // Count the member's own adoption applications
+      const { count: apps } = await supabase
+        .from('adoption_applications')
+        .select('*', { count: 'exact', head: true })
         .eq('user_id', user.id);
-
-      if (userPets && userPets.length > 0) {
-        const petIds = userPets.map(p => p.id);
-        const { count: apps } = await supabase
-          .from('adoption_applications')
-          .select('*', { count: 'exact', head: true })
-          .in('pet_listing_id', petIds);
-        setAppCount(apps ?? 0);
-      }
+      setAppCount(apps ?? 0);
     };
 
     fetchStats();
@@ -63,12 +55,14 @@ export default function ProfilePage() {
 
   // Mobile app-style menu items
   const menuItems = [
+    { icon: HeartHandshake, label: 'My Adoptions', href: '/my-adoptions', color: 'text-playful-coral' },
+    { icon: History, label: 'Adoption History', href: '/my-adoptions/history', color: 'text-playful-teal' },
     { icon: ListChecks, label: 'My Listings', href: '/profile/my-listings', color: 'text-playful-coral' },
     { icon: MessageCircle, label: 'Messages', href: '/messages', color: 'text-blue-500' },
     { icon: FileText, label: 'My Posts', href: '/community/my-posts', color: 'text-green-500' },
     { icon: Bookmark, label: 'Saved Posts', href: '/community/saved', color: 'text-purple-500' },
     { icon: PawPrint, label: 'List a Pet', href: '/list-pet', color: 'text-playful-yellow' },
-    { icon: Settings, label: 'Settings', href: '/profile/settings', color: 'text-gray-500' },
+    { icon: Settings, label: 'Edit Profile & Settings', href: '/profile/settings', color: 'text-gray-500' },
   ];
 
   const secondaryMenuItems = [
@@ -77,11 +71,11 @@ export default function ProfilePage() {
   ];
 
   return (
-    <div className="pt-32 lg:pt-32 pb-16 bg-playful-cream min-h-screen">
+    <div className="pt-6 lg:pt-8 pb-16 bg-playful-cream min-h-screen">
       <div className="container mx-auto px-4 max-w-4xl">
         <ScrollReveal mode="fade-up" width="100%">
           {/* Profile Card */}
-          <div className="bg-white rounded-[2rem] p-8 shadow-soft border-2 border-gray-100 mb-8">
+          <div className="bg-white rounded-[2rem] p-5 sm:p-8 shadow-soft border-2 border-gray-100 mb-8">
             <div className="flex flex-col sm:flex-row items-center gap-6">
               {/* Avatar */}
               <div className="w-24 h-24 rounded-full bg-playful-teal text-white flex items-center justify-center text-4xl font-bold shadow-lg">
@@ -97,7 +91,7 @@ export default function ProfilePage() {
               </div>
 
               {/* Info */}
-              <div className="flex-1 text-center sm:text-left">
+              <div className="min-w-0 flex-1 text-center sm:text-left">
                 <div className="flex items-center justify-center sm:justify-start gap-2 mb-1">
                   <h1 className="text-3xl font-heading font-black text-playful-text">
                     {displayName}
@@ -120,6 +114,10 @@ export default function ProfilePage() {
                 )}
               </div>
             </div>
+
+            <Link href="/profile/settings" className="mt-6 flex min-h-11 w-full items-center justify-center gap-2 rounded-full bg-playful-coral-text px-5 text-sm font-semibold text-white transition-colors hover:bg-playful-coral-text/90 sm:w-fit">
+              <Edit aria-hidden="true" className="h-4 w-4" /> Edit Profile
+            </Link>
 
             {/* Details */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-6 pt-6 border-t border-gray-100">
@@ -223,6 +221,12 @@ export default function ProfilePage() {
         {/* ===== DESKTOP QUICK ACTIONS (≥ lg) ===== */}
         <ScrollReveal mode="fade-up" delay={0.4} width="100%">
           <div className="hidden lg:flex flex-col sm:flex-row gap-4">
+            <Link href="/my-adoptions" className="flex-1">
+              <PrimaryButton variant="secondary" className="w-full justify-center">
+                <HeartHandshake className="h-5 w-5 mr-2" />
+                My Adoptions
+              </PrimaryButton>
+            </Link>
             <Link href="/profile/my-listings" className="flex-1">
               <PrimaryButton variant="secondary" className="w-full justify-center">
                 <ListChecks className="h-5 w-5 mr-2" />

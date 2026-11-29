@@ -12,17 +12,50 @@ import PetInfoSection from "./form-sections/PetInfoSection";
 import PhotoUploadSection from "./form-sections/PhotoUploadSection";
 import TermsSection from "./form-sections/TermsSection";
 import FormActions from "./form-sections/FormSubmitButtons";
-import { INITIAL_FORM_DATA } from "./form-sections/types";
+import { INITIAL_FORM_DATA, type PetListingFormData } from "./form-sections/types";
+import type { Tables } from "@/lib/supabase/types";
 
 interface PetListingFormProps {
     open?: boolean;
     onOpenChange?: (open: boolean) => void;
     isPage?: boolean;
+    /** Edit this listing instead of adding a new one */
+    pet?: EditablePet;
+    /** Called after the listing was saved */
+    onSaved?: () => void;
 }
 
-const PetListingForm = ({ open = true, onOpenChange = () => { }, isPage = false }: PetListingFormProps) => {
+export type EditablePet = Pick<Tables<'pet_listings'>,
+    'id' | 'pet_name' | 'animal_type' | 'breed' | 'age' | 'location' | 'description' | 'medical_info' | 'image_url' | 'caregiver_name' | 'mobile' | 'status'>;
+
+const toFormData = (pet?: EditablePet): PetListingFormData => pet ? {
+    caregiverName: pet.caregiver_name,
+    mobile: pet.mobile,
+    petName: pet.pet_name,
+    location: pet.location,
+    animalType: pet.animal_type ?? "",
+    breed: pet.breed,
+    medicalInfo: pet.medical_info,
+    description: pet.description ?? "",
+    age: pet.age ?? "",
+    // Accepted when the pet was listed
+    agreeToTerms: true,
+    agreeToPrivacyPolicy: true,
+} : { ...INITIAL_FORM_DATA };
+
+const EDIT_STATUSES = [
+    ["available", "Available"],
+    ["urgent", "Urgent"],
+    ["adopted", "Adopted"],
+    ["archived", "Archived (hidden)"],
+];
+
+const PetListingForm = ({ open = true, onOpenChange = () => { }, isPage = false, pet, onSaved }: PetListingFormProps) => {
     const queryClient = useQueryClient();
-    const [formData, setFormData] = useState({ ...INITIAL_FORM_DATA });
+    const [formData, setFormData] = useState(() => toFormData(pet));
+    const [status, setStatus] = useState(pet?.status ?? "available");
+    // The photo that is already stored (when editing)
+    const [currentImageUrl, setCurrentImageUrl] = useState(pet?.image_url ?? null);
     const [image, setImage] = useState<File | null>(null);
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
     const [isSubmitting, setIsSubmitting] = useState(false);
@@ -53,6 +86,7 @@ const PetListingForm = ({ open = true, onOpenChange = () => { }, isPage = false 
     const handleRemoveImage = () => {
         setImage(null);
         setPreviewUrl(null);
+        setCurrentImageUrl(null);
     };
 
     const handleSubmit = async (e: React.FormEvent) => {
@@ -82,7 +116,7 @@ const PetListingForm = ({ open = true, onOpenChange = () => { }, isPage = false 
 
         try {
             // The photo is optional: without one, the pet is shown with a placeholder image.
-            let imageUrl: string | null = null;
+            let imageUrl: string | null = currentImageUrl;
             if (image) {
                 // Convert to WebP (max 1200px wide, 85% quality)
                 let webpBlob: Blob;
@@ -127,8 +161,8 @@ const PetListingForm = ({ open = true, onOpenChange = () => { }, isPage = false 
                 imageUrl = urlData.publicUrl;
             }
 
-            const response = await fetch('/api/pets', {
-                method: 'POST',
+            const response = await fetch(pet ? `/api/pets/${pet.id}` : '/api/pets', {
+                method: pet ? 'PATCH' : 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
                     name: formData.petName,
@@ -138,13 +172,15 @@ const PetListingForm = ({ open = true, onOpenChange = () => { }, isPage = false 
                     location: formData.location,
                     description: formData.description,
                     medical_info: formData.medicalInfo,
-                    image_url: imageUrl,
+                    // An empty text removes the stored photo
+                    image_url: imageUrl ?? (pet ? "" : null),
                     caregiver_name: formData.caregiverName,
                     mobile: formData.mobile,
+                    ...(pet && status !== pet.status ? { status } : {}),
                 }),
             });
 
-            if (response.status !== 201) {
+            if (!response.ok) {
                 const body: { error?: string; details?: { message: string }[] } | null =
                     await response.json().catch(() => null);
                 toast.error(
@@ -157,7 +193,14 @@ const PetListingForm = ({ open = true, onOpenChange = () => { }, isPage = false 
 
             // Make the Browse page fetch the new pet.
             await queryClient.invalidateQueries({ queryKey: ['pets'] });
+            await queryClient.invalidateQueries({ queryKey: ['pet'] });
+            onSaved?.();
 
+            if (pet) {
+                toast.success(`"${formData.petName}" has been updated`);
+                onOpenChange(false);
+                return;
+            }
             setShowSuccessDialog(true);
             resetForm();
             if (!isPage) {
@@ -191,20 +234,36 @@ const PetListingForm = ({ open = true, onOpenChange = () => { }, isPage = false 
             />
 
             <PhotoUploadSection
-                previewUrl={previewUrl}
+                previewUrl={previewUrl ?? currentImageUrl}
                 onFileChange={handleFileChange}
                 onRemoveImage={handleRemoveImage}
             />
 
-            <TermsSection
-                formData={formData}
-                onCheckboxChange={handleCheckboxChange}
-            />
+            {pet ? (
+                <div className="space-y-2">
+                    <label htmlFor="petStatus" className="text-sm font-bold text-gray-700 ml-1">Adoption Status</label>
+                    <select
+                        id="petStatus"
+                        value={status}
+                        onChange={(e) => setStatus(e.target.value)}
+                        className="w-full bg-gray-50 border-2 border-gray-200 rounded-2xl p-4 font-medium text-gray-800 focus:outline-none focus:border-playful-teal focus:ring-4 focus:ring-playful-teal/10"
+                    >
+                        {!EDIT_STATUSES.some(([value]) => value === pet.status) && <option value={pet.status} className="capitalize">{pet.status}</option>}
+                        {EDIT_STATUSES.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+                    </select>
+                </div>
+            ) : (
+                <TermsSection
+                    formData={formData}
+                    onCheckboxChange={handleCheckboxChange}
+                />
+            )}
 
             <FormActions
                 isSubmitting={isSubmitting}
                 isPage={isPage}
                 onCancel={!isPage ? () => onOpenChange(false) : undefined}
+                submitLabel={pet ? "Save Changes" : undefined}
             />
         </form>
     );
@@ -217,9 +276,9 @@ const PetListingForm = ({ open = true, onOpenChange = () => { }, isPage = false 
                 <Dialog open={open} onOpenChange={onOpenChange}>
                     <DialogContent className="sm:max-w-[600px] max-h-[90vh] overflow-y-auto rounded-[2rem] border-4 border-playful-yellow/20">
                         <DialogHeader>
-                            <DialogTitle className="text-3xl font-heading font-black text-center text-playful-text">List a Pet</DialogTitle>
+                            <DialogTitle className="text-3xl font-heading font-black text-center text-playful-text">{pet ? `Edit ${pet.pet_name}` : 'List a Pet'}</DialogTitle>
                             <p className="text-center text-gray-600 font-medium">
-                                Help a pet find their forever home 🏡
+                                {pet ? 'Update the details of this listing' : 'Help a pet find their forever home 🏡'}
                             </p>
                         </DialogHeader>
                         {formContent}

@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase/client';
 import { Pet } from '@/types/pet.types';
 import type { Tables } from '@/lib/supabase/types';
 import { fetchPetBySlug } from '@/lib/supabase/pet-queries';
+import { ADOPTABLE_PET_STATUSES } from '@/lib/adoption';
 
 type PetListingRow = Tables<'pet_listings'>;
 
@@ -27,7 +28,7 @@ const fetchPets = async (): Promise<Pet[]> => {
   const timeout = setTimeout(() => controller.abort(), 15000);
 
   try {
-    const response = await fetch('/api/pets?status=available', { signal: controller.signal });
+    const response = await fetch(`/api/pets?status=${ADOPTABLE_PET_STATUSES.join(',')}`, { signal: controller.signal });
     const body: { data?: ApiPet[]; error?: string } | null = await response.json().catch(() => null);
 
     if (!response.ok || !body?.data) {
@@ -76,6 +77,11 @@ export const usePetBySlug = (idPrefix: string | undefined, initialData?: Pet | n
     queryFn: () => fetchPetByIdPrefix(idPrefix!),
     enabled: !!idPrefix,
     initialData: initialData ?? undefined,
+    // The status can change at any moment: refresh on open, then follow realtime
+    // updates (see RealtimeSync). Polling only covers a lost connection.
+    initialDataUpdatedAt: 0,
+    refetchInterval: 30_000,
+    refetchOnWindowFocus: true,
   });
 };
 

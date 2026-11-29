@@ -6,6 +6,9 @@ import { X, Heart } from 'lucide-react';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import { supabase } from '@/lib/supabase/client';
 import type { Pet } from '@/types';
+import { useQueryClient } from '@tanstack/react-query';
+import { useAuth } from '@/contexts/AuthContext';
+import { readableDbError } from '@/lib/adoption';
 
 interface AdoptionModalProps {
   pet: Pet;
@@ -22,9 +25,11 @@ const AdoptionModal = ({
   setIsSubmitting,
   setShowSuccess,
 }: AdoptionModalProps) => {
+  const { user, profile } = useAuth();
+  const queryClient = useQueryClient();
   const [formData, setFormData] = useState({
-    full_name: '',
-    mobile_number: '',
+    full_name: profile?.display_name || '',
+    mobile_number: profile?.phone || '',
     gender: '',
     age: '',
     occupation: '',
@@ -54,15 +59,26 @@ const AdoptionModal = ({
       return;
     }
 
+    if (!user) {
+      setError('Please sign in to send an application.');
+      return;
+    }
+
+    if (!formData.full_name.trim() || !formData.adoption_reason.trim()) {
+      setError('Please enter your full name and why you want to adopt.');
+      return;
+    }
+
     setIsSubmitting(true);
 
     try {
-      const { error: insertError } = await (supabase
-        .from('adoption_applications') as ReturnType<typeof supabase.from>)
+      const { error: insertError } = await supabase
+        .from('adoption_applications')
         .insert({
           id: crypto.randomUUID(),
           pet_listing_id: pet.id,
-          full_name: formData.full_name,
+          user_id: user.id,
+          full_name: formData.full_name.trim(),
           mobile_number: formData.mobile_number,
           gender: formData.gender || null,
           age: formData.age || null,
@@ -70,7 +86,7 @@ const AdoptionModal = ({
           financial_status: formData.financial_status || null,
           pet_experience: formData.pet_experience || null,
           family_approval: formData.family_approval || null,
-          adoption_reason: formData.adoption_reason,
+          adoption_reason: formData.adoption_reason.trim(),
           agreed_responsibility: formData.agreed_responsibility,
           agreed_terms: formData.agreed_terms,
           status: 'pending',
@@ -79,10 +95,13 @@ const AdoptionModal = ({
       if (insertError) throw insertError;
 
       setIsSubmitting(false);
+      onClose();
       setShowSuccess(true);
+      void queryClient.invalidateQueries({ queryKey: ['my-adoptions'] });
     } catch (err) {
       console.error('Failed to submit adoption application:', err);
-      setError('Failed to submit application. Please try again.');
+      setError(readableDbError(err, 'Failed to submit application. Please try again.'));
+      void queryClient.invalidateQueries({ queryKey: ['pet'] });
       setIsSubmitting(false);
     }
   };
@@ -217,7 +236,7 @@ const AdoptionModal = ({
             <label className="flex items-start gap-3 cursor-pointer group">
               <input type="checkbox" name="agreed_terms" checked={formData.agreed_terms} onChange={handleChange} className="mt-1 w-4 h-4 rounded border-gray-300 text-playful-coral focus:ring-playful-coral" />
               <span className="text-xs text-gray-600 group-hover:text-gray-800">
-                I agree to the adoption terms and conditions of AdoptDontShop. *
+                I agree to the adoption terms and conditions of Pawdoption. *
               </span>
             </label>
           </div>

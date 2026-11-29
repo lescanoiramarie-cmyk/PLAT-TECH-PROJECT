@@ -4,6 +4,7 @@ import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Heart, Package, Mail, PawPrint, Building, UserCheck, Star, Eye, Users, Award } from 'lucide-react';
 import ScrollReveal from '@/components/ui/ScrollReveal';
+import ContactLink from '@/components/ContactLink';
 import CollectionBrowser from './essentials/CollectionBrowser';
 import InsuranceSection from './essentials/InsuranceSection';
 
@@ -175,13 +176,12 @@ function PatronsContent() {
                                 <span className="font-bold">Recognition</span>
                             </div>
                         </div>
-                        <a
-                            href="mailto:adoptdontshop@example.com"
+                        <ContactLink
                             className="inline-flex items-center gap-2 bg-white text-playful-coral px-8 py-4 rounded-full font-bold text-lg hover:bg-white/90 transition-all shadow-lg hover:shadow-xl"
                         >
                             <Mail className="h-5 w-5" />
                             Get in Touch
-                        </a>
+                        </ContactLink>
                     </div>
                 </div>
             </ScrollReveal>

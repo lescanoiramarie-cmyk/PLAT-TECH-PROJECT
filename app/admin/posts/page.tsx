@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase/client';
-import { Search, Eye, Trash2, Pin, PinOff, ChevronDown } from 'lucide-react';
+import { Search, Eye, Trash2, Pin, PinOff, ChevronDown, Pencil, PenSquare } from 'lucide-react';
 import Link from 'next/link';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 
@@ -53,7 +53,7 @@ function StatusDropdown({ post, onUpdate }: { post: CommunityPost; onUpdate: (id
                 <ChevronDown className="w-3 h-3" />
             </button>
             {open && (
-                <div className="absolute left-0 top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg py-1 z-20 min-w-[130px]">
+                <div className="absolute right-0 lg:left-0 lg:right-auto top-full mt-1 bg-white border border-gray-200 rounded-xl shadow-lg py-1 z-20 min-w-[130px]">
                     {statusOptions.map(s => {
                         const st = statusStyles[s];
                         return (
@@ -149,9 +149,14 @@ export default function PostsPage() {
     return (
         <div>
             {/* Header */}
-            <div className="mb-6">
-                <h1 className="text-3xl font-heading font-bold text-playful-text">Community Posts</h1>
-                <p className="text-gray-500 mt-1">Moderate and manage community content</p>
+            <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <h1 className="text-3xl font-heading font-bold text-playful-text">Community Posts</h1>
+                    <p className="text-gray-500 mt-1">Moderate and manage community content</p>
+                </div>
+                <Link href="/community/write" className="inline-flex items-center gap-2 px-4 py-2.5 bg-playful-coral-text text-white text-sm font-semibold rounded-xl hover:bg-playful-coral-text/90 transition-colors shadow-sm">
+                    <PenSquare className="w-4 h-4" /> Write a Post
+                </Link>
             </div>
 
             {/* Status tabs */}
@@ -194,9 +199,9 @@ export default function PostsPage() {
                     <p className="text-gray-400 font-medium">No posts found</p>
                 </div>
             ) : (
-                <div className="bg-white rounded-2xl border border-gray-100 overflow-hidden shadow-sm">
-                    <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
+                <div className="bg-white rounded-2xl border border-gray-100 shadow-sm">
+                    <div className="min-h-[15rem] lg:overflow-x-auto">
+                        <table className="stack-table w-full text-sm">
                             <thead>
                                 <tr className="border-b border-gray-100 bg-gray-50/50">
                                     <th className="text-left px-5 py-3.5 font-semibold text-gray-500 text-xs uppercase tracking-wider">Title</th>
@@ -211,18 +216,18 @@ export default function PostsPage() {
                             <tbody>
                                 {filtered.map((post, i) => (
                                     <tr key={post.id} className={`border-b border-gray-50 hover:bg-gray-50/50 transition-colors ${i % 2 === 0 ? '' : 'bg-gray-50/30'}`}>
-                                        <td className="px-5 py-4">
+                                        <td data-label="Title" className="px-5 py-4">
                                             <div className="flex items-center gap-2">
                                                 {post.is_pinned && (
                                                     <Pin className="w-3.5 h-3.5 text-playful-coral flex-shrink-0" />
                                                 )}
-                                                <span className="font-medium text-playful-text line-clamp-1 max-w-[220px]">
+                                                <span className="font-medium text-playful-text line-clamp-2 lg:line-clamp-1 lg:max-w-[220px]">
                                                     {post.title}
                                                 </span>
                                             </div>
                                         </td>
-                                        <td className="px-5 py-4 text-gray-600">{post.author_name}</td>
-                                        <td className="px-5 py-4">
+                                        <td data-label="Author" className="px-5 py-4 text-gray-600">{post.author_name}</td>
+                                        <td data-label="Tags" className="px-5 py-4">
                                             <div className="flex flex-wrap gap-1">
                                                 {post.tags.slice(0, 2).map(tag => (
                                                     <span key={tag} className="px-2 py-0.5 bg-playful-cream text-playful-text rounded-full text-xs font-medium">
@@ -234,20 +239,20 @@ export default function PostsPage() {
                                                 )}
                                             </div>
                                         </td>
-                                        <td className="px-5 py-4">
+                                        <td data-label="Status" className="px-5 py-4">
                                             <StatusDropdown post={post} onUpdate={updateStatus} />
                                         </td>
-                                        <td className="px-5 py-4 text-center">
+                                        <td data-label="Stats" className="px-5 py-4 text-center">
                                             <div className="flex items-center justify-center gap-3 text-xs text-gray-500">
                                                 <span title="Likes">❤️ {post.like_count}</span>
                                                 <span title="Comments">💬 {post.comment_count}</span>
                                                 <span title="Views">👁 {post.view_count}</span>
                                             </div>
                                         </td>
-                                        <td className="px-5 py-4 text-gray-500 text-xs">
+                                        <td data-label="Date" className="px-5 py-4 text-gray-500 text-xs">
                                             {new Date(post.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
                                         </td>
-                                        <td className="px-5 py-4">
+                                        <td data-label="Actions" className="px-5 py-4">
                                             <div className="flex items-center justify-end gap-1">
                                                 <Link
                                                     href={`/community/${post.slug}`}
@@ -256,6 +261,13 @@ export default function PostsPage() {
                                                     title="View post"
                                                 >
                                                     <Eye className="w-4 h-4" />
+                                                </Link>
+                                                <Link
+                                                    href={`/community/edit/${post.id}`}
+                                                    className="p-2 rounded-lg text-gray-400 hover:text-playful-teal hover:bg-playful-teal/10 transition-colors"
+                                                    title="Edit post"
+                                                >
+                                                    <Pencil className="w-4 h-4" />
                                                 </Link>
                                                 <button
                                                     onClick={() => togglePin(post.id, post.is_pinned)}

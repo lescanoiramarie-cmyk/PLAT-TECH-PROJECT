@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { useEffect, useCallback, useRef } from 'react';
+import { useEffect, useCallback, useId, useRef } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Tables } from '@/lib/supabase/types';
@@ -23,6 +23,8 @@ export interface Message extends MessageRow {
     read_by: string[] | null;
 }
 
+export const SUPPORT_NAME = 'Pawdoption Support';
+
 // ─── Fetch Helpers ─────────────────────────────────────────
 
 async function fetchConversations(userId: string): Promise<Conversation[]> {
@@ -31,10 +33,22 @@ async function fetchConversations(userId: string): Promise<Conversation[]> {
         .from('conversations')
         .select('*')
         .contains('participant_ids', [userId])
+        .eq('is_group_chat', false) // group rooms have their own screens
         .order('last_message_at', { ascending: false });
 
     if (error) throw error;
     if (!convos || convos.length === 0) return [];
+
+    // Unread messages per conversation
+    const unread = new Map<string, number>();
+    const { data: unreadRows } = await supabase
+        .from('messages')
+        .select('conversation_id')
+        .in('conversation_id', convos.map(c => c.id))
+        .eq('is_deleted', false)
+        .not('sender_id', 'eq', userId)
+        .not('read_by', 'cs', JSON.stringify([userId]));
+    (unreadRows ?? []).forEach(row => unread.set(row.conversation_id, (unread.get(row.conversation_id) ?? 0) + 1));
 
     // Collect other user IDs for batch profile lookup
     const otherUserIds = convos
@@ -59,16 +73,15 @@ async function fetchConversations(userId: string): Promise<Conversation[]> {
     return convos.map(c => {
         const otherId = (c.participant_ids as string[]).find(id => id !== userId);
         const otherProfile = otherId ? profileMap[otherId] : undefined;
-        const readBy = (c as unknown as { read_by?: string[] }).read_by;
 
         return {
             ...c,
             participant_ids: c.participant_ids as string[],
             other_participant_id: otherId,
-            other_participant_name: otherProfile?.name || 'User',
+            other_participant_name: c.is_support ? SUPPORT_NAME : otherProfile?.name || 'User',
             other_participant_username: otherProfile?.username ?? undefined,
             other_participant_avatar: otherProfile?.avatar ?? undefined,
-            unread_count: readBy && !readBy.includes(userId) ? 1 : 0,
+            unread_count: unread.get(c.id) ?? 0,
         };
     });
 }
@@ -184,7 +197,9 @@ export function useStartConversation() {
             const { data: existing, error: lookupError } = await supabase
                 .from('conversations')
                 .select('id')
-                .contains('participant_ids', [user.id, recipientId]);
+                .contains('participant_ids', [user.id, recipientId])
+                .eq('is_group_chat', false)
+                .eq('is_support', false);
 
             if (lookupError) throw lookupError;
 
@@ -249,6 +264,53 @@ export function useStartConversation() {
     });
 }
 
+/** Write to the admins. Every member has one support conversation. */
+export function useStartSupportConversation() {
+    const queryClient = useQueryClient();
+    const { user, profile } = useAuth();
+
+    return useMutation({
+        mutationFn: async (content: string): Promise<string> => {
+            if (!user) throw new Error('Must be logged in');
+
+            const lastMessage = { last_message: content.substring(0, 100), last_message_at: new Date().toISOString() };
+            const { data: existing, error: lookupError } = await supabase
+                .from('conversations')
+                .select('id')
+                .contains('participant_ids', [user.id])
+                .eq('is_support', true)
+                .maybeSingle();
+            if (lookupError) throw lookupError;
+
+            let conversationId = existing?.id;
+            if (!conversationId) {
+                const { data: created, error } = await supabase
+                    .from('conversations')
+                    .insert({ participant_ids: [user.id], is_support: true, ...lastMessage })
+                    .select('id')
+                    .single();
+                if (error) throw error;
+                conversationId = created.id;
+            }
+
+            const { error: messageError } = await supabase.from('messages').insert({
+                conversation_id: conversationId,
+                sender_id: user.id,
+                sender_name: profile?.display_name || user.email || 'User',
+                content,
+                message_type: 'text',
+                participants: [user.id],
+                read_by: [user.id],
+            });
+            if (messageError) throw messageError;
+
+            if (existing) await supabase.from('conversations').update(lastMessage).eq('id', conversationId);
+            return conversationId;
+        },
+        onSuccess: () => queryClient.invalidateQueries({ queryKey: ['conversations'] }),
+    });
+}
+
 /** Mark all unread messages in a conversation as read by the current user */
 export function useMarkAsRead() {
     const { user } = useAuth();
@@ -256,6 +318,15 @@ export function useMarkAsRead() {
 
     return useCallback(async (conversationId: string) => {
         if (!user) return;
+
+        // The notification about this conversation is no longer news either
+        await supabase
+            .from('notifications')
+            .update({ read: true })
+            .eq('user_id', user.id)
+            .eq('read', false)
+            .in('link', [`/messages?conversation=${conversationId}`, `/admin/messages?conversation=${conversationId}`]);
+        queryClient.invalidateQueries({ queryKey: ['notifications'] });
 
         // Get IDs of messages not read by user
         const { data: unread } = await supabase
@@ -311,7 +382,8 @@ export function useUnreadCount() {
             const { data: convos } = await supabase
                 .from('conversations')
                 .select('id, last_message_at')
-                .contains('participant_ids', [user.id]);
+                .contains('participant_ids', [user.id])
+                .eq('is_group_chat', false);
 
             if (!convos || convos.length === 0) return 0;
 
@@ -320,6 +392,7 @@ export function useUnreadCount() {
                 .from('messages')
                 .select('*', { count: 'exact', head: true })
                 .in('conversation_id', convos.map(c => c.id))
+                .eq('is_deleted', false)
                 .not('sender_id', 'eq', user.id)
                 .not('read_by', 'cs', JSON.stringify([user.id]));
 
@@ -334,6 +407,8 @@ export function useUnreadCount() {
 export function useMessageRealtime(conversationId: string | null) {
     const queryClient = useQueryClient();
     const channelRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+    // Two open chat views must not share one channel
+    const id = useId();
 
     const subscribe = useCallback(() => {
         if (!conversationId) return;
@@ -344,7 +419,7 @@ export function useMessageRealtime(conversationId: string | null) {
         }
 
         const channel = supabase
-            .channel(`messages:${conversationId}`)
+            .channel(`messages:${conversationId}:${id}`)
             .on(
                 'postgres_changes',
                 {
@@ -362,7 +437,7 @@ export function useMessageRealtime(conversationId: string | null) {
             .subscribe();
 
         channelRef.current = channel;
-    }, [conversationId, queryClient]);
+    }, [conversationId, queryClient, id]);
 
     useEffect(() => {
         subscribe();

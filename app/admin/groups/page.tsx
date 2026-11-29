@@ -127,7 +127,7 @@ export default function AdminGroupsPage() {
     );
 
     return (
-        <div className="p-4 md:p-8">
+        <div>
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
                 <div>
                     <h1 className="text-2xl font-bold text-gray-900">Groups Management</h1>
@@ -168,7 +168,7 @@ export default function AdminGroupsPage() {
                     {filteredGroups.map(group => (
                         <div key={group.id} className="bg-white border border-gray-100 rounded-xl overflow-hidden">
                             {/* Group Row */}
-                            <div className="flex items-center gap-4 p-4 hover:bg-gray-50/50 transition-colors">
+                            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 hover:bg-gray-50/50 transition-colors">
                                 {/* Avatar */}
                                 <div className="w-10 h-10 rounded-lg overflow-hidden flex-shrink-0 bg-gray-100">
                                     {group.avatar_url ? (
@@ -181,8 +181,8 @@ export default function AdminGroupsPage() {
                                 </div>
 
                                 {/* Info */}
-                                <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-2">
+                                <div className="min-w-[60%] flex-1 sm:min-w-0">
+                                    <div className="flex flex-wrap items-center gap-2">
                                         <h3 className="font-bold text-sm text-gray-800 truncate">{group.name}</h3>
                                         {group.is_private && (
                                             <span className="text-[10px] bg-yellow-100 text-yellow-700 px-1.5 py-0.5 rounded-full font-medium">Private</span>
@@ -201,7 +201,7 @@ export default function AdminGroupsPage() {
                                 </div>
 
                                 {/* Actions */}
-                                <div className="flex items-center gap-2 flex-shrink-0">
+                                <div className="ml-auto flex items-center gap-2 flex-shrink-0">
                                     <a
                                         href={`/communities/${group.slug}`}
                                         target="_blank"

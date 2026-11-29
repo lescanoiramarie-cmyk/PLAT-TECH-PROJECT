@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Mail, PawPrint, Eye, Users, Award, Building, UserCheck, Star } from 'lucide-react';
+import ContactLink from '@/components/ContactLink';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 
 const Patrons = () => {
@@ -105,13 +106,10 @@ const Patrons = () => {
             </div>
 
             <div className="mb-8 relative z-10">
-              <a
-                href="mailto:sponsor@adoptdontshop.me"
-                className="inline-flex items-center bg-playful-teal text-white px-8 py-4 rounded-full font-bold text-xl shadow-lg hover:bg-teal-600 hover:scale-105 transition-all duration-200"
-              >
+              <ContactLink className="inline-flex items-center bg-playful-teal text-white px-8 py-4 rounded-full font-bold text-xl shadow-lg hover:bg-teal-600 hover:scale-105 transition-all duration-200">
                 <Mail className="h-6 w-6 mr-3" />
-                sponsor@adoptdontshop.me
-              </a>
+                Contact us
+              </ContactLink>
             </div>
 
             <p className="text-lg text-gray-500 font-bold relative z-10">

@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Users, PawPrint, MessageSquare, FileText, ChevronLeft, ChevronRight, Menu, ClipboardList, UsersRound, MessageCircle } from 'lucide-react';
+import { LayoutDashboard, Users, PawPrint, MessageSquare, FileText, ChevronLeft, ChevronRight, Menu, ClipboardList, UsersRound, MessageCircle, ShoppingBag, PenSquare, ListChecks, HeartHandshake, User, Inbox } from 'lucide-react';
 import { useState } from 'react';
 
 const navItems = [
@@ -10,10 +10,21 @@ const navItems = [
     { href: '/admin/users', label: 'Users', icon: Users },
     { href: '/admin/listings', label: 'Listings', icon: PawPrint },
     { href: '/admin/applications', label: 'Applications', icon: ClipboardList },
+    { href: '/admin/products', label: 'Products', icon: ShoppingBag },
     { href: '/admin/posts', label: 'Posts', icon: FileText },
     { href: '/admin/messages', label: 'Messages', icon: MessageSquare },
     { href: '/admin/groups', label: 'Groups', icon: UsersRound },
     { href: '/admin/group-chat', label: 'Group Chat', icon: MessageCircle },
+];
+
+// Admins can use every member feature too.
+const memberItems = [
+    { href: '/list-pet', label: 'List a Pet', icon: PenSquare },
+    { href: '/my-adoptions', label: 'My Adoptions', icon: HeartHandshake },
+    { href: '/profile/my-listings', label: 'My Listings', icon: ListChecks },
+    { href: '/community/my-posts', label: 'My Posts', icon: FileText },
+    { href: '/messages', label: 'My Messages', icon: Inbox },
+    { href: '/profile', label: 'My Profile', icon: User },
 ];
 
 interface AdminSidebarProps {
@@ -50,7 +61,7 @@ export default function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps)
 
             {/* Sidebar */}
             <aside
-                className={`fixed top-0 left-0 h-full bg-white border-r border-gray-200 z-50 transform transition-all duration-300 ease-in-out
+                className={`fixed top-0 left-0 flex h-full flex-col bg-white border-r border-gray-200 z-50 transform transition-all duration-300 ease-in-out
                     ${mobileOpen ? 'translate-x-0' : '-translate-x-full'}
                     md:translate-x-0
                     ${collapsed ? 'w-[68px]' : 'w-64'}
@@ -66,7 +77,7 @@ export default function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps)
                             </div>
                             {!collapsed && (
                                 <span className="text-lg font-heading font-black tracking-tight text-playful-text whitespace-nowrap">
-                                    Adopt<span className="text-playful-coral">Dont</span>Shop
+                                    Paw<span className="text-playful-coral">doption</span>
                                 </span>
                             )}
                         </Link>
@@ -92,7 +103,7 @@ export default function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps)
                 </div>
 
                 {/* Navigation */}
-                <nav className="p-2 space-y-1">
+                <nav aria-label="Admin" className="min-h-0 flex-1 overflow-y-auto p-2 space-y-1">
                     {navItems.map(({ href, label, icon: Icon }) => (
                         <Link
                             key={href}
@@ -110,10 +121,24 @@ export default function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps)
                             {!collapsed && label}
                         </Link>
                     ))}
+                    <p className={`px-4 pb-1 pt-4 text-xs font-bold uppercase tracking-wider text-gray-400 ${collapsed ? 'sr-only' : ''}`}>As a member</p>
+                    {memberItems.map(({ href, label, icon: Icon }) => (
+                        <Link
+                            key={href}
+                            href={href}
+                            title={collapsed ? label : undefined}
+                            aria-label={collapsed ? label : undefined}
+                            className={`flex items-center gap-3 rounded-xl text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-playful-text
+                                ${collapsed ? 'justify-center px-2 py-2.5' : 'px-4 py-2.5'}`}
+                        >
+                            <Icon className="w-5 h-5 flex-shrink-0" />
+                            {!collapsed && label}
+                        </Link>
+                    ))}
                 </nav>
 
                 {/* Bottom: Back to site */}
-                <div className="absolute bottom-0 left-0 right-0 p-2 border-t border-gray-100">
+                <div className="shrink-0 p-2 border-t border-gray-100">
                     <Link
                         href="/"
                         title={collapsed ? 'Back to site' : undefined}

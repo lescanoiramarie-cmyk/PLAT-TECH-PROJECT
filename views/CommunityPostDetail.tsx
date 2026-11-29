@@ -7,10 +7,11 @@ import PostComments from '@/components/community/PostComments';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import TiptapRenderer from '@/components/community/TiptapRenderer';
 import type { fetchCommunityPostBySlugServer } from '@/lib/supabase/server-queries';
-import { serializeJsonLd } from '@/lib/site';
+import { serializeJsonLd, SITE_URL } from '@/lib/site';
 import { TAG_LABELS, TAG_COLORS } from '@/components/community/PostCard';
 import { useCommunityPost, useLikePost, useUserLiked, useSavePost, useUserSavedPost, useRelatedPosts } from '@/hooks/useCommunity';
 import { useAuth } from '@/contexts/AuthContext';
+import PostOwnerActions from '@/components/community/PostOwnerActions';
 
 interface CommunityPostDetailProps {
     slug: string;
@@ -20,7 +21,8 @@ interface CommunityPostDetailProps {
 const CommunityPostDetail = ({ slug, initialPost }: CommunityPostDetailProps) => {
     const { isAuthenticated, user } = useAuth();
     const { data: fetchedPost, isLoading } = useCommunityPost(slug);
-    const post = fetchedPost || initialPost;
+    // null means that the post was deleted after the page was rendered
+    const post = fetchedPost === undefined ? initialPost : fetchedPost;
     const { data: userHasLiked = false } = useUserLiked(post?.id);
     const { data: userHasSaved = false } = useUserSavedPost(post?.id);
     const likePost = useLikePost();
@@ -95,16 +97,16 @@ const CommunityPostDetail = ({ slug, initialPost }: CommunityPostDetailProps) =>
                         author: {
                             '@type': 'Person',
                             name: authorName,
-                            url: `https://adoptdontshop.xyz/user/${post.profiles?.username || post.author_id}`,
+                            url: `${SITE_URL}/user/${post.profiles?.username || post.author_id}`,
                         },
                         publisher: {
                             '@type': 'Organization',
-                            name: 'AdoptDontShop',
-                            url: 'https://adoptdontshop.xyz',
+                            name: 'Pawdoption',
+                            url: SITE_URL,
                         },
                         mainEntityOfPage: {
                             '@type': 'WebPage',
-                            '@id': `https://adoptdontshop.xyz/community/${slug}`,
+                            '@id': `${SITE_URL}/community/${slug}`,
                         },
                     }),
                 }}
@@ -117,8 +119,8 @@ const CommunityPostDetail = ({ slug, initialPost }: CommunityPostDetailProps) =>
                         '@context': 'https://schema.org',
                         '@type': 'BreadcrumbList',
                         itemListElement: [
-                            { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://adoptdontshop.xyz' },
-                            { '@type': 'ListItem', position: 2, name: 'Community', item: 'https://adoptdontshop.xyz/community' },
+                            { '@type': 'ListItem', position: 1, name: 'Home', item: SITE_URL },
+                            { '@type': 'ListItem', position: 2, name: 'Community', item: `${SITE_URL}/community` },
                             { '@type': 'ListItem', position: 3, name: post.title },
                         ],
                     }),
@@ -204,6 +206,8 @@ const CommunityPostDetail = ({ slug, initialPost }: CommunityPostDetailProps) =>
                                     </Link>
                                 )}
                             </div>
+
+                            <PostOwnerActions post={post} redirectAfterDelete="/" className="-mt-4 mb-6" />
 
                             {/* Content */}
                             <div className="mb-8">

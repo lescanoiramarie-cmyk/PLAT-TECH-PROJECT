@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
 import Link from 'next/link';
+import { SITE_URL } from '@/lib/site';
 
 // City config — slug, display name, and location patterns to match in DB
 const CITIES: Record<string, { name: string; state: string; patterns: string[] }> = {
@@ -31,23 +32,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     if (!cityInfo) return { title: 'City Not Found' };
 
     return {
-        title: `Adopt Dogs & Cats in ${cityInfo.name} — Free Pet Adoption | AdoptDontShop`,
+        title: `Adopt Dogs & Cats in ${cityInfo.name} — Free Pet Adoption`,
         description: `Find rescue dogs, cats, and pets available for free adoption in ${cityInfo.name}, ${cityInfo.state}. Browse ${cityInfo.name} shelter animals, indie dogs, and kittens looking for forever homes.`,
         keywords: [
             `adopt dog ${cityInfo.name}`, `adopt cat ${cityInfo.name}`,
             `pet adoption ${cityInfo.name}`, `animal shelter ${cityInfo.name}`,
             `rescue dogs ${cityInfo.name}`, `free pet adoption ${cityInfo.name}`,
             `indie dog adoption ${cityInfo.name}`, `stray dog adoption ${cityInfo.state}`,
-            `adopt pet near me`, `adopt dont shop`,
+            `adopt pet near me`, `pawdoption`,
         ],
         alternates: {
             canonical: `/adopt-pets-in/${city}`,
         },
         openGraph: {
-            title: `Adopt Dogs & Cats in ${cityInfo.name} | AdoptDontShop`,
+            title: `Adopt Dogs & Cats in ${cityInfo.name}`,
             description: `Free pet adoption in ${cityInfo.name}. Browse rescue dogs, cats & more.`,
             type: 'website',
-            url: `https://adoptdontshop.xyz/adopt-pets-in/${city}`,
+            url: `${SITE_URL}/adopt-pets-in/${city}`,
         },
     };
 }
@@ -78,7 +79,7 @@ export default async function CityAdoptionPage({ params }: Props) {
         '@type': 'ItemList',
         name: `Pets for Adoption in ${cityInfo.name}`,
         description: `Rescue dogs and cats available for free adoption in ${cityInfo.name}, ${cityInfo.state}`,
-        url: `https://adoptdontshop.xyz/adopt-pets-in/${city}`,
+        url: `${SITE_URL}/adopt-pets-in/${city}`,
         numberOfItems: pets.length,
         itemListElement: pets.slice(0, 10).map((pet, i) => ({
             '@type': 'ListItem',
@@ -88,7 +89,7 @@ export default async function CityAdoptionPage({ params }: Props) {
                 name: `Adopt ${pet.pet_name}`,
                 description: `${pet.breed || pet.animal_type || 'Rescue pet'} available for adoption in ${pet.location}`,
                 image: pet.image_url || undefined,
-                url: `https://adoptdontshop.xyz/pet/${pet.slug || pet.pet_name?.toLowerCase().replace(/\s+/g, '-') + '-' + pet.id.slice(0, 8)}`,
+                url: `${SITE_URL}/pet/${pet.slug || pet.pet_name?.toLowerCase().replace(/\s+/g, '-') + '-' + pet.id.slice(0, 8)}`,
                 offers: {
                     '@type': 'Offer',
                     price: '0',
@@ -183,12 +184,12 @@ export default async function CityAdoptionPage({ params }: Props) {
                         </h2>
                         <div className="prose prose-gray max-w-none text-gray-600 space-y-4">
                             <p>
-                                Looking to adopt a dog or cat in {cityInfo.name}? AdoptDontShop connects rescue animals
+                                Looking to adopt a dog or cat in {cityInfo.name}? Pawdoption connects rescue animals
                                 with loving families across {cityInfo.state}. Whether you&apos;re looking for an Indie dog,
                                 a kitten, or a specific breed, our platform makes it easy to find your perfect companion.
                             </p>
                             <p>
-                                All pet adoptions on AdoptDontShop are completely free. We believe every rescue animal
+                                All pet adoptions on Pawdoption are completely free. We believe every rescue animal
                                 deserves a forever home, and we&apos;re here to help make that happen in {cityInfo.name} and beyond.
                             </p>
                             <h3 className="text-lg font-bold text-playful-text">

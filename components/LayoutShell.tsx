@@ -4,6 +4,7 @@ import { useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import TopBar from '@/components/TopBar';
+import NotificationBell from '@/components/notifications/NotificationBell';
 import { AuthModalProvider } from '@/contexts/AuthModalContext';
 import { NativeProvider } from '@/components/NativeProvider';
 import SiteFooter from '@/components/SiteFooter';
@@ -69,6 +70,10 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
                 className={`${showBottomNav ? 'pb-20 lg:pb-0' : 'pb-0'} pt-14 lg:pt-0 min-h-screen min-w-0 lg:motion-safe:transition-[margin-left] lg:motion-safe:duration-200 lg:motion-safe:ease-out`}
                 style={{ marginLeft: `var(--sidebar-width, 0px)` }}
             >
+                {/* Desktop: slim top bar with the notification bell */}
+                <div className="sticky top-0 z-[45] hidden h-14 items-center justify-end border-b border-gray-100 bg-playful-cream/95 px-4 backdrop-blur-md lg:flex lg:px-8 xl:px-12">
+                    <NotificationBell />
+                </div>
                 {/* Scoped CSS keeps this offset, including fixed descendants, in sync at every breakpoint. */}
                 {children}
                 {(isPublicMeasurementPath(pathname) || ['/privacy-policy', '/terms'].includes(pathname)) && <SiteFooter />}

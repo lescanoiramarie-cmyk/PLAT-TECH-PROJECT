@@ -159,7 +159,7 @@ export default function UsersPage() {
             ) : (
                 <div className="bg-white rounded-2xl shadow-soft border border-gray-100 overflow-hidden">
                     <div className="overflow-x-auto">
-                        <table className="w-full text-sm">
+                        <table className="stack-table w-full text-sm">
                             <thead>
                                 <tr className="border-b border-gray-100 bg-gray-50/50">
                                     <th className="text-left px-6 py-4 font-medium text-gray-500">User</th>
@@ -176,26 +176,28 @@ export default function UsersPage() {
                                     const isAdmin = user.roles.includes('admin');
                                     return (
                                         <tr key={user.id} className="border-b border-gray-50 hover:bg-gray-50/50">
-                                            <td className="px-6 py-4">
+                                            <td data-label="User" className="px-6 py-4">
+                                                <div>
                                                 <p className="font-medium text-playful-text">
                                                     {user.display_name || 'Unnamed User'}
                                                 </p>
                                                 <p className="text-xs text-gray-400 font-mono mt-0.5">
                                                     {user.id.slice(0, 8)}...
                                                 </p>
+                                            </div>
                                             </td>
-                                            <td className="px-6 py-4 text-gray-600 break-all min-w-48">
+                                            <td data-label="Email" className="px-6 py-4 text-gray-600 break-all lg:min-w-48">
                                                 {emailError ? 'Unavailable' : user.email || '—'}
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td data-label="Type" className="px-6 py-4">
                                                 <span className="inline-block px-2.5 py-1 text-xs font-medium bg-gray-100 text-gray-600 rounded-lg capitalize">
                                                     {user.account_type || 'individual'}
                                                 </span>
                                             </td>
-                                            <td className="px-6 py-4 text-gray-500">
+                                            <td data-label="Location" className="px-6 py-4 text-gray-500">
                                                 {user.location || '—'}
                                             </td>
-                                            <td className="px-6 py-4">
+                                            <td data-label="Roles" className="px-6 py-4">
                                                 <div className="flex gap-1 flex-wrap">
                                                     {user.roles.map(role => (
                                                         <span
@@ -210,12 +212,12 @@ export default function UsersPage() {
                                                     ))}
                                                 </div>
                                             </td>
-                                            <td className="px-6 py-4 text-gray-500">
+                                            <td data-label="Joined" className="px-6 py-4 text-gray-500">
                                                 {user.created_at
                                                     ? new Date(user.created_at).toLocaleDateString()
                                                     : '—'}
                                             </td>
-                                            <td className="px-6 py-4 text-right">
+                                            <td data-label="Actions" className="px-6 py-4 text-right">
                                                 <button
                                                     onClick={() => toggleAdmin(user.id, isAdmin)}
                                                     disabled={updating === user.id}

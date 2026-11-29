@@ -14,6 +14,8 @@ interface PetGridProps {
   totalPages: number;
   sortBy: string;
   onSortChange: (sort: string) => void;
+  totalPets?: number;
+  onPageChange?: (page: number) => void;
 }
 
 const PetGrid = ({
@@ -23,6 +25,8 @@ const PetGrid = ({
   totalPages,
   sortBy,
   onSortChange,
+  totalPets = pets.length,
+  onPageChange,
 }: PetGridProps) => {
   const fadeInStagger = {
     hidden: { opacity: 0, y: 20 },
@@ -92,7 +96,7 @@ const PetGrid = ({
     <div>
       <div className="flex flex-col sm:flex-row justify-between items-center mb-4 sm:mb-8 gap-4 px-0">
         <p className="text-xl font-heading font-bold text-playful-text">
-          Found <span className="text-playful-coral">{pets.length}</span> friends
+          Found <span className="text-playful-coral">{totalPets}</span> friends
         </p>
         <div className="hidden md:flex items-center gap-3 w-full sm:w-auto relative" ref={sortRef}>
            <span className="text-sm font-bold text-gray-500 hidden md:inline">Sort by:</span>
@@ -155,7 +159,7 @@ const PetGrid = ({
       </div>
 
       {totalPages > 1 && (
-        <Pagination currentPage={currentPage} totalPages={totalPages} />
+        <Pagination currentPage={currentPage} totalPages={totalPages} onPageChange={onPageChange} />
       )}
     </div>
   );

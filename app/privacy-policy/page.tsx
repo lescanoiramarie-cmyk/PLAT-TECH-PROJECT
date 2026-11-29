@@ -5,7 +5,7 @@ export const dynamic = 'force-static';
 
 export const metadata: Metadata = {
     title: 'Privacy Policy',
-    description: 'Our privacy policy explains how we collect, use, and protect your personal information on AdoptDontShop.',
+    description: 'Our privacy policy explains how we collect, use, and protect your personal information on Pawdoption.',
     alternates: { canonical: '/privacy-policy' },
 };
 

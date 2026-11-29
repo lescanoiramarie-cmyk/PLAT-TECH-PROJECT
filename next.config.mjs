@@ -1,5 +1,10 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
+    env: {
+        // Public address used in metadata and share links. Render provides
+        // RENDER_EXTERNAL_URL, so nothing has to be typed in there.
+        NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL || process.env.RENDER_EXTERNAL_URL || 'http://localhost:3000',
+    },
     compress: true,
     async redirects() {
         return [

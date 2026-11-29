@@ -5,6 +5,7 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { Toaster } from '@/components/ui/toaster';
 import dynamic from 'next/dynamic';
 import { AuthProvider } from '@/contexts/AuthContext';
+import RealtimeSync from '@/components/RealtimeSync';
 import { useState } from 'react';
 
 // Lazy-load Sonner — only needed when a toast is triggered, not on initial paint
@@ -33,6 +34,7 @@ export default function Providers({ children }: { children: React.ReactNode }) {
                 <TooltipProvider>
                     <Toaster />
                     <Sonner />
+                    <RealtimeSync />
                     {children}
                 </TooltipProvider>
             </AuthProvider>

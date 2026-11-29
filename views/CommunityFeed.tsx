@@ -69,7 +69,7 @@ const CommunityFeedInner = ({ variant = 'page', initialPosts: initialPostsProp }
                 {/* Header — Compact bar for home, full hero for standalone page */}
                 {isHome ? (
                     <header className="mb-5">
-                        <h1 className="font-heading text-lg font-bold text-playful-text">The AdoptDontShop community</h1>
+                        <h1 className="font-heading text-lg font-bold text-playful-text">The Pawdoption community</h1>
                         <p className="mt-1 text-sm text-gray-500">Pet adoption, rescue stories and everyday care in India. <Link href="/browse" className="text-playful-teal-text underline underline-offset-2">Browse pets</Link>.</p>
                     </header>
                 ) : (

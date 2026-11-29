@@ -1,17 +1,28 @@
 'use client';
 
-import { useState, useCallback } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useState, useCallback, useEffect } from 'react';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import { PawPrint, Mail, Lock, Eye, EyeOff, Phone, Check } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import Turnstile from '@/components/ui/Turnstile';
+import { useAuth } from '@/contexts/AuthContext';
+import { authCallbackUrl, signInWithGoogle } from '@/lib/auth-redirect';
+import { safeNextPath } from '@/lib/safe-path';
+
+const CALLBACK_ERRORS: Record<string, string> = {
+    link_expired: 'This link has expired or was already used. Sign in, or request a new link below.',
+    auth_callback_failed: 'Sign-in was not completed. Please try again.',
+};
 
 export default function LoginForm() {
     const router = useRouter();
     const searchParams = useSearchParams();
-    const redirect = searchParams.get('redirect') || '/';
+    const redirect = safeNextPath(searchParams.get('redirect'));
+    const isAdminLogin = redirect === '/admin' || redirect.startsWith('/admin/') || redirect.startsWith('/admin?');
+    const justConfirmed = searchParams.get('confirmed') === '1';
+    const callbackError = searchParams.get('error');
 
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
@@ -19,25 +30,46 @@ export default function LoginForm() {
     const [otp, setOtp] = useState('');
     const [otpSent, setOtpSent] = useState(false);
     const [showPassword, setShowPassword] = useState(false);
-    const [error, setError] = useState<string | null>(null);
+    const [error, setError] = useState<string | null>(callbackError ? CALLBACK_ERRORS[callbackError] ?? CALLBACK_ERRORS.auth_callback_failed : null);
+    const [needsConfirmation, setNeedsConfirmation] = useState(callbackError === 'link_expired');
+    const [resent, setResent] = useState(false);
+    const { isAuthenticated, isLoading: authLoading } = useAuth();
     const [loading, setLoading] = useState(false);
     const [authMode, _setAuthMode] = useState<'email' | 'phone'>('email');
     const [captchaToken, setCaptchaToken] = useState<string | undefined>();
     const handleCaptcha = useCallback((token: string) => setCaptchaToken(token), []);
 
-    const handleOAuth = async (provider: 'google' | 'facebook') => {
+    // Already signed in on the sign-in page (for example after "Back")
+    const onLoginPage = usePathname() === '/login';
+    useEffect(() => {
+        if (onLoginPage && !authLoading && isAuthenticated && !callbackError) router.replace(redirect);
+    }, [onLoginPage, authLoading, isAuthenticated, callbackError, redirect, router]);
+
+    const handleGoogle = async () => {
         setLoading(true);
         setError(null);
-        const { error } = await supabase.auth.signInWithOAuth({
-            provider,
-            options: {
-                redirectTo: `${window.location.origin}/auth/callback`,
-            }
-        });
-        if (error) {
-            setError(error.message);
+        const message = await signInWithGoogle(redirect);
+        if (message) {
+            setError(message);
             setLoading(false);
         }
+    };
+
+    const handleResend = async () => {
+        if (!email) {
+            setError('Enter your email first, then press the button again.');
+            return;
+        }
+        setLoading(true);
+        setError(null);
+        const { error } = await supabase.auth.resend({
+            type: 'signup',
+            email,
+            options: { emailRedirectTo: authCallbackUrl(redirect, 'signup'), captchaToken },
+        });
+        if (error) setError(error.message);
+        else setResent(true);
+        setLoading(false);
     };
 
     const handlePhoneLogin = async (e: React.FormEvent) => {
@@ -78,7 +110,9 @@ export default function LoginForm() {
         const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
 
         if (error) {
-            setError(error.message);
+            const unconfirmed = error.code === 'email_not_confirmed';
+            setNeedsConfirmation(unconfirmed);
+            setError(unconfirmed ? 'Please confirm your email first. Check your inbox for the link.' : error.message);
             setLoading(false);
         } else {
             router.push(redirect);
@@ -87,7 +121,7 @@ export default function LoginForm() {
     };
 
     return (
-        <div className="min-h-screen flex items-center justify-center px-4 pt-24 pb-12 bg-playful-cream">
+        <div className="min-h-screen flex items-center justify-center px-4 pt-8 pb-12 bg-playful-cream">
             <div className="max-w-md w-full space-y-8">
                 {/* Header */}
                 <div className="text-center">
@@ -97,10 +131,10 @@ export default function LoginForm() {
                         </div>
                     </div>
                     <h1 className="text-4xl font-heading font-black text-playful-text">
-                        Welcome Back 🐾
+                        {isAdminLogin ? 'Admin Sign In 🐾' : 'Welcome Back 🐾'}
                     </h1>
                     <p className="mt-2 text-gray-600 font-medium">
-                        Sign in to your account
+                        {isAdminLogin ? 'Use your admin account to continue' : 'Sign in to your account'}
                     </p>
                 </div>
 
@@ -109,24 +143,13 @@ export default function LoginForm() {
                     <div className="flex flex-col gap-3 mb-6">
                         <button
                             type="button"
-                            onClick={() => handleOAuth('google')}
+                            onClick={handleGoogle}
                             disabled={loading}
                             className="flex items-center justify-center gap-3 w-full bg-white border-2 border-gray-200 text-gray-700 font-bold py-3 px-4 rounded-xl hover:bg-gray-50 transition-colors"
                         >
                             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5" />
                             Continue with Google
                         </button>
-                        {/* Facebook OAuth hidden - requires App Review
-                        <button
-                            type="button"
-                            onClick={() => handleOAuth('facebook')}
-                            disabled={loading}
-                            className="flex items-center justify-center gap-3 w-full bg-[#1877F2] text-white font-bold py-3 px-4 rounded-xl hover:bg-[#1865F2] transition-colors"
-                        >
-                            <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/facebook.svg" alt="Facebook" className="w-5 h-5" />
-                            Continue with Facebook
-                        </button>
-                        */}
                     </div>
 
                     <div className="relative flex items-center gap-4 py-2 mb-6">
@@ -152,9 +175,24 @@ export default function LoginForm() {
                     */}
 
                     <form onSubmit={handleLogin} className="space-y-6">
+                        {justConfirmed && !error && (
+                            <div role="status" className="bg-green-50 border-2 border-green-200 text-green-800 px-4 py-3 rounded-xl font-medium text-sm">
+                                Your email is confirmed! You can sign in now.
+                            </div>
+                        )}
+                        {resent && !error && (
+                            <div role="status" className="bg-green-50 border-2 border-green-200 text-green-800 px-4 py-3 rounded-xl font-medium text-sm">
+                                A new confirmation link was sent to {email}.
+                            </div>
+                        )}
                         {error && (
-                            <div className="bg-red-50 border-2 border-red-200 text-red-700 px-4 py-3 rounded-xl font-medium text-sm">
+                            <div role="alert" className="bg-red-50 border-2 border-red-200 text-red-700 px-4 py-3 rounded-xl font-medium text-sm">
                                 {error}
+                                {needsConfirmation && (
+                                    <button type="button" onClick={handleResend} disabled={loading} className="mt-1 block min-h-9 font-bold underline">
+                                        Resend confirmation email
+                                    </button>
+                                )}
                             </div>
                         )}
 
@@ -262,7 +300,7 @@ export default function LoginForm() {
 
                         <p className="text-center text-sm text-gray-600 font-medium">
                             Don&apos;t have an account?{' '}
-                            <Link href="/signup" className="text-playful-coral hover:underline font-bold">
+                            <Link href={redirect === '/' ? '/signup' : `/signup?redirect=${encodeURIComponent(redirect)}`} className="text-playful-coral hover:underline font-bold">
                                 Sign up
                             </Link>
                         </p>

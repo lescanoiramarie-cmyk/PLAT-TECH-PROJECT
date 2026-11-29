@@ -1,7 +1,7 @@
 export const HELP_QUESTIONS = [
     {
-        question: 'What is AdoptDontShop?',
-        answer: 'AdoptDontShop is a pet adoption and community platform in India. Caregivers can list rescue pets, prospective adopters can contact them, and members can share stories, questions and pet-care experiences. The platform connects people; it does not operate a shelter or own the animals listed.',
+        question: 'What is Pawdoption?',
+        answer: 'Pawdoption is a pet adoption and community platform in India. Caregivers can list rescue pets, prospective adopters can contact them, and members can share stories, questions and pet-care experiences. The platform connects people; it does not operate a shelter or own the animals listed.',
     },
     {
         question: 'How do I find a pet to adopt?',
@@ -13,11 +13,11 @@ export const HELP_QUESTIONS = [
     },
     {
         question: 'Who writes the community posts?',
-        answer: 'Members write their own posts. Each post links to its author profile and shows its publication date. Community experiences and opinions belong to their authors; they are not automatically advice from a veterinarian or an endorsement by AdoptDontShop.',
+        answer: 'Members write their own posts. Each post links to its author profile and shows its publication date. Community experiences and opinions belong to their authors; they are not automatically advice from a veterinarian or an endorsement by Pawdoption.',
     },
     {
         question: 'Are posts reviewed before they appear?',
-        answer: 'Community posts can appear before a moderator reviews them. The founder currently handles moderation and may remove content or restrict accounts that violate the community terms. Publication does not establish that a person, claim or listing has been verified. Pet listing submission currently uses a separate review status.',
+        answer: 'Community posts can appear before a moderator reviews them. The admins handle moderation and may remove content or restrict accounts that violate the community terms. Publication does not establish that a person, claim or listing has been verified. Pet listing submission currently uses a separate review status.',
     },
     {
         question: 'How can I report a problem or request removal?',
@@ -25,14 +25,14 @@ export const HELP_QUESTIONS = [
     },
     {
         question: 'Do I need to sign up to browse?',
-        answer: 'You can browse public pet listings and community content without an account. An account is needed for member actions such as saving pets, publishing posts and participating in conversations. Choose carefully which personal details you share in public.',
+        answer: 'You can browse public pet listings and community content without an account. An account is needed for member actions such as applying to adopt, saving pets, publishing posts and participating in conversations. Choose carefully which personal details you share in public.',
     },
     {
         question: 'Does visiting the Store earn PawCoins?',
-        answer: 'No. The Store links to cat and dog category and brand selections on Amazon. These are affiliate links, so qualifying purchases may earn commission for AdoptDontShop. Visiting the Store, following a link or making an Amazon purchase does not earn PawCoins.',
+        answer: 'No. All products in the Store link to Shopee. Visiting the Store, following a link or making a purchase on Shopee does not earn PawCoins.',
     },
     {
-        question: 'Where are the official social accounts and privacy choices?',
-        answer: 'Official Facebook, Instagram and LinkedIn profiles are linked in the site footer and Contact page. The Privacy Policy explains account information, community content and optional measurement. Use Tracking preferences to choose analytics or Meta advertising measurement separately.',
+        question: 'Where can I find the privacy choices?',
+        answer: 'The Privacy Policy explains account information, community content and optional measurement. Use Tracking preferences to choose analytics or Meta advertising measurement separately.',
     },
 ] as const;

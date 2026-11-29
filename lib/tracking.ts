@@ -1,8 +1,8 @@
 import { SITE_URL } from '@/lib/site';
-import type { AmazonCollection } from '@/views/essentials/collectionsData';
+import type { Product } from '@/hooks/useProducts';
 
-export const TRACKING_STORAGE_KEY = 'adoptdontshop-tracking-v1';
-export const TRACKING_CHANGED_EVENT = 'adoptdontshop:tracking-changed';
+export const TRACKING_STORAGE_KEY = 'pawdoption-tracking-v1';
+export const TRACKING_CHANGED_EVENT = 'pawdoption:tracking-changed';
 export const GA_ID = 'G-FJ0SET7VX9';
 export const META_PIXEL_ID = '1462969085759164';
 export interface TrackingChoices { version: 1; analytics: boolean; marketing: boolean }
@@ -57,7 +57,7 @@ export function saveTrackingChoices(choices: TrackingChoices) {
 
 export function isPublicMeasurementPath(pathname: string): boolean {
     return pathname === '/' || /^\/(?:about|store|browse|explore|help|contact|welcome|success-stories|adopt-pets-in|pet)(?:\/|$)/.test(pathname)
-        || (/^\/community\/[^/]+$/.test(pathname) && !/^\/community\/(?:write|edit|saved)$/.test(pathname));
+        || (/^\/community\/[^/]+$/.test(pathname) && !/^\/community\/(?:write|edit|saved|my-posts)$/.test(pathname));
 }
 
 export function hasSafeMeasurementQuery(search: string): boolean {
@@ -102,7 +102,7 @@ export function synchronizeTracking(pathname: string) {
             allow_ad_personalization_signals: false,
         });
         googleStarted = true;
-        addScript('adoptdontshop-ga', `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`);
+        addScript('pawdoption-ga', `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`);
         // GA Enhanced Measurement owns history page views. Do not send duplicates here.
     }
 
@@ -125,7 +125,7 @@ export function synchronizeTracking(pathname: string) {
         fbq('set', 'autoConfig', false, META_PIXEL_ID);
         fbq('init', META_PIXEL_ID);
         pixelStarted = true;
-        addScript('adoptdontshop-meta-pixel', 'https://connect.facebook.net/en_US/fbevents.js');
+        addScript('pawdoption-meta-pixel', 'https://connect.facebook.net/en_US/fbevents.js');
     }
     window.fbq?.('consent', 'grant');
     const pageKey = `${pathname}${window.location.search}`;
@@ -135,12 +135,12 @@ export function synchronizeTracking(pathname: string) {
     }
 }
 
-export function trackAffiliateClick(collection: AmazonCollection) {
+export function trackProductClick(product: Pick<Product, 'id' | 'category' | 'pet_type'>) {
     if (process.env.NODE_ENV !== 'production' || !readTrackingChoices()?.analytics
         || !isPublicMeasurementPath(window.location.pathname) || !hasSafeMeasurementQuery(window.location.search)) return;
     if ((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) return;
-    window.gtag?.('event', 'affiliate_click', {
-        collection_id: collection.id, merchant: 'amazon', category: collection.group,
-        pet_type: collection.petType, link_type: 'collection', placement: 'store', platform: 'web',
+    window.gtag?.('event', 'product_click', {
+        product_id: product.id, merchant: 'shopee', category: product.category,
+        pet_type: product.pet_type, placement: 'store', platform: 'web',
     });
 }

@@ -7,18 +7,22 @@ import ShareButton from './ShareButton';
 import { useAuth } from '@/contexts/AuthContext';
 import { useFavorites } from '@/hooks/useFavorites';
 import AuthPromptModal from '@/components/ui/AuthPromptModal';
+import { PET_STATUS_LABELS } from '@/lib/adoption';
 
 interface PetDetailsHeaderProps {
   pet: Pet;
   openAdoptModal: () => void;
+  adoptLabel: string;
+  adoptDisabled: boolean;
 }
 
-const PetDetailsHeader = ({ pet, openAdoptModal }: PetDetailsHeaderProps) => {
+const PetDetailsHeader = ({ pet, openAdoptModal, adoptLabel, adoptDisabled }: PetDetailsHeaderProps) => {
   const { isAuthenticated } = useAuth();
   const { favorites, toggleFavorite } = useFavorites();
   const [showAuthModal, setShowAuthModal] = useState(false);
 
   const isFavorited = favorites.includes(pet.id);
+  const statusLabel = PET_STATUS_LABELS[pet.status]?.label ?? pet.status;
 
   const handleFavorite = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -104,6 +108,9 @@ const PetDetailsHeader = ({ pet, openAdoptModal }: PetDetailsHeaderProps) => {
               </div>
 
               <div className="flex flex-wrap gap-2 lg:gap-3">
+                <span role="status" aria-label={`Status: ${statusLabel}`} className={`px-3.5 py-1.5 lg:px-4 lg:py-2 rounded-lg lg:rounded-xl font-bold text-sm lg:text-base ${PET_STATUS_LABELS[pet.status]?.badge ?? 'bg-gray-200 text-gray-700'}`}>
+                  {statusLabel}
+                </span>
                 <span className="px-3.5 py-1.5 lg:px-4 lg:py-2 bg-playful-teal/10 text-playful-teal rounded-lg lg:rounded-xl font-bold text-sm lg:text-base">
                   {pet.type || pet.animal_type}
                 </span>
@@ -121,10 +128,11 @@ const PetDetailsHeader = ({ pet, openAdoptModal }: PetDetailsHeaderProps) => {
               <div className="pt-4 lg:pt-6 hidden lg:block">
                 <PrimaryButton
                   onClick={openAdoptModal}
+                  disabled={adoptDisabled}
                   size="lg"
                   className="w-full text-lg justify-center active-scale"
                 >
-                  Adopt {pet.name || pet.pet_name} 🐾
+                  {adoptLabel}
                 </PrimaryButton>
               </div>
             </motion.div>

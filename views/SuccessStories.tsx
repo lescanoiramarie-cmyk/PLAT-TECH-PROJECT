@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { Mail, ArrowRight, PawPrint, Star, Users, Award } from 'lucide-react';
+import ContactLink from '@/components/ContactLink';
 import Link from 'next/link';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import ScrollReveal from '@/components/ui/ScrollReveal';
@@ -112,13 +113,10 @@ const SuccessStories = () => {
             </div>
 
             <div className="mb-12 relative z-10">
-              <a
-                href="mailto:stories@adoptdontshop.me"
-                className="inline-flex items-center bg-playful-teal text-white px-8 py-4 rounded-full font-bold text-xl shadow-lg hover:bg-teal-600 hover:scale-105 transition-all duration-200"
-              >
+              <ContactLink className="inline-flex items-center bg-playful-teal text-white px-8 py-4 rounded-full font-bold text-xl shadow-lg hover:bg-teal-600 hover:scale-105 transition-all duration-200">
                 <Mail className="h-6 w-6 mr-3" />
-                stories@adoptdontshop.me
-              </a>
+                Contact us
+              </ContactLink>
             </div>
 
             <div className="relative z-10">

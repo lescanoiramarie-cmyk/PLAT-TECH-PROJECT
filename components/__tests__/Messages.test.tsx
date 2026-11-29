@@ -5,7 +5,7 @@ import Messages from '@/views/Messages';
 
 const mocks = vi.hoisted(() => ({
     params: new URLSearchParams(), replace: vi.fn(), auth: vi.fn(), conversations: vi.fn(), member: vi.fn(), search: vi.fn(),
-    start: vi.fn(), send: vi.fn(), refetch: vi.fn(), mark: vi.fn(),
+    start: vi.fn(), support: vi.fn(), send: vi.fn(), refetch: vi.fn(), mark: vi.fn(),
 }));
 const viewer = '11111111-1111-4111-8111-111111111111';
 const recipient = { id: '22222222-2222-4222-8222-222222222222', display_name: 'Sam Caregiver', username: 'sam', avatar_url: null };
@@ -19,6 +19,7 @@ vi.mock('@/hooks/useMessages', () => ({
     useConversations: mocks.conversations, useConversationMessages: () => ({ data: [], isLoading: false }),
     useSendMessage: () => ({ mutateAsync: mocks.send, isPending: false }),
     useStartConversation: () => ({ mutateAsync: mocks.start, isPending: false }),
+    useStartSupportConversation: () => ({ mutateAsync: mocks.support, isPending: false }), SUPPORT_NAME: 'Pawdoption Support',
     useMessageRealtime: vi.fn(), useMarkAsRead: () => mocks.mark,
 }));
 
@@ -101,6 +102,20 @@ describe('unified messaging', () => {
         mocks.params = new URLSearchParams({ to: viewer });
         view.rerender(<Messages />);
         expect(screen.getByRole('alert')).toHaveTextContent('Choose another member');
+        expect(mocks.start).not.toHaveBeenCalled();
+    });
+
+    it('opens the support chat and creates nothing until the first message is sent', async () => {
+        const user = userEvent.setup();
+        mocks.params = new URLSearchParams({ support: '1', about: 'Luna' });
+        mocks.member.mockReturnValue({ data: null });
+        mocks.support.mockResolvedValue('support-1');
+        render(<Messages />);
+        expect(screen.getByLabelText('Your message')).toHaveValue('Hi! I have a question about Luna. ');
+        expect(mocks.support).not.toHaveBeenCalled();
+        await user.click(screen.getByRole('button', { name: 'Send message' }));
+        expect(mocks.support).toHaveBeenCalledExactlyOnceWith('Hi! I have a question about Luna.');
+        expect(mocks.replace).toHaveBeenCalledWith('/messages?conversation=support-1');
         expect(mocks.start).not.toHaveBeenCalled();
     });
 

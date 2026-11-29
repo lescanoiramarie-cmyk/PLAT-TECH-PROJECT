@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Privacy Policy | AdoptDontShop',
-  description: 'Learn how AdoptDontShop collects, uses, and protects your personal information.',
+  title: 'Privacy Policy',
+  description: 'Learn how Pawdoption collects, uses, and protects your personal information.',
 };
 
 export default function PrivacyPolicyLayout({ children }: { children: React.ReactNode }) {

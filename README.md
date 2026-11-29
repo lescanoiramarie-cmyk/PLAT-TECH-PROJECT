@@ -1,15 +1,12 @@
-# 🐾 Adopt Don't Shop - Pet Adoption Community
+# 🐾 Pawdoption - Pet Adoption Community
 
 A modern, open-source pet adoption platform and community hub connecting shelters, rescues, and potential pet parents. Built with Next.js for SEO-first rendering and deployed on Render.
-
-🌐 **Live Site:** [adoptdontshop.xyz](https://adoptdontshop.xyz)
 
 [![Build Status](https://img.shields.io/badge/build-passing-brightgreen)]()
 [![TypeScript](https://img.shields.io/badge/TypeScript-strict-blue)]()
 [![License](https://img.shields.io/badge/license-AGPL--3.0-blue.svg)](LICENSE)
 [![Next.js](https://img.shields.io/badge/Next.js-16-black)]()
 [![Render](https://img.shields.io/badge/deploy-Render-46E3B7)]()
-[![Live Demo](https://img.shields.io/badge/demo-adoptdontshop.xyz-FF7F50)](https://adoptdontshop.xyz)
 
 ---
 
@@ -19,7 +16,9 @@ A modern, open-source pet adoption platform and community hub connecting shelter
 - 🔍 **Advanced Search & Filtering** — Find pets by type, breed, age, location, and more
 - 📱 **Responsive Design** — Seamless experience across desktop, tablet, and mobile
 - 🖼️ **Pet Profiles** — Detailed information including photos, medical history, and personality
-- 💬 **Direct Contact** — Connect directly with shelters and caregivers
+- 💬 **Direct Contact** — Connect directly with shelters, caregivers and the admins
+- 📋 **My Adoptions** — Follow each application live and look back at the adoption history
+- 🔔 **Notification Bell** — Alerts for new messages and adoption progress
 
 ### For Shelters & Caregivers
 - 📝 **Easy Pet Listing** — Simple form to list pets for adoption
@@ -27,9 +26,9 @@ A modern, open-source pet adoption platform and community hub connecting shelter
 
 ### Community & Engagement
 - 💬 **Community Forums** — Discuss tips, share success stories, and ask for advice
-- 🛍️ **Pet Essentials Store** — Browse recommended products and essential starter kits
+- 🛍️ **Store** — Pet products that all open on Shopee
 - 📬 **Direct Messaging** — Connect directly with shelters, caregivers, and fellow adopters
-- 🛡️ **Admin Safety Monitoring** — Platform communications are monitored to ensure a safe environment
+- 🛡️ **Admin Panel** — Add pets and products, confirm applications, answer messages, moderate posts
 
 ### Technical Highlights
 - 🚀 **SSR + SEO** — Server-rendered pages with dynamic Open Graph meta tags per pet
@@ -71,8 +70,8 @@ A modern, open-source pet adoption platform and community hub connecting shelter
 
 ```bash
 # Clone the repository
-git clone https://github.com/mouhurtik/adoptdontshop.git
-cd adoptdontshop-website
+git clone https://github.com/llantoalyssa/PET-ADOPTION-WEB.git
+cd PET-ADOPTION-WEB
 
 # Install dependencies
 npm install
@@ -119,7 +118,7 @@ npm run type-check   # TypeScript check
 ## 📁 Project Structure
 
 ```
-adoptdontshop-website/
+PET-ADOPTION-WEB/
 ├── app/                    # Next.js App Router (route pages)
 │   ├── layout.tsx          # Root layout (Navbar + Footer + Providers)
 │   ├── page.tsx            # Home page
@@ -127,6 +126,9 @@ adoptdontshop-website/
 │   ├── providers.tsx       # Client providers (QueryClient, Auth, etc.)
 │   ├── not-found.tsx       # Custom 404 page
 │   ├── api/pets/route.ts   # REST API (GET + POST)
+│   ├── api/pets/[id]/route.ts # REST API (GET + PATCH + DELETE)
+│   ├── admin/              # Admin panel
+│   ├── my-adoptions/       # Adoption status and history
 │   ├── browse/page.tsx
 │   ├── pet/[slug]/page.tsx # Dynamic pet page (SSR + generateMetadata)
 │   ├── about/page.tsx
@@ -175,6 +177,8 @@ adoptdontshop-website/
    - `NEXT_PUBLIC_SUPABASE_URL`
    - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
+4. In Supabase, set the Site URL, the Redirect URLs and (optionally) Google sign-in. See [SETUP_GUIDE.md](SETUP_GUIDE.md)
+
 See [PROJECT_DOCS.md](PROJECT_DOCS.md) for the architecture and API testing guide.
 
 ---
@@ -195,7 +199,7 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## 📄 License
 
-AGPL-3.0 — see [LICENSE](LICENSE) for details.
+AGPL-3.0 — see [LICENSE](LICENSE) for details. Pawdoption is based on the open-source [adoptdontshop](https://github.com/mouhurtik/adoptdontshop) project.
 
 ---
 

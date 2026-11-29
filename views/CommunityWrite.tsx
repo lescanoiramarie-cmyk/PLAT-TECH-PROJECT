@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft, Upload, X, Loader2, PenSquare } from 'lucide-react';
 import Link from 'next/link';
@@ -10,6 +10,8 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 const TiptapEditor = dynamic(() => import('@/components/community/TiptapEditor'), { ssr: false });
 import { TAG_LABELS } from '@/components/community/PostCard';
 import { useCreatePost } from '@/hooks/useCommunity';
+import { useEditablePost, useUpdatePost } from '@/hooks/usePostActions';
+import PawprintLoader from '@/components/ui/PawprintLoader';
 import { useAuth } from '@/contexts/AuthContext';
 import { supabase } from '@/lib/supabase/client';
 import { resizeAndConvertToWebP } from '@/lib/imageUtils';
@@ -26,10 +28,15 @@ function slugify(text: string): string {
         + '-' + Date.now().toString(36);
 }
 
-const CommunityWrite = () => {
+/** Write a new post, or edit an existing one when `postId` is given. */
+const CommunityWrite = ({ postId }: { postId?: string }) => {
     const router = useRouter();
-    const { isAuthenticated, user } = useAuth();
+    const { isAuthenticated, isLoading: authLoading, isAdmin, user } = useAuth();
     const createPost = useCreatePost();
+    const updatePost = useUpdatePost();
+    const { data: existing, isLoading: postLoading } = useEditablePost(postId);
+    const isEditing = !!postId;
+    const isSaving = createPost.isPending || updatePost.isPending;
 
     const [title, setTitle] = useState('');
     const [content, setContent] = useState<Record<string, unknown> | null>(null);
@@ -38,6 +45,18 @@ const CommunityWrite = () => {
     const [featuredImageUrl, setFeaturedImageUrl] = useState('');
     const [uploading, setUploading] = useState(false);
     const [error, setError] = useState('');
+    const [loadedId, setLoadedId] = useState<string | null>(null);
+
+    // Fill the form once, when the post to edit has loaded
+    useEffect(() => {
+        if (!existing || loadedId === existing.id) return;
+        setTitle(existing.title);
+        setContent(existing.content as Record<string, unknown>);
+        setContentText(existing.content_text);
+        setSelectedTags(existing.tags);
+        setFeaturedImageUrl(existing.featured_image_url ?? '');
+        setLoadedId(existing.id);
+    }, [existing, loadedId]);
 
     const handleEditorChange = useCallback((json: Record<string, unknown>, text: string) => {
         setContent(json);
@@ -101,6 +120,19 @@ const CommunityWrite = () => {
 
         setError('');
         try {
+            if (existing) {
+                const post = await updatePost.mutateAsync({
+                    id: existing.id,
+                    title: title.trim(),
+                    content,
+                    content_text: contentText,
+                    tags: selectedTags,
+                    featured_image_url: featuredImageUrl || null,
+                });
+                router.push(`/community/${post.slug}`);
+                return;
+            }
+
             const post = await createPost.mutateAsync({
                 title: title.trim(),
                 slug: slugify(title),
@@ -113,9 +145,25 @@ const CommunityWrite = () => {
             router.push(`/community/${post.slug}`);
         } catch (err) {
             console.error('Publish error:', err);
-            setError('Failed to publish. Please try again.');
+            setError(isEditing ? 'Failed to save your changes. Please try again.' : 'Failed to publish. Please try again.');
         }
     };
+
+    if (authLoading || (isAuthenticated && isEditing && (postLoading || (existing && loadedId !== existing.id)))) {
+        return <PawprintLoader fullScreen size="lg" message="Loading..." />;
+    }
+
+    if (isAuthenticated && isEditing && (!existing || (existing.author_id !== user?.id && !isAdmin))) {
+        return (
+            <div className="flex min-h-[70vh] items-center justify-center bg-playful-cream px-4">
+                <div className="rounded-[2rem] bg-white p-10 text-center shadow-soft">
+                    <h1 className="mb-2 font-heading text-2xl font-black text-playful-text">This post cannot be edited</h1>
+                    <p className="mb-6 text-sm text-gray-500">It was removed, or it belongs to another member.</p>
+                    <Link href="/community/my-posts"><PrimaryButton>My Posts</PrimaryButton></Link>
+                </div>
+            </div>
+        );
+    }
 
     if (!isAuthenticated) {
         return (
@@ -126,12 +174,12 @@ const CommunityWrite = () => {
                             <PenSquare className="w-8 h-8 text-playful-coral" />
                         </div>
                         <h1 className="text-2xl font-heading font-black text-playful-text mb-2">
-                            Sign in to write a post
+                            {isEditing ? 'Sign in to edit your post' : 'Sign in to write a post'}
                         </h1>
                         <p className="text-sm text-gray-500 mb-6">
                             Share your stories with the community
                         </p>
-                        <Link href="/login" prefetch={false}>
+                        <Link href={`/login?redirect=${encodeURIComponent(isEditing ? `/community/edit/${postId}` : '/community/write')}`} prefetch={false}>
                             <PrimaryButton size="lg" className="w-full justify-center">Sign In</PrimaryButton>
                         </Link>
                     </div>
@@ -165,7 +213,7 @@ const CommunityWrite = () => {
                                     <PenSquare className="w-3.5 h-3.5 text-playful-coral" />
                                 </div>
                                 <label className="text-xs font-bold text-gray-400 uppercase tracking-wider">
-                                    Post Title
+                                    {isEditing ? 'Edit Post' : 'Post Title'}
                                 </label>
                             </div>
                             <input
@@ -253,7 +301,7 @@ const CommunityWrite = () => {
                             <label className="text-xs sm:text-sm font-bold text-gray-500 uppercase tracking-wider mb-3 block">
                                 Content
                             </label>
-                            <TiptapEditor onChange={handleEditorChange} />
+                            <TiptapEditor key={existing?.id ?? 'new'} content={existing ? (existing.content as Record<string, unknown>) : undefined} onChange={handleEditorChange} />
                         </div>
 
                         {/* Error */}
@@ -265,7 +313,7 @@ const CommunityWrite = () => {
 
                         {/* Publish — stacked on mobile, inline on desktop */}
                         <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center justify-end gap-3 sm:gap-4 pt-3 sm:pt-4 border-t border-gray-50">
-                            <Link href="/" prefetch={false} className="w-full sm:w-auto">
+                            <Link href={existing ? `/community/${existing.slug}` : '/'} prefetch={false} className="w-full sm:w-auto">
                                 <button className="w-full sm:w-auto px-6 py-3 text-gray-500 font-bold hover:text-playful-text transition-colors text-center rounded-xl hover:bg-gray-50">
                                     Cancel
                                 </button>
@@ -273,16 +321,16 @@ const CommunityWrite = () => {
                             <PrimaryButton
                                 size="lg"
                                 onClick={handlePublish}
-                                disabled={createPost.isPending}
+                                disabled={isSaving || uploading}
                                 className="px-8 sm:px-10 shadow-lg w-full sm:w-auto justify-center"
                             >
-                                {createPost.isPending ? (
+                                {isSaving ? (
                                     <>
                                         <Loader2 className="h-5 w-5 mr-2 animate-spin" />
-                                        Publishing...
+                                        {isEditing ? 'Saving...' : 'Publishing...'}
                                     </>
                                 ) : (
-                                    'Publish Post'
+                                    isEditing ? 'Save Changes' : 'Publish Post'
                                 )}
                             </PrimaryButton>
                         </div>

@@ -6,12 +6,12 @@ import { PUBLIC_CONTENT_REVIEWED, serializeJsonLd, SITE_DESCRIPTION, SITE_URL } 
 export const revalidate = 3600;
 
 export const metadata: Metadata = {
-    title: 'AdoptDontShop — Free Dog & Cat Adoption in India',
+    title: 'Pawdoption — Free Dog & Cat Adoption in India',
     description: SITE_DESCRIPTION,
     alternates: { canonical: '/' },
     keywords: [
         'pet adoption India', 'adopt dog India', 'adopt cat India',
-        'rescue animals', 'pet community India', 'adopt dont shop',
+        'rescue animals', 'pet community India', 'pawdoption',
         'indie dog adoption', 'free pet adoption',
     ],
 };
@@ -31,7 +31,7 @@ export default async function HomePage() {
         <>
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({
                 '@context': 'https://schema.org', '@type': 'CollectionPage',
-                '@id': `${SITE_URL}/`, name: 'AdoptDontShop community',
+                '@id': `${SITE_URL}/`, name: 'Pawdoption community',
                 description: SITE_DESCRIPTION, dateModified: modifiedAt,
                 isPartOf: { '@id': `${SITE_URL}/#website` },
                 publisher: { '@id': `${SITE_URL}/#organization` },

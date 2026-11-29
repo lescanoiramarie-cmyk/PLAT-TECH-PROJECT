@@ -5,9 +5,10 @@ interface FormActionProps {
   isSubmitting: boolean;
   isPage?: boolean;
   onCancel?: () => void;
+  submitLabel?: string;
 }
 
-const FormActions = ({ isSubmitting, isPage = false, onCancel }: FormActionProps) => {
+const FormActions = ({ isSubmitting, isPage = false, onCancel, submitLabel = 'List Pet for Adoption' }: FormActionProps) => {
   return (
     <div className="flex flex-col sm:flex-row gap-4 pt-4">
       {!isPage && onCancel && (
@@ -28,12 +29,12 @@ const FormActions = ({ isSubmitting, isPage = false, onCancel }: FormActionProps
         {isSubmitting ? (
           <span className="flex items-center gap-2">
             <span className="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></span>
-            Submitting...
+            Saving...
           </span>
         ) : (
           <>
             <PawPrint className="mr-2 h-5 w-5" />
-            List Pet for Adoption
+            {submitLabel}
           </>
         )}
       </PrimaryButton>

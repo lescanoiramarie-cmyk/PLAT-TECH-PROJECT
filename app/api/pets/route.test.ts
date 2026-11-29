@@ -17,13 +17,13 @@ function mockSupabase({ rows = [], error = null, userId = null }: {
     error?: unknown;
     userId?: string | null;
 } = {}) {
-    const eq = vi.fn();
+    const inFilter = vi.fn();
     const insert = vi.fn();
     const list = {
-        eq,
+        in: inFilter,
         then: (resolve: (value: unknown) => void) => resolve({ data: error ? null : rows, error }),
     };
-    eq.mockReturnValue(list);
+    inFilter.mockReturnValue(list);
     insert.mockImplementation((row: unknown) => ({
         select: () => ({ single: async () => ({ data: error ? null : row, error }) }),
     }));
@@ -31,7 +31,7 @@ function mockSupabase({ rows = [], error = null, userId = null }: {
         auth: { getUser: async () => ({ data: { user: userId ? { id: userId } : null } }) },
         from: () => ({ select: () => ({ order: () => list }), insert }),
     });
-    return { eq, insert };
+    return { inFilter, insert };
 }
 
 beforeEach(() => {
@@ -41,21 +41,23 @@ beforeEach(() => {
 
 describe('GET /api/pets', () => {
     it('returns 200 with every pet', async () => {
-        const { eq } = mockSupabase({ rows: [{ id: '1' }, { id: '2' }] });
+        const { inFilter } = mockSupabase({ rows: [{ id: '1' }, { id: '2' }] });
         const res = await GET(new Request(URL_BASE));
         expect(res.status).toBe(200);
         expect(await res.json()).toEqual({ count: 2, data: [{ id: '1' }, { id: '2' }] });
-        expect(eq).not.toHaveBeenCalled();
+        expect(inFilter).not.toHaveBeenCalled();
     });
 
     it('filters by status', async () => {
-        const { eq } = mockSupabase();
+        const { inFilter } = mockSupabase();
         await GET(new Request(`${URL_BASE}?status=available`));
-        expect(eq).toHaveBeenCalledWith('status', 'available');
+        expect(inFilter).toHaveBeenCalledWith('status', ['available']);
+        await GET(new Request(`${URL_BASE}?status=available,urgent`));
+        expect(inFilter).toHaveBeenLastCalledWith('status', ['available', 'urgent']);
     });
 
-    it('returns 400 for an unknown status', async () => {
-        expect((await GET(new Request(`${URL_BASE}?status=nope`))).status).toBe(400);
+    it.each(['nope', '', 'available,nope'])('returns 400 for the status filter "%s"', async (status) => {
+        expect((await GET(new Request(`${URL_BASE}?status=${status}`))).status).toBe(400);
     });
 
     it('returns 500 when the database fails', async () => {

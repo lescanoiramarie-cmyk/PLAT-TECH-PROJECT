@@ -2,6 +2,7 @@ import { createServerSupabaseClient } from './server';
 import { cache } from 'react';
 import { fetchPetBySlug } from './pet-queries';
 import { generatePetSlug } from '@/utils/slugUtils';
+import { ADOPTABLE_PET_STATUSES } from '@/lib/adoption';
 import type { Pet } from '@/types/pet.types';
 import type { Tables } from './types';
 
@@ -139,7 +140,7 @@ export async function fetchPetListingsServer(limit = 100): Promise<ServerPet[]> 
     const { data, error } = await supabase
         .from('pet_listings')
         .select('*')
-        .eq('status', 'available')
+        .in('status', [...ADOPTABLE_PET_STATUSES])
         .order('created_at', { ascending: false })
         .limit(limit);
 
@@ -157,7 +158,7 @@ export async function fetchPetListingsPageServer(
     const { data, error, count } = await supabase
         .from('pet_listings')
         .select('*', { count: 'exact' })
-        .eq('status', 'available')
+        .in('status', [...ADOPTABLE_PET_STATUSES])
         .order('created_at', { ascending: false })
         .range(offset, offset + limit - 1);
 

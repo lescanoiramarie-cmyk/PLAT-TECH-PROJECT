@@ -1,4 +1,4 @@
-# Pet Adoption Web: Project Documentation
+# Pawdoption: Project Documentation
 
 **Course:** IT 412 Platform Technologies, Final Project
 **Members:** _(fill in)_
@@ -10,7 +10,7 @@
 | GitHub repository | https://github.com/llantoalyssa/PET-ADOPTION-WEB |
 | Database | Supabase (managed PostgreSQL) |
 
-Pet Adoption Web lets visitors browse pets that need a home and list a pet for adoption. It is a Next.js application running on Node.js. It is deployed on Render (PaaS) and stores its data in Supabase (managed PostgreSQL).
+Pawdoption lets visitors browse pets that need a home and list a pet for adoption. Members apply to adopt, follow the progress live and chat, and admins manage pets, applications, messages and Shopee products. Dashboard steps are in [SETUP_GUIDE.md](SETUP_GUIDE.md). It is a Next.js application running on Node.js. It is deployed on Render (PaaS) and stores its data in Supabase (managed PostgreSQL).
 
 ---
 
@@ -106,8 +106,11 @@ The database schema, security policies, and sample records are in [supabase_setu
 | Method | Route | Purpose | Status codes |
 |---|---|---|---|
 | GET | `/api/pets` | Retrieve all pets, newest first | `200`, `500` |
-| GET | `/api/pets?status=available` | Retrieve only pets with that status | `200`, `400`, `500` |
+| GET | `/api/pets?status=available` | Retrieve only pets with that status (several: `available,urgent`) | `200`, `400`, `500` |
 | POST | `/api/pets` | Validate and store a new pet | `201`, `400`, `500` |
+| GET | `/api/pets/{id}` | Retrieve one pet | `200`, `404`, `500` |
+| PATCH | `/api/pets/{id}` | Change some fields (owner or admin) | `200`, `400`, `401`, `403`, `404`, `500` |
+| DELETE | `/api/pets/{id}` | Delete a pet (owner or admin) | `200`, `401`, `403`, `404`, `500` |
 
 **Required POST fields**
 
@@ -140,7 +143,7 @@ Expected: `200 OK`
 
 ```json
 {
-  "count": 3,
+  "count": 53,
   "data": [
     { "id": "a1b2c3d4-...", "pet_name": "Buddy", "animal_type": "Dog", "breed": "Labrador Retriever", "age": "2 years", "status": "available" }
   ]
@@ -239,4 +242,4 @@ _(Insert screenshots here.)_
 
 ## Credits
 
-This project is based on the open-source [adoptdontshop](https://github.com/mouhurtik/adoptdontshop) project, licensed under AGPL-3.0 (see [LICENSE](LICENSE)). Our work for IT 412 includes the `/api/pets` REST API and its validation and tests, the Supabase schema and security policies, connecting the Browse and List-a-Pet pages to the API, and the migration from Cloudflare to Render.
+This project is based on the open-source [adoptdontshop](https://github.com/mouhurtik/adoptdontshop) project, licensed under AGPL-3.0 (see [LICENSE](LICENSE)). Our work for IT 412 includes the `/api/pets` REST API and its validation and tests, the Supabase schema and security policies, connecting the Browse and List-a-Pet pages to the API, the adoption status and history pages, live notifications, the admin tools, the Shopee store, and the migration from Cloudflare to Render.

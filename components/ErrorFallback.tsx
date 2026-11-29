@@ -1,6 +1,7 @@
 'use client';
 
 import { AlertTriangle, Home, RefreshCw } from 'lucide-react';
+import ContactLink from '@/components/ContactLink';
 import { useRouter } from 'next/navigation';
 import PrimaryButton from './ui/PrimaryButton';
 
@@ -68,9 +69,7 @@ const ErrorFallback = ({ error, resetError }: ErrorFallbackProps) => {
 
         <p className="text-sm text-gray-500 mt-8">
           If this problem persists, please contact us at{' '}
-          <a href="mailto:support@adoptdontshop.com" className="text-playful-teal hover:underline font-bold">
-            support@adoptdontshop.com
-          </a>
+          <ContactLink className="text-playful-teal hover:underline font-bold" />
         </p>
       </div>
     </div>

@@ -8,7 +8,7 @@ export const metadata: Metadata = {
     alternates: { canonical: '/communities' },
     title: 'Communities',
     description: 'Join communities of pet lovers. Find groups by city, breed, adoption topics and more.',
-    keywords: ['pet groups', 'pet communities', 'animal lovers groups', 'adopt dont shop'],
+    keywords: ['pet groups', 'pet communities', 'animal lovers groups', 'pawdoption'],
 };
 
 export default function GroupsRoutePage() {

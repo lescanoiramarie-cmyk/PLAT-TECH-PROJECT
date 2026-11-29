@@ -52,13 +52,13 @@ export default function SavedPostsPage() {
         setSavedPosts(prev => prev.filter(sp => sp.id !== savedPostId));
     };
 
-    if (authLoading || loading) {
+    if (authLoading || (user && loading)) {
         return <PawprintLoader fullScreen size="lg" message="Loading saved posts..." />;
     }
 
     if (!user) {
         return (
-            <div className="pt-32 pb-16 min-h-screen bg-playful-cream flex items-center justify-center">
+            <div className="pt-6 pb-16 min-h-screen bg-playful-cream flex items-center justify-center">
                 <div className="text-center">
                     <p className="text-gray-500 mb-4">Please sign in to see your saved posts.</p>
                     <Link href="/login?redirect=/community/saved">
@@ -70,7 +70,7 @@ export default function SavedPostsPage() {
     }
 
     return (
-        <div className="pt-32 pb-16 bg-playful-cream min-h-screen">
+        <div className="pt-6 lg:pt-8 pb-16 bg-playful-cream min-h-screen">
             <div className="container mx-auto px-4 max-w-3xl">
                 <ScrollReveal mode="fade-up" width="100%">
                     <div className="flex items-center gap-3 mb-8">

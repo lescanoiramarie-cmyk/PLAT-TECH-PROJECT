@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Mail, PawPrint } from 'lucide-react';
 import { CONTACT_EMAIL, OFFICIAL_SOCIALS } from '@/lib/site';
+import ContactLink from '@/components/ContactLink';
 import SocialLogo from '@/components/SocialLogo';
 
 export default function SiteFooter() {
@@ -9,14 +10,14 @@ export default function SiteFooter() {
             <div className="mx-auto max-w-6xl">
                 <div className="grid grid-cols-2 gap-8 sm:grid-cols-[1.5fr_1fr_1fr] sm:gap-10">
                     <div className="col-span-2 sm:col-span-1">
-                        <Link href="/" aria-label="AdoptDontShop home" className="inline-flex min-h-11 items-center gap-2.5 rounded-lg text-playful-text">
+                        <Link href="/" aria-label="Pawdoption home" className="inline-flex min-h-11 items-center gap-2.5 rounded-lg text-playful-text">
                             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-playful-coral-text text-white"><PawPrint aria-hidden="true" className="h-5 w-5" /></span>
-                            <span className="font-heading text-lg font-bold">Adopt<span className="text-playful-coral-text">Dont</span>Shop</span>
+                            <span className="font-heading text-lg font-bold">Paw<span className="text-playful-coral-text">doption</span></span>
                         </Link>
                         <p className="mt-3 max-w-xs leading-relaxed">A little care. A lasting connection. A community for pets and the people who love them.</p>
-                        <nav aria-label="Official social profiles" className="mt-4 flex items-center gap-1">
+                        {OFFICIAL_SOCIALS.length > 0 && <nav aria-label="Official social profiles" className="mt-4 flex items-center gap-1">
                             {OFFICIAL_SOCIALS.map(social => <a key={social.name} href={social.url} target="_blank" rel="noopener noreferrer" aria-label={social.name} title={social.name} className="inline-flex h-11 w-11 items-center justify-center rounded-full hover:bg-gray-100 hover:text-playful-coral-text focus-visible:outline focus-visible:outline-2"><SocialLogo name={social.name} /></a>)}
-                        </nav>
+                        </nav>}
                     </div>
                     {[
                         { title: 'Community', links: [['/browse', 'Find a pet'], ['/explore', 'Explore stories'], ['/store', 'Shop for pets']] },
@@ -27,7 +28,7 @@ export default function SiteFooter() {
                     </nav>)}
                 </div>
                 <div className="mt-7 flex flex-col gap-3 border-t border-gray-200/70 pt-5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
-                    <a href={`mailto:${CONTACT_EMAIL}`} className="inline-flex min-h-11 w-fit items-center gap-2 break-all rounded-md hover:text-playful-coral-text focus-visible:outline focus-visible:outline-2"><Mail aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={1.5} />{CONTACT_EMAIL}</a>
+                    <ContactLink className="inline-flex min-h-11 w-fit items-center gap-2 [overflow-wrap:anywhere] rounded-md hover:text-playful-coral-text focus-visible:outline focus-visible:outline-2"><Mail aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={1.5} />{CONTACT_EMAIL || 'Message the admins'}</ContactLink>
                     <nav aria-label="Legal and privacy" className="flex flex-wrap gap-x-6">
                         <Link href="/privacy-policy#tracking-preferences" className="inline-flex min-h-11 items-center rounded-md hover:text-playful-coral-text">Privacy & preferences</Link>
                         <Link href="/terms" className="inline-flex min-h-11 items-center rounded-md hover:text-playful-coral-text">Terms</Link>

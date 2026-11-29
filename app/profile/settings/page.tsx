@@ -1,8 +1,9 @@
 'use client';
 
 import { useAuth } from '@/contexts/AuthContext';
-import { useEffect, useState, useCallback } from 'react';
+import { useEffect, useRef, useState, useCallback } from 'react';
 import { supabase } from '@/lib/supabase/client';
+import { authCallbackUrl } from '@/lib/auth-redirect';
 import { useRouter } from 'next/navigation';
 import {
     User, Mail, Lock, ArrowLeft, Save, Check,
@@ -10,12 +11,16 @@ import {
 } from 'lucide-react';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import PawprintLoader from '@/components/ui/PawprintLoader';
+import AvatarEditor from '@/components/profile/AvatarEditor';
 
 export default function SettingsPage() {
     const { user, profile, isLoading, refreshProfile } = useAuth();
     const router = useRouter();
 
     // Profile fields
+    const [username, setUsername] = useState('');
+    const [accountType, setAccountType] = useState('individual');
+    const [organizationName, setOrganizationName] = useState('');
     const [displayName, setDisplayName] = useState('');
     const [phone, setPhone] = useState('');
     const [bio, setBio] = useState('');
@@ -44,9 +49,16 @@ export default function SettingsPage() {
     const [passwordError, setPasswordError] = useState<string | null>(null);
     const [emailError, setEmailError] = useState<string | null>(null);
 
-    // Load profile data into form
+    // Load profile data into the form once. The profile is reloaded in the
+    // background (for example when the tab regains focus), which must not undo
+    // what is being typed.
+    const loadedFor = useRef<string | null>(null);
     useEffect(() => {
-        if (profile) {
+        if (profile && loadedFor.current !== profile.id) {
+            loadedFor.current = profile.id;
+            setUsername(profile.username || '');
+            setAccountType(profile.account_type || 'individual');
+            setOrganizationName(profile.organization_name || '');
             setDisplayName(profile.display_name || '');
             setPhone(profile.phone || '');
             setBio(profile.bio || '');
@@ -72,14 +84,30 @@ export default function SettingsPage() {
     // Save profile
     const handleSaveProfile = async () => {
         if (!user) return;
-        setSaving(true);
         setError(null);
         setSaved(false);
+        const newUsername = username.trim().toLowerCase();
+        if (!displayName.trim()) {
+            setError('Please enter your full name');
+            return;
+        }
+        if (newUsername !== profile?.username && !/^[a-z0-9_]{3,20}$/.test(newUsername)) {
+            setError('The username needs 3-20 characters: lowercase letters, numbers and underscores');
+            return;
+        }
+        if (accountType === 'organization' && !organizationName.trim()) {
+            setError('Please enter your organization name');
+            return;
+        }
+        setSaving(true);
         try {
             const { error: updateError } = await supabase
                 .from('profiles')
                 .update({
-                    display_name: displayName.trim() || null,
+                    username: newUsername,
+                    account_type: accountType,
+                    organization_name: accountType === 'organization' ? organizationName.trim() : null,
+                    display_name: displayName.trim(),
                     phone: phone.trim() || null,
                     bio: bio.trim() || null,
                     location: location.trim() || null,
@@ -87,7 +115,8 @@ export default function SettingsPage() {
                 })
                 .eq('id', user.id);
 
-            if (updateError) throw updateError;
+            if (updateError?.code === '23505') throw new Error('This username is already taken');
+            if (updateError) throw new Error('Your profile could not be saved. Please try again.');
             await refreshProfile();
             setSaved(true);
             setTimeout(() => setSaved(false), 3000);
@@ -107,7 +136,10 @@ export default function SettingsPage() {
             return;
         }
         try {
-            const { error } = await supabase.auth.updateUser({ email: newEmail.trim() });
+            const { error } = await supabase.auth.updateUser(
+                { email: newEmail.trim() },
+                { emailRedirectTo: authCallbackUrl('/profile/settings', 'email_change') },
+            );
             if (error) throw error;
             setEmailSent(true);
             setNewEmail('');
@@ -130,7 +162,11 @@ export default function SettingsPage() {
         }
         try {
             // If user has email provider, verify current password first
-            if (isEmailProvider && currentPassword) {
+            if (isEmailProvider) {
+                if (!currentPassword) {
+                    setPasswordError('Please enter your current password');
+                    return;
+                }
                 const { error: verifyError } = await supabase.auth.signInWithPassword({
                     email: user!.email,
                     password: currentPassword,
@@ -159,7 +195,7 @@ export default function SettingsPage() {
             const { error } = await supabase.auth.linkIdentity({
                 provider: 'google',
                 options: {
-                    redirectTo: `${window.location.origin}/auth/callback?next=/profile/settings`,
+                    redirectTo: authCallbackUrl('/profile/settings'),
                 },
             });
             if (error) throw error;
@@ -189,16 +225,16 @@ export default function SettingsPage() {
         }
     };
 
-    if (isLoading) {
+    useEffect(() => {
+        if (!isLoading && !user) router.replace('/login?redirect=/profile/settings');
+    }, [isLoading, user, router]);
+
+    if (isLoading || !user) {
         return <PawprintLoader fullScreen size="lg" message="Loading settings..." />;
-    }
-    if (!user) {
-        router.push('/login');
-        return null;
     }
 
     return (
-        <div className="pt-24 lg:pt-28 pb-16 bg-playful-cream min-h-screen">
+        <div className="pt-6 lg:pt-8 pb-16 bg-playful-cream min-h-screen">
             <div className="max-w-2xl mx-auto px-4">
                 {/* Back button */}
                 <button
@@ -209,15 +245,7 @@ export default function SettingsPage() {
                     Back to Profile
                 </button>
 
-                <h1 className="text-2xl font-heading font-black text-playful-text mb-8">Settings</h1>
-
-                {/* Global error */}
-                {error && (
-                    <div className="mb-6 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-center gap-2">
-                        <AlertTriangle className="w-4 h-4 shrink-0" />
-                        {error}
-                    </div>
-                )}
+                <h1 className="text-2xl font-heading font-black text-playful-text mb-8">Edit Profile &amp; Settings</h1>
 
                 {/* ─────── PROFILE SECTION ─────── */}
                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 mb-6">
@@ -226,27 +254,49 @@ export default function SettingsPage() {
                         Profile Information
                     </h2>
 
-                    {/* Username (read-only) */}
+                    <AvatarEditor />
+
+                    {/* Username */}
                     <div className="mb-4">
-                        <label className="block text-sm font-semibold text-gray-600 mb-1">Username</label>
+                        <label htmlFor="settings-username" className="block text-sm font-semibold text-gray-600 mb-1">Username</label>
                         <div className="relative">
+                            <span aria-hidden="true" className="absolute left-4 top-1/2 -translate-y-1/2 text-sm text-gray-400">@</span>
                             <input
+                                id="settings-username"
                                 type="text"
-                                value={profile?.username || '—'}
-                                disabled
-                                className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-gray-500 cursor-not-allowed text-sm"
+                                value={username}
+                                onChange={(e) => setUsername(e.target.value.toLowerCase().replace(/[^a-z0-9_]/g, ''))}
+                                maxLength={20}
+                                autoCapitalize="none"
+                                autoComplete="off"
+                                className="w-full pl-9 pr-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-playful-coral/30 focus:border-playful-coral transition-all"
                             />
-                            <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-semibold uppercase tracking-wider text-gray-400 bg-gray-100 px-2 py-0.5 rounded-full">
-                                Unchangeable
-                            </span>
                         </div>
+                        <p className="mt-1 text-xs text-gray-500">3-20 characters: lowercase letters, numbers and underscores. Changing it also changes the link to your profile.</p>
                     </div>
+
+                    {/* Account type */}
+                    <div className="mb-4">
+                        <label htmlFor="settings-account-type" className="block text-sm font-semibold text-gray-600 mb-1">Account Type</label>
+                        <select id="settings-account-type" value={accountType} onChange={(e) => setAccountType(e.target.value)} className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-playful-coral/30 focus:border-playful-coral transition-all">
+                            <option value="individual">Individual</option>
+                            <option value="organization">Organization</option>
+                        </select>
+                    </div>
+                    {accountType === 'organization' && (
+                        <div className="mb-4">
+                            <label htmlFor="settings-organization" className="block text-sm font-semibold text-gray-600 mb-1">Organization Name</label>
+                            <input id="settings-organization" type="text" value={organizationName} onChange={(e) => setOrganizationName(e.target.value)} maxLength={120} className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-playful-coral/30 focus:border-playful-coral transition-all" />
+                        </div>
+                    )}
 
                     {/* Display Name */}
                     <div className="mb-4">
-                        <label className="block text-sm font-semibold text-gray-600 mb-1">Full Name</label>
+                        <label htmlFor="settings-name" className="block text-sm font-semibold text-gray-600 mb-1">Full Name</label>
                         <input
                             type="text"
+                            id="settings-name"
+                            maxLength={100}
                             value={displayName}
                             onChange={(e) => setDisplayName(e.target.value)}
                             placeholder="Your full name"
@@ -256,9 +306,11 @@ export default function SettingsPage() {
 
                     {/* Phone */}
                     <div className="mb-4">
-                        <label className="block text-sm font-semibold text-gray-600 mb-1">Phone</label>
+                        <label htmlFor="settings-phone" className="block text-sm font-semibold text-gray-600 mb-1">Phone</label>
                         <input
                             type="tel"
+                            id="settings-phone"
+                            maxLength={30}
                             value={phone}
                             onChange={(e) => setPhone(e.target.value)}
                             placeholder="Your phone number"
@@ -268,9 +320,11 @@ export default function SettingsPage() {
 
                     {/* Location */}
                     <div className="mb-4">
-                        <label className="block text-sm font-semibold text-gray-600 mb-1">Location</label>
+                        <label htmlFor="settings-location" className="block text-sm font-semibold text-gray-600 mb-1">Location</label>
                         <input
                             type="text"
+                            id="settings-location"
+                            maxLength={100}
                             value={location}
                             onChange={(e) => setLocation(e.target.value)}
                             placeholder="City, State"
@@ -280,8 +334,10 @@ export default function SettingsPage() {
 
                     {/* Bio */}
                     <div className="mb-5">
-                        <label className="block text-sm font-semibold text-gray-600 mb-1">Bio</label>
+                        <label htmlFor="settings-bio" className="block text-sm font-semibold text-gray-600 mb-1">Bio</label>
                         <textarea
+                            id="settings-bio"
+                            maxLength={500}
                             value={bio}
                             onChange={(e) => setBio(e.target.value)}
                             placeholder="Tell us about yourself..."
@@ -289,6 +345,13 @@ export default function SettingsPage() {
                             className="w-full px-4 py-3 border border-gray-200 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-playful-coral/30 focus:border-playful-coral transition-all"
                         />
                     </div>
+
+                    {error && (
+                        <div role="alert" className="mb-4 p-4 bg-red-50 border border-red-200 rounded-xl text-sm text-red-700 flex items-center gap-2">
+                            <AlertTriangle className="w-4 h-4 shrink-0" />
+                            {error}
+                        </div>
+                    )}
 
                     {/* Save button */}
                     <PrimaryButton
@@ -443,7 +506,7 @@ export default function SettingsPage() {
                     </h2>
 
                     {/* Google */}
-                    <div className="flex items-center justify-between p-4 bg-gray-50 rounded-xl">
+                    <div className="flex flex-wrap items-center justify-between gap-3 p-4 bg-gray-50 rounded-xl">
                         <div className="flex items-center gap-3">
                             <img
                                 src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg"

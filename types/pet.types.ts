@@ -26,6 +26,8 @@ export interface Pet {
   mobile: string;
   created_at: string;
   updated_at?: string;
+  slug?: string | null;
+  user_id?: string | null;
 
   // Optional transformed fields for UI convenience
   name?: string;        // Alias for pet_name

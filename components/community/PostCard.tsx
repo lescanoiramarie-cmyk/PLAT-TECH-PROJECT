@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { Heart, MessageCircle, Eye } from 'lucide-react';
 import { useLikePost, useUserLiked } from '@/hooks/useCommunity';
 import { useAuth } from '@/contexts/AuthContext';
+import PostOwnerActions from './PostOwnerActions';
 
 const TAG_COLORS: Record<string, { bg: string; text: string }> = {
     success_story: { bg: 'bg-green-100', text: 'text-green-700' },
@@ -141,6 +142,8 @@ const PostCard = ({ post, priority = false }: { post: PostCardData; priority?: b
                 <p className="mb-5 flex-1 break-words text-sm font-medium leading-relaxed text-gray-600">
                     {preview}
                 </p>
+
+                <PostOwnerActions post={post} className="mb-3" />
 
                 {/* Footer */}
                 <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-playful-text/10 pt-3">

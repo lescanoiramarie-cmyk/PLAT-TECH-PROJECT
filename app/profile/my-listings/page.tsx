@@ -1,17 +1,21 @@
 'use client';
 
 import { useAuth } from '@/contexts/AuthContext';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import Link from 'next/link';
-import { PawPrint, Trash2, Eye, ArrowLeft, Plus } from 'lucide-react';
+import { PawPrint, Pencil, Trash2, Eye, ArrowLeft, Plus } from 'lucide-react';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import PawprintLoader from '@/components/ui/PawprintLoader';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { toast } from 'sonner';
 import { generatePetSlug } from '@/utils/slugUtils';
-import type { Pet } from '@/types';
+import PetListingForm from '@/components/pet-listing/PetListingForm';
+import { useTableChanges } from '@/hooks/useTableChanges';
+import type { Tables } from '@/lib/supabase/types';
+
+type Pet = Tables<'pet_listings'>;
 
 export default function MyListingsPage() {
   const { user, isLoading: authLoading } = useAuth();
@@ -20,27 +24,27 @@ export default function MyListingsPage() {
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<{ id: string; name: string } | null>(null);
 
-  useEffect(() => {
-    if (!user?.id) return;
+  const [editTarget, setEditTarget] = useState<Pet | null>(null);
+  const userId = user?.id;
 
-    const fetchListings = async () => {
-      setIsLoading(true);
+  const fetchListings = useCallback(async () => {
+    if (!userId) return;
       const { data, error } = await supabase
         .from('pet_listings')
         .select('*')
-        .eq('user_id', user.id)
+        .eq('user_id', userId)
         .order('created_at', { ascending: false });
 
       if (error) {
         toast.error('Failed to load listings');
       } else {
-        setListings((data ?? []) as Pet[]);
+        setListings(data ?? []);
       }
       setIsLoading(false);
-    };
+  }, [userId]);
 
-    fetchListings();
-  }, [user?.id]);
+  useEffect(() => { void fetchListings(); }, [fetchListings]);
+  useTableChanges('pet_listings', () => { void fetchListings(); }, { enabled: !!userId, filter: `user_id=eq.${userId}`, scope: userId });
 
   const handleDelete = async () => {
     if (!deleteTarget) return;
@@ -72,14 +76,23 @@ export default function MyListingsPage() {
     return styles[status] || 'bg-gray-100 text-gray-700 border-gray-200';
   };
 
-  if (authLoading || isLoading) {
+  if (authLoading || (user && isLoading)) {
     return <PawprintLoader fullScreen size="lg" message="Loading listings..." />;
   }
 
-  if (!user) return null;
+  if (!user) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center px-4">
+        <div className="rounded-[2rem] bg-white p-10 text-center shadow-soft">
+          <h1 className="mb-4 text-2xl font-heading font-bold text-playful-text">Sign in to see your listings</h1>
+          <Link href="/login?redirect=/profile/my-listings"><PrimaryButton>Sign In</PrimaryButton></Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
-    <div className="pt-32 pb-16 bg-playful-cream min-h-screen">
+    <div className="pt-6 lg:pt-8 pb-16 bg-playful-cream min-h-screen">
       <div className="container mx-auto px-4 max-w-4xl">
         {/* Header */}
         <ScrollReveal mode="fade-up" width="100%">
@@ -150,7 +163,7 @@ export default function MyListingsPage() {
 
                   {/* Pet Info */}
                   <div className="flex-1 min-w-0">
-                    <div className="flex items-center gap-2 mb-1">
+                    <div className="flex flex-wrap items-center gap-2 mb-1">
                       <h3 className="text-lg font-heading font-bold text-playful-text truncate">
                         {pet.pet_name}
                       </h3>
@@ -177,6 +190,16 @@ export default function MyListingsPage() {
                       </PrimaryButton>
                     </Link>
                     <button
+                      onClick={() => setEditTarget(pet)}
+                      aria-label={`Edit ${pet.pet_name}`}
+                      title="Edit"
+                      className="flex-1 sm:flex-none inline-flex items-center justify-center px-3 py-1.5 rounded-full border-2 border-playful-teal/30 text-playful-teal-text hover:bg-playful-teal/10 font-bold text-sm transition-colors"
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </button>
+                    <button
+                      aria-label={`Delete ${pet.pet_name}`}
+                      title="Delete"
                       onClick={() => setDeleteTarget({ id: pet.id, name: pet.pet_name })}
                       disabled={deletingId === pet.id}
                       className="flex-1 sm:flex-none inline-flex items-center justify-center px-3 py-1.5 rounded-full border-2 border-red-200 text-red-600 hover:bg-red-50 font-bold text-sm transition-colors disabled:opacity-50"
@@ -190,6 +213,16 @@ export default function MyListingsPage() {
           </div>
         )}
       </div>
+
+      {editTarget && (
+        <PetListingForm
+          key={editTarget.id}
+          pet={editTarget}
+          open
+          onOpenChange={(open) => { if (!open) setEditTarget(null); }}
+          onSaved={() => { void fetchListings(); }}
+        />
+      )}
 
       <ConfirmDialog
         isOpen={!!deleteTarget}

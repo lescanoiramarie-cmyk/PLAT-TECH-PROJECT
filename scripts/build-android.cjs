@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * AdoptDontShop Android Build Script
+ * Pawdoption Android Build Script
  * 
  * Syncs the Capacitor project and optionally opens Android Studio.
  * 
@@ -28,7 +28,7 @@ function run(cmd, label) {
     }
 }
 
-console.log('📱 AdoptDontShop Android Build');
+console.log('📱 Pawdoption Android Build');
 console.log('================================\n');
 
 // Clean if requested
