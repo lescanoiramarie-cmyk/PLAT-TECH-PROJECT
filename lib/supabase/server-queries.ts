@@ -22,6 +22,7 @@ export interface ServerPost {
     author_name: string | null;
     author_avatar: string | null;
     author_username: string | null;
+    is_pinned?: boolean;
 }
 
 export interface ServerPet {
@@ -79,7 +80,7 @@ export async function fetchCommunityPostsServer({
     let query = supabase
         .from('community_posts')
         .select(
-            `id, title, slug, content_text, featured_image_url, tags, like_count, comment_count, view_count, created_at, updated_at, author_id`
+            `id, title, slug, content_text, featured_image_url, tags, like_count, comment_count, view_count, created_at, updated_at, author_id, is_pinned`
         )
         .eq('status', 'published')
         .range(offset, offset + limit - 1);
@@ -97,7 +98,7 @@ export async function fetchCommunityPostsServer({
             break;
         case 'new':
         default:
-            query = query.order('created_at', { ascending: false });
+            query = query.order('is_pinned', { ascending: false }).order('created_at', { ascending: false });
             break;
     }
 
@@ -131,6 +132,7 @@ export async function fetchCommunityPostsServer({
             author_name: profile?.display_name || null,
             author_avatar: profile?.avatar_url || null,
             author_username: profile?.username || null,
+            is_pinned: post.is_pinned,
         };
     });
 }
@@ -192,6 +194,7 @@ export function serverPostsToPostCardData(posts: ServerPost[]): PostCardData[] {
         view_count: post.view_count,
         created_at: post.created_at,
         author_id: post.author_id,
+        is_pinned: post.is_pinned,
         author: post.author_name
             ? {
                   display_name: post.author_name,

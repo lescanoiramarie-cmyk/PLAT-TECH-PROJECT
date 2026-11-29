@@ -3,7 +3,8 @@
 import { useState, useCallback, useEffect } from 'react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import Link from 'next/link';
-import { PawPrint, Mail, Lock, Eye, EyeOff, Phone, Check } from 'lucide-react';
+import { PawPrint, Mail, Lock, Eye, EyeOff, Phone, Check, Shield } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import { supabase } from '@/lib/supabase/client';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import Turnstile from '@/components/ui/Turnstile';
@@ -41,7 +42,7 @@ export default function LoginForm() {
     const handleCaptcha = useCallback((token: string) => setCaptchaToken(token), []);
 
     // Already signed in on the sign-in page (for example after "Back").
-    // Admins go to their dashboard unless another page was asked for.
+    // Admins always go to the admin panel.
     const onLoginPage = usePathname() === '/login';
     useEffect(() => {
         if (onLoginPage && !authLoading && isAuthenticated && !callbackError) router.replace(landingPath(redirect, isAdmin));
@@ -133,7 +134,7 @@ export default function LoginForm() {
                         </div>
                     </div>
                     <h1 className="text-4xl font-heading font-black text-playful-text">
-                        {isAdminLogin ? 'Admin Sign In 🐾' : 'Welcome Back 🐾'}
+                        {isAdminLogin ? 'Admin Sign In' : 'Welcome Back'}<InlineIcon icon={isAdminLogin ? Shield : PawPrint} />
                     </h1>
                     <p className="mt-2 text-gray-600 font-medium">
                         {isAdminLogin ? 'Use your admin account to continue' : 'Sign in to your account'}

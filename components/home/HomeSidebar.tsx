@@ -2,10 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { PawPrint, Flame, Heart, MessageCircle, ArrowRight, BookOpen, PenSquare, Award, Sparkles } from 'lucide-react';
+import { PawPrint, Flame, Heart, MessageCircle, ArrowRight, BookOpen, Award, Sparkles } from 'lucide-react';
+import SpeciesIcon from '@/components/ui/SpeciesIcon';
 import { supabase } from '@/lib/supabase/client';
 import { useCommunityPosts } from '@/hooks/useCommunity';
-import { useAuth } from '@/contexts/AuthContext';
 
 
 interface MiniPet {
@@ -19,7 +19,6 @@ interface MiniPet {
 
 const ExploreSidebar = () => {
     const [pets, setPets] = useState<MiniPet[]>([]);
-    const { isAdmin } = useAuth();
     const { data: trendingPosts } = useCommunityPosts({ sort: 'hot', limit: 5 });
 
     useEffect(() => {
@@ -55,7 +54,7 @@ const ExploreSidebar = () => {
                                     {pet.image_url ? (
                                         <img src={pet.image_url} alt={pet.pet_name} className="w-full h-full object-cover" />
                                     ) : (
-                                        <div className="w-full h-full flex items-center justify-center text-lg">🐾</div>
+                                        <div className="w-full h-full flex items-center justify-center text-gray-400"><SpeciesIcon type={pet.animal_type} className="h-5 w-5" /></div>
                                     )}
                                 </div>
                                 <div className="min-w-0">
@@ -124,7 +123,6 @@ const ExploreSidebar = () => {
                 </div>
                 <div className="p-2">
                     {[
-                        ...(isAdmin ? [{ href: '/list-pet', label: 'List a Pet', icon: PenSquare, color: 'text-playful-coral' }] : []),
                         { href: '/success-stories', label: 'Success Stories', icon: Award, color: 'text-green-500' },
                         { href: '/welcome', label: 'About AmPawn', icon: BookOpen, color: 'text-playful-teal' },
                     ].map(link => (

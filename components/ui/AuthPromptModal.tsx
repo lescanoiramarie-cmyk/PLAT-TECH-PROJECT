@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { PawPrint, Heart, LogIn, X } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import { motion, AnimatePresence } from 'framer-motion';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 
@@ -69,7 +70,7 @@ export default function AuthPromptModal({
 
                         {/* Text */}
                         <h3 className="text-xl font-heading font-black text-playful-text mb-2">
-                            Hold on! 🐾
+                            Hold on!<InlineIcon icon={PawPrint} />
                         </h3>
                         <p className="text-gray-500 font-medium text-sm mb-6 leading-relaxed">
                             {message}

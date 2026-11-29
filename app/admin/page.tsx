@@ -121,10 +121,11 @@ export default function AdminDashboard() {
             </div>
 
             {/* Quick Actions */}
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-8">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
                 {[
                     { href: '/admin/applications', title: 'Review Applications', text: `${stats.pendingApplications} waiting`, icon: ClipboardList },
                     { href: '/admin/messages', title: 'Answer Messages', text: 'Questions from adopters', icon: MessageSquare },
+                    { href: '/admin/posts', title: 'Manage Posts', text: 'Write, edit and moderate', icon: FileText },
                     { href: '/admin/products', title: 'Manage Products', text: 'Amazon store items', icon: ShoppingBag },
                 ].map(({ href, title, text, icon: Icon }) => (
                     <Link key={href} href={href} className="flex items-center gap-3 p-4 bg-white rounded-2xl shadow-soft border border-playful-coral/20 hover:shadow-md transition-all group">

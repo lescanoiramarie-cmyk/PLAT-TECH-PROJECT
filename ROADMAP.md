@@ -20,7 +20,7 @@
 
 ## 1. Project Structure
 
-### Completed ✅ (July 2026 cleanup)
+### Completed (July 2026 cleanup)
 
 The following dead files/directories from the Vite → Next.js migration have been deleted:
 
@@ -89,7 +89,7 @@ scripts/              ← build-android.cjs, strip-vercel-og.js
 
 ## 2. Bugs & Fixes
 
-### Fixed ✅ (July 2026)
+### Fixed (July 2026)
 
 | Bug | Fix |
 |-----|-----|
@@ -105,18 +105,18 @@ scripts/              ← build-android.cjs, strip-vercel-og.js
 
 | # | Severity | Issue | Location | Fix |
 |---|----------|-------|----------|-----|
-| B1 | ✅ Fixed | `useMarkAsRead` N+1 → parallel `Promise.all` | `useMessages.ts` | Done (Aug 2026) |
-| B2 | ✅ Fixed | `useSendMessage` re-fetches profile → uses AuthContext | `useMessages.ts` | Done (Aug 2026) |
-| B3 | ✅ Fixed | `useStartConversation` 3x profile fetch → single AuthContext | `useMessages.ts` | Done (Aug 2026) |
-| B4 | ✅ Fixed | `useFavorites` useState → React Query with optimistic updates | `useFavorites.ts` | Done (Aug 2026) |
-| B5 | ✅ Fixed | `messages/page.tsx` `force-static` removed | `messages/page.tsx` | Done (Aug 2026) |
-| B6 | 🟢 Low | `AuthModalProvider` not provided in admin routes | `LayoutShell.tsx:49` | Wrap admin layout or guard `useAuthModal()` |
+| B1 | Fixed | `useMarkAsRead` N+1 → parallel `Promise.all` | `useMessages.ts` | Done (Aug 2026) |
+| B2 | Fixed | `useSendMessage` re-fetches profile → uses AuthContext | `useMessages.ts` | Done (Aug 2026) |
+| B3 | Fixed | `useStartConversation` 3x profile fetch → single AuthContext | `useMessages.ts` | Done (Aug 2026) |
+| B4 | Fixed | `useFavorites` useState → React Query with optimistic updates | `useFavorites.ts` | Done (Aug 2026) |
+| B5 | Fixed | `messages/page.tsx` `force-static` removed | `messages/page.tsx` | Done (Aug 2026) |
+| B6 | Low | `AuthModalProvider` not provided in admin routes | `LayoutShell.tsx:49` | Wrap admin layout or guard `useAuthModal()` |
 
 ---
 
 ## 3. SEO & Performance
 
-### Completed ✅
+### Completed
 
 - [x] JSON-LD structured data: Organization + BlogPosting + WebSite + LocalBusiness schemas
 - [x] Dynamic `generateMetadata()` on pet and community post pages
@@ -144,7 +144,7 @@ scripts/              ← build-android.cjs, strip-vercel-og.js
 
 ## 4. Feature Implementations
 
-### Completed ✅
+### Completed
 
 - [x] Pet listings CRUD (browse, list, detail, adoption applications)
 - [x] Community posts (Reddit-style feed with tags, likes, comments, saves, views)
@@ -165,31 +165,31 @@ scripts/              ← build-android.cjs, strip-vercel-og.js
 
 | Phase | Status | Details |
 |-------|--------|---------|
-| A: Core Layout Restructure | ✅ **Done** | `AppSidebar` + `TopBar` + `BottomNav` replace old Navbar |
-| B: Community Integration | ✅ **Done** | Sidebar shows communities, community pills on feed, links fixed |
-| C: Multi-room Chat | ✅ **Done** | `RoomSidebar` + `useGroupRooms` + `useCreateGroupRoom`. Room name column + unique constraint on DB (Aug 2026) |
-| D: Feed & Post Redesign | ⚠️ **Partial** | PostCard exists but no upvote/downvote, no infinite scroll |
-| E: Mobile Polish | ⚠️ **Partial** | `NativeProvider` with haptics + native dialogs + push notification registration. No PWA service worker yet |
-| F: Native App Shell | ✅ **Done** | Capacitor 8 configured, live-URL WebView, `lib/capacitor/` native bridge, `scripts/build-android.cjs` |
+| A: Core Layout Restructure | **Done** | `AppSidebar` + `TopBar` + `BottomNav` replace old Navbar |
+| B: Community Integration | **Done** | Sidebar shows communities, community pills on feed, links fixed |
+| C: Multi-room Chat | **Done** | `RoomSidebar` + `useGroupRooms` + `useCreateGroupRoom`. Room name column + unique constraint on DB (Aug 2026) |
+| D: Feed & Post Redesign | **Partial** | PostCard exists but no upvote/downvote, no infinite scroll |
+| E: Mobile Polish | **Partial** | `NativeProvider` with haptics + native dialogs + push notification registration. No PWA service worker yet |
+| F: Native App Shell | **Done** | Capacitor 8 configured, live-URL WebView, `lib/capacitor/` native bridge, `scripts/build-android.cjs` |
 
 ### Pending Features
 
 | Feature | Priority | Effort |
 |---------|----------|--------|
-| ~~Multi-room chat per community (Phase C)~~ | ✅ Done | — |
-| Infinite scroll / pagination for feed | 🟠 High | 3 hrs |
-| Multi-image upload for pet listings | 🟡 Medium | 4 hrs |
-| Adoption application status tracking | 🟡 Medium | 3 hrs |
-| Email notifications (Supabase Edge Functions + Resend) | 🟡 Medium | 4 hrs |
-| PWA service worker + push notifications | 🟡 Medium | 4 hrs |
-| Firebase setup for Android push (google-services.json) | 🟡 Medium | 1 hr |
-| Success stories submission (user-submitted) | 🟢 Low | 3 hrs |
+| ~~Multi-room chat per community (Phase C)~~ | Done | — |
+| Infinite scroll / pagination for feed | High | 3 hrs |
+| Multi-image upload for pet listings | Medium | 4 hrs |
+| Adoption application status tracking | Medium | 3 hrs |
+| Email notifications (Supabase Edge Functions + Resend) | Medium | 4 hrs |
+| PWA service worker + push notifications | Medium | 4 hrs |
+| Firebase setup for Android push (google-services.json) | Medium | 1 hr |
+| Success stories submission (user-submitted) | Low | 3 hrs |
 
 ---
 
 ## 5. Admin Panel Upgrades
 
-### Completed ✅
+### Completed
 
 - [x] Dashboard with stats (total pets, users, posts, applications)
 - [x] Listing management (view, edit, delete)
@@ -211,7 +211,7 @@ scripts/              ← build-android.cjs, strip-vercel-og.js
 
 ## 6. DevOps & Infrastructure
 
-### Completed ✅
+### Completed
 
 - [x] Cloudflare Pages deployment via `@opennextjs/cloudflare`
 - [x] GitHub Actions CI (lint + build)
@@ -234,7 +234,7 @@ scripts/              ← build-android.cjs, strip-vercel-og.js
 
 ## 7. Code Quality & DX
 
-### Completed ✅
+### Completed
 
 - [x] `strict: true` in `tsconfig.json`
 - [x] ESLint flat config with `eslint .` (not `next lint`)
@@ -246,15 +246,15 @@ scripts/              ← build-android.cjs, strip-vercel-og.js
 
 | Task | Priority | Effort |
 |------|----------|--------|
-| **Regenerate `lib/supabase/types.ts`** from live DB | 🔴 Critical | 5 min |
-| ~~**Convert `useFavorites` to React Query**~~ | ✅ Done | — |
-| ~~**Fix messaging N+1 and redundant profile fetches** (B1-B3)~~ | ✅ Done | — |
-| **`views/` → `components/pages/`** rename (cosmetic, valid pattern) | 🟢 Low | 30 min |
-| **Remove `HomeSidebar.tsx`** if replaced by `HomeRightSidebar.tsx` | 🟡 Medium | 10 min |
-| **Install `@capacitor/keyboard`** (npm hanging on Windows) | 🟡 Medium | 1 min |
-| **Increase test coverage** — auth, admin, forms, E2E | 🟡 Medium | 4 hrs |
-| **Accessibility audit** — axe-core, keyboard nav, ARIA labels | 🟢 Low | 3 hrs |
-| **Write current architecture doc** | 🟢 Low | 1 hr |
+| **Regenerate `lib/supabase/types.ts`** from live DB | Critical | 5 min |
+| ~~**Convert `useFavorites` to React Query**~~ | Done | — |
+| ~~**Fix messaging N+1 and redundant profile fetches** (B1-B3)~~ | Done | — |
+| **`views/` → `components/pages/`** rename (cosmetic, valid pattern) | Low | 30 min |
+| **Remove `HomeSidebar.tsx`** if replaced by `HomeRightSidebar.tsx` | Medium | 10 min |
+| **Install `@capacitor/keyboard`** (npm hanging on Windows) | Medium | 1 min |
+| **Increase test coverage** — auth, admin, forms, E2E | Medium | 4 hrs |
+| **Accessibility audit** — axe-core, keyboard nav, ARIA labels | Low | 3 hrs |
+| **Write current architecture doc** | Low | 1 hr |
 
 ---
 
@@ -262,16 +262,16 @@ scripts/              ← build-android.cjs, strip-vercel-og.js
 
 | Priority | Task | Effort |
 |----------|------|--------|
-| 🔴 Critical | Regenerate Supabase types (7) | 5 min |
-| 🟠 High | Infinite scroll for feed (4) | 3 hrs |
-| 🟡 Medium | Multi-image upload (4) | 4 hrs |
-| 🟡 Medium | Admin charts (5) | 3 hrs |
-| 🟡 Medium | Email notifications (4) | 4 hrs |
-| 🟡 Medium | Firebase setup for Android push | 1 hr |
-| 🟡 Medium | Test coverage increase (7) | 4 hrs |
-| 🟢 Low | PWA service worker (4) | 4 hrs |
-| 🟢 Low | Accessibility audit (7) | 3 hrs |
-| 🟢 Low | Playwright E2E (6) | 4 hrs |
+| Critical | Regenerate Supabase types (7) | 5 min |
+| High | Infinite scroll for feed (4) | 3 hrs |
+| Medium | Multi-image upload (4) | 4 hrs |
+| Medium | Admin charts (5) | 3 hrs |
+| Medium | Email notifications (4) | 4 hrs |
+| Medium | Firebase setup for Android push | 1 hr |
+| Medium | Test coverage increase (7) | 4 hrs |
+| Low | PWA service worker (4) | 4 hrs |
+| Low | Accessibility audit (7) | 3 hrs |
+| Low | Playwright E2E (6) | 4 hrs |
 
 ---
 

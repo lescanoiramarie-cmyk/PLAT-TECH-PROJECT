@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { PawPrint, LogIn, LogOut, User, ListChecks, Shield, MessageCircle, FileText, Settings } from "lucide-react";
+import { PawPrint, LogIn, LogOut, User, MessageCircle, FileText, Settings } from "lucide-react";
 import PrimaryButton from "@/components/ui/PrimaryButton";
 import { useAuth } from "@/contexts/AuthContext";
 import { useUnreadCount } from "@/hooks/useMessages";
@@ -16,7 +16,7 @@ const NavbarInner = () => {
     const router = useRouter();
     const searchParams = useSearchParams();
     const userMenuRef = useRef<HTMLDivElement>(null);
-    const { user, profile, isAdmin, isAuthenticated, signOut } = useAuth();
+    const { user, profile, isAuthenticated, signOut } = useAuth();
 
     useEffect(() => {
         const handleScroll = () => {
@@ -165,14 +165,6 @@ const NavbarInner = () => {
 
                             {/* Desktop CTA Buttons */}
                             <div className="flex items-center space-x-3">
-                                {isAdmin && (
-                                    <Link href="/list-pet" prefetch={false}>
-                                        <PrimaryButton size="md" className="shadow-lg hover:shadow-xl">
-                                            List a Pet
-                                        </PrimaryButton>
-                                    </Link>
-                                )}
-
                                 {isAuthenticated ? (
                                     <div className="relative" ref={userMenuRef}>
                                         <button
@@ -198,16 +190,6 @@ const NavbarInner = () => {
                                                     <User className="h-4 w-4" />
                                                     Profile
                                                 </Link>
-                                                {isAdmin && (
-                                                    <Link
-                                                        href="/profile/my-listings"
-                                                        prefetch={false}
-                                                        className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-playful-cream transition-colors"
-                                                    >
-                                                        <ListChecks className="h-4 w-4" />
-                                                        My Listings
-                                                    </Link>
-                                                )}
                                                 <Link
                                                     href="/messages"
                                                     prefetch={false}
@@ -237,16 +219,6 @@ const NavbarInner = () => {
                                                     <Settings className="h-4 w-4" />
                                                     Settings
                                                 </Link>
-                                                {isAdmin && (
-                                                    <Link
-                                                        href="/admin"
-                                                        prefetch={false}
-                                                        className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-playful-coral hover:bg-playful-cream transition-colors"
-                                                    >
-                                                        <Shield className="h-4 w-4" />
-                                                        Admin
-                                                    </Link>
-                                                )}
                                                 <div className="border-t border-gray-100 mt-1 pt-1">
                                                     <button
                                                         onClick={handleSignOut}

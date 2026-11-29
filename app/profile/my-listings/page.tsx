@@ -4,7 +4,8 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useCallback, useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import Link from 'next/link';
-import { PawPrint, Pencil, Trash2, Eye, ArrowLeft, Plus } from 'lucide-react';
+import { PawPrint, Pencil, Trash2, Eye, ArrowLeft } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import PawprintLoader from '@/components/ui/PawprintLoader';
@@ -18,7 +19,7 @@ import type { Tables } from '@/lib/supabase/types';
 type Pet = Tables<'pet_listings'>;
 
 export default function MyListingsPage() {
-  const { user, isAdmin, isLoading: authLoading } = useAuth();
+  const { user, isLoading: authLoading } = useAuth();
   const [listings, setListings] = useState<Pet[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -106,21 +107,12 @@ export default function MyListingsPage() {
                 Back to Profile
               </Link>
               <h1 className="text-3xl md:text-4xl font-heading font-black text-playful-text">
-                My Listings 🐾
+                My Listings<InlineIcon icon={PawPrint} />
               </h1>
               <p className="text-gray-600 font-medium mt-1">
                 {listings.length} {listings.length === 1 ? 'pet' : 'pets'} listed
               </p>
             </div>
-
-            {isAdmin && (
-              <Link href="/list-pet">
-                <PrimaryButton>
-                  <Plus className="h-4 w-4 mr-2" />
-                  List a Pet
-                </PrimaryButton>
-              </Link>
-            )}
           </div>
         </ScrollReveal>
 
@@ -133,13 +125,10 @@ export default function MyListingsPage() {
                 No listings yet
               </h2>
               <p className="text-gray-600 mb-6">
-                {isAdmin ? 'Help a pet find their forever home by listing them on our platform.' : 'Pets are posted by the admins. You can apply to adopt one.'}
+                Pets are posted by the admins. You can apply to adopt one.
               </p>
-              <Link href={isAdmin ? '/list-pet' : '/browse'}>
-                <PrimaryButton>
-                  {isAdmin && <Plus className="h-4 w-4 mr-2" />}
-                  {isAdmin ? 'List Your First Pet' : 'Browse Pets'}
-                </PrimaryButton>
+              <Link href="/browse">
+                <PrimaryButton>Browse Pets</PrimaryButton>
               </Link>
             </div>
           </ScrollReveal>

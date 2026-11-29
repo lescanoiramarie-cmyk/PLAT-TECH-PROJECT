@@ -616,6 +616,74 @@ DROP TRIGGER IF EXISTS post_likes_notify ON public.post_likes;
 CREATE TRIGGER post_likes_notify AFTER INSERT ON public.post_likes
     FOR EACH ROW EXECUTE FUNCTION public.notify_post_activity();
 
+-- ---- Post moderation ----------------------------------------------------------
+-- Members may publish their posts or keep them as drafts. Pinning, flagging,
+-- removing and the counters belong to admins and to the triggers above. (Inside a
+-- SECURITY DEFINER function current_user is the owner, so counters still work.)
+CREATE OR REPLACE FUNCTION public.guard_community_post()
+RETURNS trigger LANGUAGE plpgsql SET search_path = ''
+AS $$
+BEGIN
+    IF current_user NOT IN ('anon', 'authenticated') THEN RETURN NEW; END IF;
+
+    IF TG_OP = 'INSERT' THEN
+        NEW.like_count := 0;
+        NEW.comment_count := 0;
+        NEW.view_count := 0;
+        IF NOT public.is_admin(auth.uid()) THEN
+            NEW.is_pinned := false;
+            IF NEW.status NOT IN ('published', 'draft') THEN NEW.status := 'published'; END IF;
+        END IF;
+        RETURN NEW;
+    END IF;
+
+    NEW.author_id     := OLD.author_id;
+    NEW.like_count    := OLD.like_count;
+    NEW.comment_count := OLD.comment_count;
+    NEW.view_count    := OLD.view_count;
+    IF NOT public.is_admin(auth.uid()) THEN
+        NEW.is_pinned := OLD.is_pinned;
+        IF OLD.status NOT IN ('published', 'draft') OR NEW.status NOT IN ('published', 'draft') THEN
+            NEW.status := OLD.status;
+        END IF;
+    END IF;
+    RETURN NEW;
+END;
+$$;
+DROP TRIGGER IF EXISTS community_posts_guard ON public.community_posts;
+CREATE TRIGGER community_posts_guard BEFORE INSERT OR UPDATE ON public.community_posts
+    FOR EACH ROW EXECUTE FUNCTION public.guard_community_post();
+
+-- Tell the author when an admin moderates or deletes the post.
+CREATE OR REPLACE FUNCTION public.notify_post_moderation()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+    title text := '"' || left(OLD.title, 80) || '"';
+    body  text;
+BEGIN
+    IF auth.uid() IS NULL OR OLD.author_id = auth.uid() OR NOT public.is_admin(auth.uid()) THEN RETURN NULL; END IF;
+
+    IF TG_OP = 'DELETE' THEN
+        body := 'Your post ' || title || ' was deleted by the admins.';
+    ELSIF NEW.status IS DISTINCT FROM OLD.status THEN
+        body := CASE NEW.status
+            WHEN 'flagged'   THEN 'Your post ' || title || ' was flagged by the admins and is hidden for now.'
+            WHEN 'removed'   THEN 'Your post ' || title || ' was removed by the admins.'
+            WHEN 'draft'     THEN 'Your post ' || title || ' was changed to a draft by the admins.'
+            WHEN 'published' THEN 'Your post ' || title || ' is published.'
+        END;
+    END IF;
+    IF body IS NOT NULL THEN
+        PERFORM public.push_notification(OLD.author_id, 'post', body, '/community/my-posts');
+    END IF;
+    RETURN NULL;
+END;
+$$;
+DROP TRIGGER IF EXISTS community_posts_moderation ON public.community_posts;
+CREATE TRIGGER community_posts_moderation AFTER UPDATE OF status OR DELETE ON public.community_posts
+    FOR EACH ROW EXECUTE FUNCTION public.notify_post_moderation();
+
 -- ---- Adoption applications ---------------------------------------------------
 --   pending -> reviewed -> approved (confirmed) -> completed
 --   An open application can also become rejected (admin) or cancelled (adopter).
@@ -1137,7 +1205,7 @@ DECLARE
     t text;
 BEGIN
     FOREACH t IN ARRAY ARRAY['messages', 'conversations', 'notifications', 'pet_listings',
-                             'adoption_applications', 'products'] LOOP
+                             'adoption_applications', 'products', 'community_posts', 'post_comments'] LOOP
         BEGIN
             EXECUTE format('ALTER PUBLICATION supabase_realtime ADD TABLE public.%I', t);
         EXCEPTION

@@ -27,7 +27,7 @@ const FG_SIZES: Record<string, number> = {
 };
 
 async function main() {
-    console.log('🐾 Generating app icons from AmPawn logo...\n');
+    console.log('Generating app icons from AmPawn logo...\n');
 
     for (const [folder, size] of Object.entries(SIZES)) {
         const outDir = path.join(RES, folder);
@@ -37,14 +37,14 @@ async function main() {
             .resize(size, size, { fit: 'contain', background: { r: 255, g: 248, b: 240, alpha: 1 } })
             .png()
             .toFile(path.join(outDir, 'ic_launcher.png'));
-        console.log(`  ✅ ${folder}/ic_launcher.png (${size}x${size})`);
+        console.log(`  [ok] ${folder}/ic_launcher.png (${size}x${size})`);
 
         // ic_launcher_round.png — same image, round clip handled by Android
         await sharp(LOGO)
             .resize(size, size, { fit: 'contain', background: { r: 255, g: 248, b: 240, alpha: 1 } })
             .png()
             .toFile(path.join(outDir, 'ic_launcher_round.png'));
-        console.log(`  ✅ ${folder}/ic_launcher_round.png (${size}x${size})`);
+        console.log(`  [ok] ${folder}/ic_launcher_round.png (${size}x${size})`);
     }
 
     // Foreground icons for adaptive icons (Android 8+)
@@ -63,10 +63,10 @@ async function main() {
             .resize(size, size) // ensure exact size after extend
             .png()
             .toFile(path.join(outDir, 'ic_launcher_foreground.png'));
-        console.log(`  ✅ ${folder}/ic_launcher_foreground.png (${size}x${size})`);
+        console.log(`  [ok] ${folder}/ic_launcher_foreground.png (${size}x${size})`);
     }
 
-    console.log('\n✨ All icons generated successfully!');
+    console.log('\nAll icons generated successfully!');
 }
 
 main().catch(console.error);

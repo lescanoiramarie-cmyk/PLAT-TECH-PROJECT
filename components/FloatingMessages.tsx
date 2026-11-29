@@ -47,8 +47,8 @@ export default function FloatingMessages() {
         } else {
             // Create a new conversation with a greeting (include pet name if available)
             const greeting = detail.petName
-                ? `Hi! 🐾 Asking about ${detail.petName}`
-                : 'Hi! 👋';
+                ? `Hi! I am asking about ${detail.petName}.`
+                : 'Hi!';
             try {
                 const convId = await startConversation.mutateAsync({
                     recipientId: detail.recipientId,

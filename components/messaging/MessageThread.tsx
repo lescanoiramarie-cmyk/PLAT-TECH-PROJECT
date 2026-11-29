@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect } from 'react';
 import Link from 'next/link';
-import { Send, ArrowLeft, Loader2, Check, CheckCheck } from 'lucide-react';
+import { Send, ArrowLeft, Loader2, Check, CheckCheck, Hand, MessageCircle } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import { formatDistanceToNow, format, isToday, isYesterday } from 'date-fns';
 import type { Message, Conversation } from '@/hooks/useMessages';
 import type { MessageMember } from '@/hooks/useMessageMembers';
@@ -87,7 +88,7 @@ const MessageThread = ({
         return (
             <div className="flex-1 flex flex-col items-center justify-center p-8 text-center bg-playful-cream/30">
                 <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center shadow-soft mb-4">
-                    <span className="text-3xl">💬</span>
+                    <MessageCircle aria-hidden="true" className="h-8 w-8 text-playful-teal" />
                 </div>
                 <h3 className="font-heading font-bold text-xl text-gray-800 mb-2">
                     Select a conversation
@@ -151,7 +152,7 @@ const MessageThread = ({
                 ) : messages.length === 0 ? (
                     <div className="text-center py-12">
                         <p className="text-gray-600 text-sm mb-4">
-                            No messages yet. Say hello! 👋
+                            No messages yet. Say hello!<InlineIcon icon={Hand} />
                         </p>
                         <p className="mx-auto max-w-sm text-xs leading-relaxed text-gray-500">
                             {privacyNote}

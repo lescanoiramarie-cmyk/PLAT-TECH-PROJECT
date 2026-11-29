@@ -5,9 +5,7 @@ import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
 import {
-    ClipboardList, Eye, CheckCircle, XCircle, Home, RotateCcw, History,
-    ChevronDown, ChevronUp, User, Phone, Briefcase, Heart,
-    PawPrint, AlertCircle, Loader2, MessageCircle, Search
+    ClipboardList, Eye, CheckCircle, XCircle, Home, RotateCcw, History, ChevronDown, ChevronUp, User, Phone, Briefcase, Heart, PawPrint, AlertCircle, Loader2, MessageCircle, Search, Check, X
 } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { toast } from 'sonner';
@@ -303,8 +301,8 @@ function ApplicationList({ view }: { view: View }) {
                                         </div>
                                         <div className="flex items-center gap-2">
                                             <CheckCircle className="w-4 h-4 text-gray-400" />
-                                            <span className="text-gray-600">
-                                                Terms: {app.agreed_terms ? '✅' : '❌'} · Responsibility: {app.agreed_responsibility ? '✅' : '❌'}
+                                            <span className="flex flex-wrap items-center gap-1 text-gray-600">
+                                                Terms: <Agreed value={app.agreed_terms} /> · Responsibility: <Agreed value={app.agreed_responsibility} />
                                             </span>
                                         </div>
                                     </div>
@@ -359,7 +357,7 @@ function ApplicationList({ view }: { view: View }) {
                                             </ActionButton>
                                         )}
                                         {app.user_id && (
-                                            <Link href={`/messages?to=${app.user_id}`} className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-playful-teal-text bg-playful-teal/10 hover:bg-playful-teal/20 transition-colors">
+                                            <Link href={`/admin/messages?to=${app.user_id}`} className="flex items-center gap-1.5 px-4 py-2 rounded-full text-xs font-bold text-playful-teal-text bg-playful-teal/10 hover:bg-playful-teal/20 transition-colors">
                                                 <MessageCircle className="w-3.5 h-3.5" /> Message adopter
                                             </Link>
                                         )}
@@ -389,6 +387,12 @@ function ApplicationList({ view }: { view: View }) {
             />
         </div>
     );
+}
+
+function Agreed({ value }: { value: boolean }) {
+    return value
+        ? <Check role="img" aria-label="agreed" className="h-4 w-4 text-green-600" strokeWidth={3} />
+        : <X role="img" aria-label="not agreed" className="h-4 w-4 text-red-600" strokeWidth={3} />;
 }
 
 function ActionButton({ className, ...props }: React.ButtonHTMLAttributes<HTMLButtonElement>) {

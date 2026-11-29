@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Heart, MessageCircle, Eye } from 'lucide-react';
+import { Heart, MessageCircle, Eye, Pin } from 'lucide-react';
 import { useLikePost, useUserLiked } from '@/hooks/useCommunity';
 import { useAuth } from '@/contexts/AuthContext';
 import PostOwnerActions from './PostOwnerActions';
@@ -93,6 +93,11 @@ const PostCardList = ({ post, rank }: PostCardListProps) => {
                                 className="flex-shrink-0 rounded-lg bg-orange-100 px-2 py-0.5 text-xs font-black text-orange-600"
                             >
                                 #{rank}
+                            </span>
+                        )}
+                        {post.is_pinned && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-playful-coral/10 px-2 py-0.5 text-[10px] font-bold text-playful-coral-text sm:text-xs">
+                                <Pin aria-hidden="true" className="h-3 w-3" /> Pinned
                             </span>
                         )}
                         {post.tags.slice(0, 2).map(tag => {

@@ -4,9 +4,9 @@ import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import {
-    Mail, Linkedin, Twitter, PawPrint, Users, Target, Award,
-    Building, UserCheck, Star, Eye, ShoppingBag, Heart, Facebook, Youtube
+    Mail, Linkedin, Twitter, PawPrint, Users, Target, Award, Building, UserCheck, Star, Eye, ShoppingBag, Heart, Facebook, Youtube
 } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import Store from './Store';
@@ -51,7 +51,7 @@ const AboutUsInner = () => {
                         </span>
                     </h1>
                     <p className="text-lg md:text-3xl text-gray-600 font-bold max-w-4xl mx-auto mt-4 lg:mt-8 font-heading">
-                        Connecting loving homes with pets in need 🐾
+                        Connecting loving homes with pets in need<InlineIcon icon={PawPrint} />
                     </p>
                 </ScrollReveal>
 

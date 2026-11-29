@@ -1,3 +1,5 @@
+import { MapPin, PawPrint } from 'lucide-react';
+import SpeciesIcon from '@/components/ui/SpeciesIcon';
 import type { Metadata } from 'next';
 import { createServerSupabaseClient } from '@/lib/supabase/server';
 import { notFound } from 'next/navigation';
@@ -141,7 +143,7 @@ export default async function CityAdoptionPage({ params }: Props) {
                                             </div>
                                         ) : (
                                             <div className="aspect-square bg-gradient-to-br from-playful-coral/10 to-playful-teal/10 flex items-center justify-center">
-                                                <span className="text-6xl">🐾</span>
+                                                <SpeciesIcon type={pet.animal_type} className="h-16 w-16 text-playful-coral" />
                                             </div>
                                         )}
                                         <div className="p-4">
@@ -151,8 +153,8 @@ export default async function CityAdoptionPage({ params }: Props) {
                                             <p className="text-sm text-gray-500 mt-1">
                                                 {pet.breed || pet.animal_type || 'Rescue Pet'} · {pet.age || 'Unknown age'}
                                             </p>
-                                            <p className="text-sm text-gray-400 mt-1">
-                                                📍 {pet.location}
+                                            <p className="mt-1 flex items-center gap-1 text-sm text-gray-400">
+                                                <MapPin aria-hidden="true" className="h-4 w-4 shrink-0" /> {pet.location}
                                             </p>
                                         </div>
                                     </Link>
@@ -161,7 +163,7 @@ export default async function CityAdoptionPage({ params }: Props) {
                         </div>
                     ) : (
                         <div className="text-center py-16 bg-white rounded-3xl shadow-soft mb-12">
-                            <span className="text-6xl block mb-4">🐾</span>
+                            <PawPrint aria-hidden="true" className="mx-auto mb-4 h-16 w-16 text-playful-coral" />
                             <h2 className="text-2xl font-heading font-bold text-playful-text mb-3">
                                 No pets listed in {cityInfo.name} yet
                             </h2>

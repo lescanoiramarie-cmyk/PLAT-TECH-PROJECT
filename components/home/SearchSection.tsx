@@ -1,5 +1,6 @@
 import React from 'react';
 import { Search } from 'lucide-react';
+import SpeciesIcon from '@/components/ui/SpeciesIcon';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 
 interface PlayfulSearchSectionProps {
@@ -17,10 +18,10 @@ const PlayfulSearchSection = ({
 }: PlayfulSearchSectionProps) => {
 
     const categories = [
-        { name: 'Dogs', icon: '🐶', type: 'dog', color: 'bg-playful-coral' },
-        { name: 'Cats', icon: '🐱', type: 'cat', color: 'bg-playful-teal' },
-        { name: 'Birds', icon: '🐦', type: 'bird', color: 'bg-playful-yellow' },
-        { name: 'Rabbits', icon: '🐰', type: 'rabbit', color: 'bg-playful-mint' },
+        { name: 'Dogs', type: 'dog', color: 'bg-playful-coral' },
+        { name: 'Cats', type: 'cat', color: 'bg-playful-teal' },
+        { name: 'Birds', type: 'bird', color: 'bg-playful-yellow' },
+        { name: 'Rabbits', type: 'rabbit', color: 'bg-playful-mint' },
     ];
 
     return (
@@ -61,8 +62,8 @@ const PlayfulSearchSection = ({
                                 onClick={() => handleSearch(cat.type)}
                                 className="flex flex-col items-center gap-1.5 lg:gap-2 group"
                             >
-                                <div className={`w-12 h-12 lg:w-16 lg:h-16 rounded-xl lg:rounded-2xl flex items-center justify-center text-2xl lg:text-3xl shadow-md transition-transform duration-300 group-hover:-translate-y-2 group-hover:rotate-3 ${cat.color} bg-opacity-20 group-hover:bg-opacity-100`}>
-                                    {cat.icon}
+                                <div className={`w-12 h-12 lg:w-16 lg:h-16 rounded-xl lg:rounded-2xl flex items-center justify-center text-playful-text shadow-md transition-transform duration-300 group-hover:-translate-y-2 group-hover:rotate-3 ${cat.color} bg-opacity-20 group-hover:bg-opacity-100`}>
+                                    <SpeciesIcon type={cat.type} className="h-6 w-6 lg:h-8 lg:w-8" />
                                 </div>
                                 <span className="font-bold text-xs lg:text-base text-gray-600 group-hover:text-playful-text">{cat.name}</span>
                             </button>

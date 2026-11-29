@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Flame, TrendingUp, Hash, Heart, MessageCircle, Users } from 'lucide-react';
+import { Flame, TrendingUp, Hash, Heart, MessageCircle, Users, Sprout } from 'lucide-react';
 import { useCommunityPosts } from '@/hooks/useCommunity';
 import { TAG_LABELS, TAG_COLORS } from './PostCard';
 
@@ -101,7 +101,7 @@ const TrendingSidebar = ({ activeTag, onTagChange }: TrendingSidebarProps) => {
                         <span className="text-sm text-gray-500 flex items-center gap-2">
                             <Users className="w-4 h-4 text-gray-400" /> Pet Lovers
                         </span>
-                        <span className="text-sm font-bold text-playful-text">Growing 🌱</span>
+                        <span className="flex items-center gap-1 text-sm font-bold text-playful-text">Growing <Sprout aria-hidden="true" className="h-4 w-4 text-green-600" /></span>
                     </div>
                     <div className="flex items-center justify-between">
                         <span className="text-sm text-gray-500 flex items-center gap-2">

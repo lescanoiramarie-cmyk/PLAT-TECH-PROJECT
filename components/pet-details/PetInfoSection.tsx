@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { FileText, Shield, Users } from 'lucide-react';
+import { FileText, Shield, Users, ClipboardList, CreditCard, Handshake, Home } from 'lucide-react';
 import type { Pet } from '@/types';
 
 interface PetInfoSectionProps {
@@ -13,10 +13,10 @@ const PetInfoSection = ({ pet }: PetInfoSectionProps) => {
     const medicalInfo = pet.medical_info || 'No medical information available';
 
     const steps = [
-        "Fill out an adoption application 📝",
-        "Meet with the pet (in-person or virtually) 🤝",
-        "Home check (if applicable) 🏠",
-        "Adoption fee payment 💳"
+        { text: "Fill out an adoption application", icon: ClipboardList },
+        { text: "Meet with the pet (in-person or virtually)", icon: Handshake },
+        { text: "Home check (if applicable)", icon: Home },
+        { text: "Adoption fee payment", icon: CreditCard },
     ];
 
     return (
@@ -71,12 +71,13 @@ const PetInfoSection = ({ pet }: PetInfoSectionProps) => {
                     <h2 className="text-2xl font-heading font-bold text-playful-text">Adoption Process</h2>
                 </div>
                 <div className="space-y-4">
-                    {steps.map((step, index) => (
+                    {steps.map(({ text, icon: Icon }, index) => (
                         <div key={index} className="flex items-center gap-4 p-4 rounded-xl hover:bg-playful-cream transition-colors duration-300">
                             <div className="flex-shrink-0 w-8 h-8 bg-playful-coral text-white rounded-full flex items-center justify-center font-bold text-sm">
                                 {index + 1}
                             </div>
-                            <p className="text-gray-700 font-medium text-lg">{step}</p>
+                            <p className="text-gray-700 font-medium text-lg">{text}</p>
+                            <Icon aria-hidden="true" className="ml-auto h-5 w-5 shrink-0 text-playful-coral" />
                         </div>
                     ))}
                 </div>

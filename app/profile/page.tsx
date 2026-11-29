@@ -5,13 +5,13 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Mail, MapPin, Phone, Building2, Edit, ListChecks, PawPrint, MessageCircle, FileText, Info, Shield, LogOut, ChevronRight, Bookmark, Settings, HeartHandshake, History } from 'lucide-react';
+import { User, Mail, MapPin, Phone, Building2, Edit, ListChecks, PawPrint, MessageCircle, FileText, Info, LogOut, ChevronRight, Bookmark, Settings, HeartHandshake, History } from 'lucide-react';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import PawprintLoader from '@/components/ui/PawprintLoader';
 
 export default function ProfilePage() {
-  const { user, profile, isAdmin, isLoading, signOut } = useAuth();
+  const { user, profile, isLoading, signOut } = useAuth();
   const [petCount, setPetCount] = useState(0);
   const [appCount, setAppCount] = useState(0);
   const router = useRouter();
@@ -57,17 +57,15 @@ export default function ProfilePage() {
   const menuItems = [
     { icon: HeartHandshake, label: 'My Adoptions', href: '/my-adoptions', color: 'text-playful-coral' },
     { icon: History, label: 'Adoption History', href: '/my-adoptions/history', color: 'text-playful-teal' },
-    ...(isAdmin || petCount > 0 ? [{ icon: ListChecks, label: 'My Listings', href: '/profile/my-listings', color: 'text-playful-coral' }] : []),
+    ...(petCount > 0 ? [{ icon: ListChecks, label: 'My Listings', href: '/profile/my-listings', color: 'text-playful-coral' }] : []),
     { icon: MessageCircle, label: 'Messages', href: '/messages', color: 'text-blue-500' },
     { icon: FileText, label: 'My Posts', href: '/community/my-posts', color: 'text-green-500' },
     { icon: Bookmark, label: 'Saved Posts', href: '/community/saved', color: 'text-purple-500' },
-    ...(isAdmin ? [{ icon: PawPrint, label: 'List a Pet', href: '/list-pet', color: 'text-playful-yellow' }] : []),
     { icon: Settings, label: 'Edit Profile & Settings', href: '/profile/settings', color: 'text-gray-500' },
   ];
 
   const secondaryMenuItems = [
     { icon: Info, label: 'About', href: '/about', color: 'text-gray-500' },
-    ...(isAdmin ? [{ icon: Shield, label: 'Admin Panel', href: '/admin', color: 'text-playful-coral' }] : []),
   ];
 
   return (
@@ -96,11 +94,6 @@ export default function ProfilePage() {
                   <h1 className="text-3xl font-heading font-black text-playful-text">
                     {displayName}
                   </h1>
-                  {isAdmin && (
-                    <span className="bg-playful-coral text-white text-xs font-bold px-2.5 py-1 rounded-full">
-                      Admin
-                    </span>
-                  )}
                 </div>
                 <p className="text-gray-500 font-medium flex items-center justify-center sm:justify-start gap-1">
                   <Mail className="h-4 w-4" />
@@ -233,19 +226,11 @@ export default function ProfilePage() {
                 Adoption History
               </PrimaryButton>
             </Link>
-            {(isAdmin || petCount > 0) && (
+            {petCount > 0 && (
               <Link href="/profile/my-listings" className="flex-1">
                 <PrimaryButton variant="secondary" className="w-full justify-center">
                   <ListChecks className="h-5 w-5 mr-2" />
                   My Listings
-                </PrimaryButton>
-              </Link>
-            )}
-            {isAdmin && (
-              <Link href="/list-pet" className="flex-1">
-                <PrimaryButton className="w-full justify-center">
-                  <PawPrint className="h-5 w-5 mr-2" />
-                  List a New Pet
                 </PrimaryButton>
               </Link>
             )}

@@ -3,16 +3,18 @@
 import { useEffect, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Bell, CheckCheck, ClipboardList, Heart, Loader2, MessageCircle, PawPrint, Trash2, UserPlus, type LucideIcon } from 'lucide-react';
+import { Bell, CheckCheck, ClipboardList, FileText, Heart, Loader2, MessageCircle, PawPrint, Trash2, UserPlus, type LucideIcon } from 'lucide-react';
 import { formatDistanceToNow } from 'date-fns';
 import { useAuth } from '@/contexts/AuthContext';
 import { useClearReadNotifications, useMarkNotificationsRead, useNotifications, type AppNotification } from '@/hooks/useNotifications';
+import { toAdminPath } from '@/lib/admin-path';
 import { safeNextPath } from '@/lib/safe-path';
 
 const ICONS: Record<string, { icon: LucideIcon; color: string; bg: string }> = {
     message: { icon: MessageCircle, color: 'text-blue-500', bg: 'bg-blue-50' },
     adoption: { icon: PawPrint, color: 'text-playful-coral-text', bg: 'bg-playful-coral/10' },
     application: { icon: ClipboardList, color: 'text-playful-teal-text', bg: 'bg-playful-teal/10' },
+    post: { icon: FileText, color: 'text-yellow-700', bg: 'bg-yellow-50' },
     like: { icon: Heart, color: 'text-red-400', bg: 'bg-red-50' },
     comment: { icon: MessageCircle, color: 'text-blue-400', bg: 'bg-blue-50' },
     follow: { icon: UserPlus, color: 'text-green-500', bg: 'bg-green-50' },
@@ -20,7 +22,7 @@ const ICONS: Record<string, { icon: LucideIcon; color: string; bg: string }> = {
 const DEFAULT_ICON = { icon: Bell, color: 'text-gray-500', bg: 'bg-gray-100' };
 
 export default function NotificationBell() {
-    const { isAuthenticated } = useAuth();
+    const { isAuthenticated, isAdmin } = useAuth();
     const pathname = usePathname();
     const [open, setOpen] = useState(false);
     const containerRef = useRef<HTMLDivElement>(null);
@@ -119,7 +121,7 @@ export default function NotificationBell() {
                             </div>
                         ) : (
                             <ul className="divide-y divide-gray-100">
-                                {items.map((item) => <NotificationRow key={item.id} item={item} onSelect={() => select(item)} />)}
+                                {items.map((item) => <NotificationRow key={item.id} item={item} href={item.link ? notificationHref(item.link, isAdmin) : null} onSelect={() => select(item)} />)}
                             </ul>
                         )}
                     </div>
@@ -142,7 +144,13 @@ export default function NotificationBell() {
     );
 }
 
-function NotificationRow({ item, onSelect }: { item: AppNotification; onSelect: () => void }) {
+/** Notifications were written for members; admins open the same thing in the admin panel. */
+function notificationHref(link: string, isAdmin: boolean) {
+    const path = safeNextPath(link);
+    return isAdmin ? toAdminPath(path) : path;
+}
+
+function NotificationRow({ item, href, onSelect }: { item: AppNotification; href: string | null; onSelect: () => void }) {
     const { icon: Icon, color, bg } = ICONS[item.type] ?? DEFAULT_ICON;
     const className = `flex w-full items-start gap-3 px-4 py-3 text-left transition-colors hover:bg-gray-50 ${item.read ? '' : 'bg-playful-coral/5'}`;
     const content = (
@@ -157,8 +165,8 @@ function NotificationRow({ item, onSelect }: { item: AppNotification; onSelect: 
     );
     return (
         <li>
-            {item.link
-                ? <Link href={safeNextPath(item.link)} onClick={onSelect} className={className}>{content}</Link>
+            {href
+                ? <Link href={href} onClick={onSelect} className={className}>{content}</Link>
                 : <button type="button" onClick={onSelect} className={className}>{content}</button>}
         </li>
     );

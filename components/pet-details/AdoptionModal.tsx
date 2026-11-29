@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { motion } from 'framer-motion';
-import { X, Heart } from 'lucide-react';
+import { X, Heart, Send } from 'lucide-react';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import { supabase } from '@/lib/supabase/client';
 import type { Pet } from '@/types';
@@ -256,7 +256,7 @@ const AdoptionModal = ({
                   Submitting...
                 </span>
               ) : (
-                'Submit Application 🚀'
+                <span className="flex items-center justify-center gap-2">Submit Application <Send aria-hidden="true" className="h-5 w-5" /></span>
               )}
             </PrimaryButton>
           </div>

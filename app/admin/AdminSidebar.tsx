@@ -1,9 +1,11 @@
 'use client';
 
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Users, PawPrint, MessageSquare, FileText, ChevronLeft, ChevronRight, Menu, ClipboardList, History, ShoppingBag, PenSquare, ListChecks, HeartHandshake, User, Inbox } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import { LayoutDashboard, Users, PawPrint, MessageSquare, FileText, ChevronLeft, ChevronRight, Menu, ClipboardList, History, ShoppingBag, Settings, LogOut } from 'lucide-react';
 import { useState } from 'react';
+import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 
 const navItems = [
     { href: '/admin', label: 'Dashboard', icon: LayoutDashboard },
@@ -14,16 +16,7 @@ const navItems = [
     { href: '/admin/products', label: 'Products', icon: ShoppingBag },
     { href: '/admin/posts', label: 'Posts', icon: FileText },
     { href: '/admin/messages', label: 'Messages', icon: MessageSquare },
-];
-
-// Admins can use every member feature too.
-const memberItems = [
-    { href: '/list-pet', label: 'List a Pet', icon: PenSquare },
-    { href: '/my-adoptions', label: 'My Adoptions', icon: HeartHandshake },
-    { href: '/profile/my-listings', label: 'My Listings', icon: ListChecks },
-    { href: '/community/my-posts', label: 'My Posts', icon: FileText },
-    { href: '/messages', label: 'My Messages', icon: Inbox },
-    { href: '/profile', label: 'My Profile', icon: User },
+    { href: '/admin/settings', label: 'Account Settings', icon: Settings },
 ];
 
 interface AdminSidebarProps {
@@ -33,7 +26,19 @@ interface AdminSidebarProps {
 
 export default function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps) {
     const pathname = usePathname();
+    const router = useRouter();
+    const { user, profile, signOut } = useAuth();
+    const displayName = profile?.display_name || user?.email || 'Admin';
     const [mobileOpen, setMobileOpen] = useState(false);
+
+    const handleSignOut = async () => {
+        try {
+            await signOut();
+            router.replace('/login');
+        } catch {
+            toast.error('You could not be signed out. Please try again.');
+        }
+    };
 
     const isActive = (href: string) => {
         if (href === '/admin') return pathname === '/admin';
@@ -71,7 +76,7 @@ export default function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps)
                 <div className="border-b border-gray-100">
                     {/* Logo */}
                     <div className={`flex items-center ${collapsed ? 'justify-center p-4' : 'gap-2 px-5 pt-5 pb-2'}`}>
-                        <Link href="/" className="flex items-center gap-2 group">
+                        <Link href="/admin" aria-label="AmPawn admin dashboard" className="flex items-center gap-2 group">
                             <div className="bg-playful-coral text-white p-1.5 rounded-lg rotate-3 group-hover:rotate-6 transition-transform duration-300 shadow-sm flex-shrink-0">
                                 <PawPrint className="h-5 w-5 fill-current" />
                             </div>
@@ -110,6 +115,8 @@ export default function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps)
                             href={href}
                             onClick={() => setMobileOpen(false)}
                             title={collapsed ? label : undefined}
+                            aria-label={collapsed ? label : undefined}
+                            aria-current={isActive(href) ? 'page' : undefined}
                             className={`flex items-center gap-3 rounded-xl text-sm font-medium transition-colors
                                 ${collapsed ? 'justify-center px-2 py-3' : 'px-4 py-3'}
                                 ${isActive(href)
@@ -121,33 +128,22 @@ export default function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps)
                             {!collapsed && label}
                         </Link>
                     ))}
-                    <p className={`px-4 pb-1 pt-4 text-xs font-bold uppercase tracking-wider text-gray-400 ${collapsed ? 'sr-only' : ''}`}>As a member</p>
-                    {memberItems.map(({ href, label, icon: Icon }) => (
-                        <Link
-                            key={href}
-                            href={href}
-                            title={collapsed ? label : undefined}
-                            aria-label={collapsed ? label : undefined}
-                            className={`flex items-center gap-3 rounded-xl text-sm font-medium text-gray-600 transition-colors hover:bg-gray-50 hover:text-playful-text
-                                ${collapsed ? 'justify-center px-2 py-2.5' : 'px-4 py-2.5'}`}
-                        >
-                            <Icon className="w-5 h-5 flex-shrink-0" />
-                            {!collapsed && label}
-                        </Link>
-                    ))}
                 </nav>
 
-                {/* Bottom: Back to site */}
+                {/* Bottom: the signed-in admin */}
                 <div className="shrink-0 p-2 border-t border-gray-100">
-                    <Link
-                        href="/"
-                        title={collapsed ? 'Back to site' : undefined}
-                        className={`flex items-center gap-2 py-3 text-sm text-gray-500 hover:text-playful-text transition-colors
+                    {!collapsed && <p className="truncate px-4 pt-2 text-xs text-gray-500">Signed in as <span className="font-semibold text-playful-text">{displayName}</span></p>}
+                    <button
+                        type="button"
+                        onClick={handleSignOut}
+                        title={collapsed ? 'Sign out' : undefined}
+                        aria-label={collapsed ? 'Sign out' : undefined}
+                        className={`flex w-full items-center gap-3 rounded-xl py-3 text-sm font-medium text-gray-600 transition-colors hover:bg-red-50 hover:text-red-700
                             ${collapsed ? 'justify-center px-2' : 'px-4'}`}
                     >
-                        <ChevronLeft className="w-4 h-4 flex-shrink-0" />
-                        {!collapsed && 'Back to site'}
-                    </Link>
+                        <LogOut className="w-5 h-5 flex-shrink-0" />
+                        {!collapsed && 'Sign out'}
+                    </button>
                 </div>
             </aside>
         </>

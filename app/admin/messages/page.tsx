@@ -8,7 +8,8 @@ import {
     ArrowLeft, Check, CheckCheck, Users, LifeBuoy, Send, Loader2
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { SUPPORT_NAME, useMarkAsRead } from '@/hooks/useMessages';
+import { SUPPORT_NAME, useMarkAsRead, useStartConversation } from '@/hooks/useMessages';
+import { useMessageMember } from '@/hooks/useMessageMembers';
 import { useTableChanges } from '@/hooks/useTableChanges';
 import { formatDistanceToNow } from 'date-fns';
 
@@ -44,7 +45,12 @@ export default function AdminMessagesPage() {
 function AdminMessages() {
     const { user, profile } = useAuth();
     const userId = user?.id;
-    const requestedId = useSearchParams().get('conversation');
+    const searchParams = useSearchParams();
+    const requestedId = searchParams.get('conversation');
+    // Write to one member, for example from an adoption application
+    const recipientId = searchParams.get('to') ?? '';
+    const startConversation = useStartConversation();
+    const [createdId, setCreatedId] = useState<string | null>(null);
     const markAsRead = useMarkAsRead();
     const [onlySupport, setOnlySupport] = useState(false);
     const [reply, setReply] = useState('');
@@ -189,6 +195,28 @@ function AdminMessages() {
         handleSelectConvo(convo);
     }, [requestedId, conversations, handleSelectConvo]);
 
+    // Open the existing chat with the member, or the one that was just started
+    const openedRecipient = useRef<string | null>(null);
+    useEffect(() => {
+        const convo = createdId
+            ? conversations.find(c => c.id === createdId)
+            : recipientId && openedRecipient.current !== recipientId
+                ? conversations.find(c => !c.is_support && c.participant_ids.includes(recipientId))
+                : undefined;
+        if (!convo) return;
+        openedRecipient.current = recipientId;
+        setCreatedId(null);
+        handleSelectConvo(convo);
+    }, [createdId, recipientId, conversations, handleSelectConvo]);
+
+    // Nothing is created before the first message is sent
+    const [dismissedRecipient, setDismissedRecipient] = useState<string | null>(null);
+    const recipientQuery = useMessageMember(recipientId, !loading);
+    const draftRecipient = !selectedConvo && recipientId && dismissedRecipient !== recipientId
+        && !loading && !conversations.some(c => !c.is_support && c.participant_ids.includes(recipientId))
+        ? recipientQuery.data ?? null : null;
+    const draftName = draftRecipient?.display_name || draftRecipient?.username || 'this member';
+
     // Live updates
     useTableChanges('messages', () => {
         void loadConversations();
@@ -201,10 +229,23 @@ function AdminMessages() {
     const handleReply = async (event: React.FormEvent) => {
         event.preventDefault();
         const content = reply.trim();
-        if (!content || !selectedConvo || !user || sending) return;
+        if (!content || !user || sending || (!selectedConvo && !draftRecipient)) return;
 
         setSending(true);
         setReplyError('');
+        if (!selectedConvo) {
+            try {
+                const id = await startConversation.mutateAsync({ recipientId, initialMessage: content });
+                setReply('');
+                await loadConversations();
+                setCreatedId(id);
+            } catch (error) {
+                console.error('Failed to start the conversation:', error);
+                setReplyError('Your message could not be sent. Please try again.');
+            }
+            setSending(false);
+            return;
+        }
         const isParticipant = selectedConvo.participant_ids.includes(user.id);
         const { error } = await supabase.from('messages').insert({
             conversation_id: selectedConvo.id,
@@ -231,7 +272,9 @@ function AdminMessages() {
 
     const handleBack = useCallback(() => {
         setShowMobileThread(false);
-    }, []);
+        setDismissedRecipient(recipientId);
+    }, [recipientId]);
+    const showThread = showMobileThread || !!draftRecipient;
 
     useEffect(() => {
         loadConversations();
@@ -259,7 +302,7 @@ function AdminMessages() {
         <div className="-mt-2 -mb-4 lg:-mb-8">
             <div className="flex h-[calc(100dvh-8rem)] min-h-[24rem] bg-white rounded-[2rem] shadow-soft border border-gray-100 overflow-hidden">
                 {/* ── Left: Conversation List ── */}
-                <div className={`w-full lg:w-[360px] border-r border-gray-100 flex flex-col shrink-0 ${showMobileThread ? 'hidden lg:flex' : 'flex'}`}>
+                <div className={`w-full lg:w-[360px] border-r border-gray-100 flex flex-col shrink-0 ${showThread ? 'hidden lg:flex' : 'flex'}`}>
                     {/* Header */}
                     <div className="p-4 border-b border-gray-100">
                         <div className="flex items-center justify-between mb-3">
@@ -376,8 +419,8 @@ function AdminMessages() {
                 </div>
 
                 {/* ── Right: Message Thread ── */}
-                <div className={`min-w-0 flex-1 flex-col min-h-0 ${showMobileThread ? 'flex' : 'hidden lg:flex'}`}>
-                    {selectedConvo ? (
+                <div className={`min-w-0 flex-1 flex-col min-h-0 ${showThread ? 'flex' : 'hidden lg:flex'}`}>
+                    {selectedConvo || draftRecipient ? (
                         <>
                             {/* Thread Header */}
                             <div className="border-b border-gray-100 px-4 py-3 flex items-center gap-3 bg-white">
@@ -392,16 +435,16 @@ function AdminMessages() {
                                 </div>
                                 <div className="min-w-0 flex-1">
                                     <p className="font-bold text-gray-800 text-sm truncate">
-                                        {Object.values(selectedConvo.participant_names).join(' ↔ ')}{selectedConvo.is_support ? ' (to admins)' : ''}
+                                        {selectedConvo ? `${Object.values(selectedConvo.participant_names).join(' ↔ ')}${selectedConvo.is_support ? ' (to admins)' : ''}` : draftName}
                                     </p>
                                     <div className="flex items-center gap-2">
-                                        {selectedConvo.pet_name && (
+                                        {selectedConvo?.pet_name && (
                                             <p className="text-xs text-playful-coral font-medium truncate">
                                                 About: {selectedConvo.pet_name}
                                             </p>
                                         )}
                                         <span className="text-xs text-gray-400">
-                                            · {messages.length} msgs
+                                            {selectedConvo ? `· ${messages.length} msgs` : 'New message'}
                                         </span>
                                     </div>
                                 </div>
@@ -409,7 +452,9 @@ function AdminMessages() {
 
                             {/* Messages */}
                             <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-gradient-to-b from-playful-cream/20 to-white">
-                                {messagesLoading ? (
+                                {!selectedConvo ? (
+                                    <p className="py-12 text-center text-sm text-gray-500">Write the first message to {draftName}.</p>
+                                ) : messagesLoading ? (
                                     <div className="flex items-center justify-center py-12">
                                         <RefreshCw className="w-6 h-6 animate-spin text-gray-400" />
                                     </div>
@@ -450,7 +495,7 @@ function AdminMessages() {
                             {/* Reply */}
                             <form onSubmit={handleReply} className="border-t border-gray-100 bg-white px-4 py-3">
                                 {replyError && <p role="alert" className="mb-2 text-sm text-red-600">{replyError}</p>}
-                                {!selectedConvo.participant_ids.includes(userId ?? '') && (
+                                {selectedConvo && !selectedConvo.participant_ids.includes(userId ?? '') && (
                                     <p className="mb-2 text-xs text-gray-500">You are answering as {SUPPORT_NAME}.</p>
                                 )}
                                 <div className="flex items-center gap-2">

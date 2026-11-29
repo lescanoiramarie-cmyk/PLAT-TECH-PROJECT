@@ -10,7 +10,7 @@
 | GitHub repository | https://github.com/lescanoiramarie-cmyk/PLAT-TECH-PROJECT |
 | Database | Supabase (managed PostgreSQL) |
 
-AmPawn lets visitors browse pets that need a home. Members apply to adopt, follow the progress live and chat in private. Admins post the pets and manage applications, messages to the admins and Amazon products. Dashboard steps are in [SETUP_GUIDE.md](SETUP_GUIDE.md). It is a Next.js application running on Node.js. It is deployed on Render (PaaS) and stores its data in Supabase (managed PostgreSQL).
+AmPawn lets visitors browse pets that need a home. Members apply to adopt, follow the progress live and chat in private. Admins work in the admin panel only, where they manage pets, applications, posts and comments, messages to the admins and Amazon products. Dashboard steps are in [SETUP_GUIDE.md](SETUP_GUIDE.md). It is a Next.js application running on Node.js. It is deployed on Render (PaaS) and stores its data in Supabase (managed PostgreSQL).
 
 ---
 
@@ -91,7 +91,7 @@ Text version:
 
 **How a new pet is saved and displayed**
 
-1. An admin completes the form at `/list-pet` or in **Admin > Listings**. An optional photo is uploaded to Supabase Storage.
+1. An admin completes the form in **Admin > Listings > Add Pet**. An optional photo is uploaded to Supabase Storage.
 2. The browser sends the details as JSON to `POST /api/pets` on Render.
 3. The API validates the input (`400 Bad Request`), then checks that the sender is signed in (`401 Unauthorized`) and is an admin (`403 Forbidden`). Row-Level Security in the database checks the role again.
 4. Valid input is inserted into `pet_listings`, and the API returns `201 Created`.

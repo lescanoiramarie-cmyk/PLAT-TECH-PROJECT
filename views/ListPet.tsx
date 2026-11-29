@@ -1,7 +1,8 @@
 'use client';
 
 import Link from "next/link";
-import { PawPrint, Upload, FileText, Shield } from "lucide-react";
+import { PawPrint, Upload, FileText, Shield, Home } from "lucide-react";
+import InlineIcon from '@/components/ui/InlineIcon';
 import { useAuth } from "@/contexts/AuthContext";
 import PawprintLoader from "@/components/ui/PawprintLoader";
 import PrimaryButton from "@/components/ui/PrimaryButton";
@@ -61,7 +62,7 @@ const ListPet = () => {
               </h1>
             </div>
             <p className="text-2xl md:text-3xl text-gray-600 font-bold max-w-2xl mx-auto font-heading">
-              Help a pet find their forever home by listing them on our platform 🏡
+              Help a pet find their forever home by listing them on our platform<InlineIcon icon={Home} />
             </p>
           </ScrollReveal>
 

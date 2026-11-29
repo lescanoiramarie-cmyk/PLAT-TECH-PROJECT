@@ -5,7 +5,7 @@ import { usePets } from '@/hooks/usePets';
 import { useFilters } from '@/hooks/useFilters';
 import PetFilters from '@/components/browse/PetFilters';
 import PetGrid from '@/components/browse/PetGrid';
-import { Search, Filter, PawPrint } from 'lucide-react';
+import { Search, Filter, PawPrint, Frown } from 'lucide-react';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import SmoothScroll from '@/components/ui/SmoothScroll';
@@ -107,7 +107,7 @@ const BrowsePets = ({ initialPets, initialPage = 1, initialTotalPets }: BrowsePe
             width="100%"
             className="bg-white rounded-3xl p-12 shadow-soft border-2 border-red-100 max-w-2xl mx-auto"
           >
-            <div className="text-6xl mb-6">😕</div>
+            <Frown aria-hidden="true" className="mx-auto mb-6 h-16 w-16 text-gray-400" strokeWidth={1.5} />
             <p className="text-2xl mb-6 font-heading font-bold text-gray-800">{error}</p>
             <PrimaryButton
               onClick={() => window.location.reload()}

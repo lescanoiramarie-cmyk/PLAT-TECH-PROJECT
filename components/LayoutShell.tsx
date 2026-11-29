@@ -1,13 +1,16 @@
 'use client';
 
 import { useState, useEffect } from 'react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import dynamic from 'next/dynamic';
 import TopBar from '@/components/TopBar';
 import NotificationBell from '@/components/notifications/NotificationBell';
 import { AuthModalProvider } from '@/contexts/AuthModalContext';
 import { NativeProvider } from '@/components/NativeProvider';
 import SiteFooter from '@/components/SiteFooter';
+import PawprintLoader from '@/components/ui/PawprintLoader';
+import { useAuth } from '@/contexts/AuthContext';
+import { ADMIN_PENDING_CLASS, isAdminArea, toAdminPath } from '@/lib/admin-path';
 import { isPublicMeasurementPath } from '@/lib/tracking';
 
 // Lazy-load heavy components that aren't needed on initial paint
@@ -21,6 +24,8 @@ const BottomNav = dynamic(() => import('@/components/BottomNav'), { ssr: false }
 
 export default function LayoutShell({ children }: { children: React.ReactNode }) {
     const pathname = usePathname();
+    const router = useRouter();
+    const { isAdmin, isLoading } = useAuth();
     const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
     const [shellReady, setShellReady] = useState(false);
 
@@ -39,8 +44,17 @@ export default function LayoutShell({ children }: { children: React.ReactNode })
         }
     }, []);
 
-    // Admin routes use their own layout
-    if (isAdminRoute) {
+    // Admins have no member view: every member page leads to the admin panel
+    const leavesMemberView = isAdmin && !isAdminArea(pathname);
+    useEffect(() => {
+        if (leavesMemberView) router.replace(toAdminPath(`${pathname}${window.location.search}`));
+        else if (!isLoading || isAdminArea(pathname)) document.documentElement.classList.remove(ADMIN_PENDING_CLASS);
+    }, [leavesMemberView, isLoading, pathname, router]);
+
+    if (leavesMemberView) return <PawprintLoader fullScreen size="lg" message="Opening the admin panel..." />;
+
+    // Admin routes use their own layout; an admin on the sign-in or password pages needs no member navigation
+    if (isAdminRoute || isAdmin) {
         return (
             <div className="min-h-screen flex flex-col bg-playful-cream">
                 <main className="flex-grow">{children}</main>

@@ -4,7 +4,7 @@ Steps that must be done in the Supabase, Google and Render dashboards. Replace `
 
 ## 1. Database (required)
 
-> On 29 November 2026 the live project `oljbzygaazzpkqnuvyfj` still had the first version of the database. Until this step is done there, application statuses cannot be updated, there is no adoption history, adoption notifications and messages to the admins do not work, and admins can still read private chats.
+> The live project `oljbzygaazzpkqnuvyfj` has the script of 29 November 2026. **Run it again**: the version of 30 November adds the rules for posts (members cannot undo moderation, and authors are notified).
 
 [Open the SQL Editor of the live project](https://supabase.com/dashboard/project/oljbzygaazzpkqnuvyfj/sql/new), paste all of [supabase_setup.sql](supabase_setup.sql), and press **Run**.
 
@@ -19,6 +19,7 @@ SELECT to_regclass('public.adoption_status_history') IS NOT NULL AS history_exis
        to_regclass('public.products') IS NOT NULL AS store_exists,
        EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'adoption_applications' AND column_name = 'admin_note') AS status_updates_work,
        NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Public can add pets') AS only_admins_post,
+       EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'community_posts_guard') AS moderation_is_protected,
        pg_get_functiondef('public.can_access_conversation(uuid)'::regprocedure) LIKE '%is_support AND%' AS chats_are_private;
 ```
 
@@ -43,9 +44,9 @@ WHERE id = 'APPLICATION-ID';
    SELECT public.make_admin('your-email@example.com');
    ```
 
-3. Sign out and sign in again. Admins go straight to the admin dashboard.
+3. Sign out and sign in again. Admins go straight to the admin dashboard. They have no member view: every member page leads to its place in the admin panel.
 
-Only admins can post a pet (**Admin > Listings > Add Pet**, or `/list-pet`). More admins can be added in **Admin > Users > Make Admin**.
+Only admins can post a pet (**Admin > Listings > Add Pet**). More admins can be added in **Admin > Users > Make Admin**.
 
 ## 3. E-mail confirmation links (required)
 
@@ -81,7 +82,7 @@ Optional: paste the designs from [email-templates](email-templates) into **Authe
 
 ## 4. Google sign-in (SSO)
 
-The code is ready. The button shows "Google sign-in is not enabled" because the Google provider is switched off in Supabase. It is switched on with a Client ID and a Client Secret from Google. Both are free, and nothing has to be deployed again.
+Google sign-in is on in the live project (checked on 30 November 2026). These steps are for another project, or for problems. Until it is done, the button shows "Google sign-in is not enabled". It is switched on with a Client ID and a Client Secret from Google. Both are free, and nothing has to be deployed again.
 
 ### A. Google: describe the app
 
@@ -137,7 +138,8 @@ Push the code and let Render deploy it. No new environment variables are require
 
 - [ ] New sign-up: the e-mail link opens the Render site
 - [ ] Browse shows more than 50 pets, and Store shows 13 Amazon products
-- [ ] As an admin: signing in opens the admin dashboard
+- [ ] As an admin: signing in opens the admin dashboard, and opening `/` or `/browse` leads back to the admin panel
+- [ ] As an admin: in **Posts**, write a post, pin it, remove a member's post, and delete a comment. The member gets a notification and cannot publish the removed post again
 - [ ] As a member: there is no **List a Pet** button, and `/list-pet` is refused
 - [ ] As a member: apply to adopt a pet, then open **My Adoptions**
 - [ ] As an admin, in another browser: the bell shows the application. Start the review, confirm it, and watch the pet change to **Adopted** without reloading

@@ -3,7 +3,8 @@
 import { useState, useCallback, useRef } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { PawPrint, Mail, Lock, Eye, EyeOff, User, Building2, AtSign, Check, X, Loader2, Phone } from 'lucide-react';
+import { PawPrint, Mail, Lock, Eye, EyeOff, User, Building2, AtSign, Check, X, Loader2, Phone, Dog, MailCheck } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import { supabase } from '@/lib/supabase/client';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import Turnstile from '@/components/ui/Turnstile';
@@ -199,7 +200,7 @@ export default function SignupForm() {
     return (
       <div className="min-h-screen flex items-center justify-center px-4 bg-playful-cream">
         <div className="max-w-md w-full bg-white rounded-[2rem] p-8 shadow-soft border-2 border-gray-100 text-center">
-          <div className="text-6xl mb-4">📧</div>
+          <MailCheck aria-hidden="true" className="mx-auto mb-4 h-16 w-16 text-playful-teal" strokeWidth={1.5} />
           <h2 className="text-3xl font-heading font-bold text-playful-text mb-2">Check your email!</h2>
           <p className="text-gray-600 mb-6">
             We&apos;ve sent a confirmation link to <strong>{email}</strong>. Click the link to activate your account.
@@ -225,7 +226,7 @@ export default function SignupForm() {
             </div>
           </div>
           <h1 className="text-4xl font-heading font-black text-playful-text">
-            Join the Family 🐕
+            Join the Family<InlineIcon icon={Dog} />
           </h1>
           <p className="mt-2 text-gray-600 font-medium">
             Create an account to adopt a pet and follow your adoptions
@@ -375,7 +376,7 @@ export default function SignupForm() {
                     <p className="text-xs text-red-500 mt-1 font-medium">3-20 chars, lowercase letters, numbers & underscores only</p>
                   )}
                   {usernameStatus === 'available' && (
-                    <p className="text-xs text-green-600 mt-1 font-medium">Username is available! ✓</p>
+                    <p className="text-xs text-green-600 mt-1 font-medium">Username is available!<InlineIcon icon={Check} /></p>
                   )}
                 </div>
 

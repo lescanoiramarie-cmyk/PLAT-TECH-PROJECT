@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { AlertCircle, ArrowLeft } from 'lucide-react';
+import { AlertCircle, ArrowLeft, Home, PartyPopper, PawPrint } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
 import { useEffect, useState } from 'react';
 import { parseSlugId } from '@/utils/slugUtils';
@@ -97,8 +97,8 @@ const PetDetails = ({ initialPet }: PetDetailsProps) => {
   const canAdopt = isAdoptable(pet.status) && !isOwnPet;
   const adoptLabel = myApplication ? 'View my application'
     : isOwnPet ? 'This is your listing'
-      : canAdopt ? `Adopt ${petName} 🐾`
-        : pet.status === 'adopted' ? `${petName} has been adopted 🏠`
+      : canAdopt ? <span className="inline-flex items-center gap-2">Adopt {petName} <PawPrint aria-hidden="true" className="h-5 w-5 shrink-0" /></span>
+        : pet.status === 'adopted' ? <span className="inline-flex items-center gap-2">{petName} has been adopted <Home aria-hidden="true" className="h-5 w-5 shrink-0" /></span>
           : `Not available (${PET_STATUS_LABELS[pet.status]?.label ?? pet.status})`;
   const adoptDisabled = !myApplication && !canAdopt;
 
@@ -178,7 +178,7 @@ const PetDetails = ({ initialPet }: PetDetailsProps) => {
       {showSuccess && (
         <div className="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
           <div className="bg-white rounded-[2rem] p-8 max-w-md w-full text-center shadow-2xl">
-            <div className="text-6xl mb-4">🎉</div>
+            <PartyPopper aria-hidden="true" className="mx-auto mb-4 h-16 w-16 text-playful-coral" strokeWidth={1.5} />
             <h2 className="text-3xl font-heading font-bold text-playful-text mb-2">
               Application Sent!
             </h2>

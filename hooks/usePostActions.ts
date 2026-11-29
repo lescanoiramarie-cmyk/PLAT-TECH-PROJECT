@@ -5,9 +5,9 @@ import { supabase } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import type { Json } from '@/lib/supabase/types';
 
-const POST_QUERIES = ['community-posts', 'community-post', 'related-posts', 'my-posts', 'editable-post'];
+const POST_QUERIES = ['community-posts', 'community-post', 'related-posts', 'my-posts', 'editable-post', 'admin-posts', 'admin-post'];
 
-function useRefreshPosts() {
+export function useRefreshPosts() {
     const queryClient = useQueryClient();
     return () => POST_QUERIES.forEach((key) => { void queryClient.invalidateQueries({ queryKey: [key] }); });
 }
@@ -44,7 +44,7 @@ export function useEditablePost(postId: string | undefined) {
         queryFn: async () => {
             const { data, error } = await supabase
                 .from('community_posts')
-                .select('id, title, slug, content, content_text, tags, featured_image_url, author_id')
+                .select('id, title, slug, content, content_text, tags, featured_image_url, author_id, status, is_pinned')
                 .eq('id', postId!)
                 .maybeSingle();
             if (error) throw error;
@@ -64,6 +64,8 @@ export function useUpdatePost() {
             content_text: string;
             tags: string[];
             featured_image_url: string | null;
+            status?: string;
+            is_pinned?: boolean;
         }) => {
             const { data, error } = await supabase
                 .from('community_posts')

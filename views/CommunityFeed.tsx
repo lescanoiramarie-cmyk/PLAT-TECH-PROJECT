@@ -4,7 +4,8 @@ import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
-import { Flame, Clock, TrendingUp, ChevronDown, LayoutGrid, List, PenSquare } from 'lucide-react';
+import { Flame, Clock, TrendingUp, ChevronDown, LayoutGrid, List, PenSquare, PawPrint } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import { useEffect, useRef, Suspense } from 'react';
 import PostCard from '@/components/community/PostCard';
@@ -87,7 +88,7 @@ const CommunityFeedInner = ({ variant = 'page', initialPosts: initialPostsProp }
                             </span>
                         </h1>
                         <p className="text-lg md:text-3xl text-gray-600 font-bold max-w-4xl mx-auto mt-4 lg:mt-8 font-heading">
-                            Join our community of pet lovers 🐾
+                            Join our community of pet lovers<InlineIcon icon={PawPrint} />
                         </p>
                     </div>
                 )}

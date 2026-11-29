@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
     Home, Compass, PawPrint, MessageCircle, HeartHandshake,
-    ShoppingBag, LogIn, LogOut, Shield, ChevronsLeft, ChevronsRight, History
+    ShoppingBag, LogIn, LogOut, ChevronsLeft, ChevronsRight, History
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUnreadCount } from '@/hooks/useMessages';
@@ -20,7 +20,7 @@ const colorTransition = 'transition-colors duration-150 motion-reduce:transition
 
 export default function AppSidebar({ collapsed, onToggleCollapse }: AppSidebarProps) {
     const pathname = usePathname();
-    const { user, profile, isAdmin, isAuthenticated, signOut } = useAuth();
+    const { user, profile, isAuthenticated, signOut } = useAuth();
     const { data: unreadCount = 0 } = useUnreadCount();
     const isActive = (path: string) => {
         if (path === '/') return pathname === '/';
@@ -152,15 +152,6 @@ export default function AppSidebar({ collapsed, onToggleCollapse }: AppSidebarPr
 
                         {!collapsed && (
                             <div className="flex items-center gap-2">
-                                {isAdmin && (
-                                    <Link
-                                        href="/admin"
-                                        className={`flex-1 flex min-h-11 items-center justify-center gap-1.5 px-2 py-2 rounded-xl text-xs font-semibold text-gray-600 hover:bg-gray-50 hover:text-playful-text ${colorTransition} ${focusRing}`}
-                                    >
-                                        <Shield aria-hidden="true" className="w-4 h-4" strokeWidth={2} />
-                                        Admin
-                                    </Link>
-                                )}
                                 <button
                                     type="button"
                                     onClick={handleSignOut}

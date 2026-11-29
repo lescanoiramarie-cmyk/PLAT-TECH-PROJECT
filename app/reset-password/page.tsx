@@ -2,7 +2,8 @@
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
-import { PawPrint, Lock, Eye, EyeOff, Check } from 'lucide-react';
+import { PawPrint, Lock, Eye, EyeOff, Check, PartyPopper } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import { supabase } from '@/lib/supabase/client';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 
@@ -62,7 +63,7 @@ export default function ResetPasswordPage() {
                         </div>
                     </div>
                     <h1 className="text-4xl font-heading font-black text-playful-text">
-                        New Password 🔒
+                        New Password<InlineIcon icon={Lock} />
                     </h1>
                     <p className="mt-2 text-gray-600 font-medium">
                         Choose a strong password for your account.
@@ -76,7 +77,7 @@ export default function ResetPasswordPage() {
                                 <Check className="w-8 h-8 text-green-600" />
                             </div>
                             <h2 className="text-xl font-heading font-bold text-playful-text mb-2">
-                                Password Updated! 🎉
+                                Password Updated!<InlineIcon icon={PartyPopper} />
                             </h2>
                             <p className="text-gray-500 font-medium text-sm">
                                 Redirecting you to the app...

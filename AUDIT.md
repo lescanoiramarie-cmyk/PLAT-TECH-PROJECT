@@ -4,6 +4,8 @@
 **Compared with:** commit `ce48197`
 **Scope:** the change requests below. The structure of the system (Next.js app, Supabase, Render, routes, tables) is the same.
 
+> The second part, [Update of 30 November 2026](#update-of-30-november-2026), describes the later changes. Where the two differ, the second part is valid.
+
 ## Still to do by the team
 
 These steps need an account that can open the Supabase dashboard. The code cannot do them.
@@ -97,3 +99,61 @@ People who can open the Supabase dashboard can still see all data there. This is
 - **API testing.** `POST /api/pets` now needs an admin. For Postman, the API accepts an access token. [How to get one](PROJECT_DOCS.md#before-test-2-get-an-admin-token)
 - **Internal names.** The browser storage keys still contain the old name, because changing them would reset the theme and the privacy choices of every visitor.
 - **India.** Some texts still mention India, from the original project. This was not part of the requests.
+
+## Update of 30 November 2026
+
+Compared with commit `dc3d5c3`. A read-only check showed that steps 1 and 2 of the list above are done: the live database has the script of 29 November, and Google sign-in is on. **Run [supabase_setup.sql](supabase_setup.sql) again**, because it has new rules for posts. Running it again is safe.
+
+### Emojis became icons
+
+Every emoji in the pages became an icon of the icon library that was already used. E-mail templates use small pictures (`public/email-icons`); paste the templates into Supabase again. Texts that cannot show icons (chat greeting, README, roadmap, script output) use words. Old notes in `docs` and the tool files in `.agents` were not changed.
+
+### Admins have no member view
+
+| What | Now |
+|---|---|
+| Member pages | Each one leads an admin to its place in the panel, for example `/community/...` to that post in **Posts**, `/messages` to **Messages**, `/` to the dashboard. Member pages are not shown for a moment either. |
+| Sign-in, notifications, old bookmarks | Open the place in the panel |
+| Admin menu | Without "As a member" and "Back to site"; with Account Settings and Sign out. Light and dark mode are next to the bell. |
+| Chat with a member | Starts in **Admin > Messages**, from an application, a post, a comment or **Users** |
+| Look at a pet | Preview in **Listings** |
+| Member pages | Admin buttons were removed, because admins never see these pages |
+
+Files: `lib/admin-path.ts`, `components/LayoutShell.tsx`, `app/admin/*`. This is a rule of the pages. Pets, posts and products stay public information, so an admin who signs out sees the site like any visitor.
+
+### Complete post management
+
+| Function | Where |
+|---|---|
+| Write a post; save it as a draft; pin it | Posts > Write a Post |
+| Read a post with all details, in any status | Posts > open a post |
+| Edit title, text, picture, tags, status and pin of every post | Edit |
+| Publish, make draft, flag, remove (can be undone), delete for good | List and post page |
+| Work on several posts at once | Check boxes in the list |
+| Search in title, text, author and tag; filter by status, tag, author or pin; sort; 20 per page | List |
+| Read, answer and delete comments | Post page |
+| Message the author | Post page |
+
+### Errors that were found and fixed
+
+| Problem | Solution |
+|---|---|
+| Pinning a post had no effect | Pinned posts are on top of the feed and are marked |
+| An author could publish a removed post again, pin it, or change its number of likes, by calling the database directly | A database rule refuses it |
+| Authors were not told about moderation | They get a notification |
+| The numbers on the status tabs were wrong while a filter was active | They are counted from all matching posts |
+| Failed changes in Posts looked successful | An error message is shown and the list is loaded again |
+| A view was counted again each time a post was reloaded, for example after a like | Counted once per visit |
+| If the roles could not be loaded, rights of a previous account could stay | They are cleared when the account changes |
+| The pending filter of the dashboard link was ignored in Listings | It is applied |
+
+### Tests
+
+| Test | Result |
+|---|---|
+| Type check, lint, production build | pass |
+| Unit and component tests | 323 of 323 pass |
+| Database script (three starting points, each run twice) | 109 of 109 checks pass |
+| Browser test with a simulated Supabase, as admin and as member | all checks pass |
+
+**Not tested:** the live database, real e-mails, and the live updates of the real Supabase Realtime service.

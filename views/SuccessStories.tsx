@@ -1,7 +1,8 @@
 'use client';
 
 import { useEffect } from 'react';
-import { Mail, ArrowRight, PawPrint, Star, Users, Award } from 'lucide-react';
+import { Mail, ArrowRight, PawPrint, Star, Users, Award, Heart, Home } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import ContactLink from '@/components/ContactLink';
 import Link from 'next/link';
 import PrimaryButton from '@/components/ui/PrimaryButton';
@@ -30,7 +31,7 @@ const SuccessStories = () => {
             </span>
           </h1>
           <p className="text-2xl md:text-3xl text-gray-600 font-bold max-w-4xl mx-auto mt-8 font-heading">
-            Heartwarming stories of rescued pets finding their forever homes 🏡
+            Heartwarming stories of rescued pets finding their forever homes<InlineIcon icon={Home} />
           </p>
         </ScrollReveal>
 
@@ -105,7 +106,7 @@ const SuccessStories = () => {
 
             <div className="text-xl text-gray-600 font-medium leading-relaxed mb-8 space-y-4 relative z-10">
               <p>
-                We love hearing about how our adopted pets are doing in their new homes! ❤️
+                We love hearing about how our adopted pets are doing in their new homes!<InlineIcon icon={Heart} className="fill-current text-red-500" />
               </p>
               <p>
                 Send us your story and photos, and we may feature it when our success stories section launches.

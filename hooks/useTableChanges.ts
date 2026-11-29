@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { supabase } from '@/lib/supabase/client';
 
-type WatchedTable = 'pet_listings' | 'adoption_applications' | 'notifications' | 'messages' | 'conversations' | 'products';
+type WatchedTable = 'pet_listings' | 'adoption_applications' | 'notifications' | 'messages' | 'conversations' | 'products' | 'community_posts' | 'post_comments';
 
 interface Options {
     /** e.g. `user_id=eq.123` (one column, as supported by Supabase Realtime) */

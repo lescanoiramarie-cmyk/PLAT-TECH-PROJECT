@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
-import { Trash2, Search, Eye, CheckCheck, UserPlus, ChevronDown, Pencil, Plus } from 'lucide-react';
-import Link from 'next/link';
-import { generatePetSlug } from '@/utils/slugUtils';
+import { Trash2, Search, Eye, CheckCheck, UserPlus, ChevronDown, Pencil, Plus, PawPrint } from 'lucide-react';
+import { parseSlugId } from '@/utils/slugUtils';
+import PetPreview from './PetPreview';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import PetListingForm, { type EditablePet } from '@/components/pet-listing/PetListingForm';
 import { useTableChanges } from '@/hooks/useTableChanges';
@@ -84,10 +85,17 @@ function StatusDropdown({ listing, onUpdate }: { listing: Listing; onUpdate: (id
 }
 
 export default function ListingsPage() {
+    return <Suspense fallback={null}><Listings /></Suspense>;
+}
+
+function Listings() {
+    const searchParams = useSearchParams();
+    const [viewing, setViewing] = useState<Listing | null>(null);
     const [listings, setListings] = useState<Listing[]>([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
-    const [statusFilter, setStatusFilter] = useState<string>('all');
+    const requestedStatus = searchParams.get('status') ?? '';
+    const [statusFilter, setStatusFilter] = useState<string>((statusOptions as readonly string[]).includes(requestedStatus) ? requestedStatus : 'all');
     const [bulkUpdating, setBulkUpdating] = useState(false);
     const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
     const [showApproveAll, setShowApproveAll] = useState(false);
@@ -121,6 +129,20 @@ export default function ListingsPage() {
         loadListings();
     }, [loadListings]);
     useTableChanges('pet_listings', loadListings);
+
+    // Links into this page: "?new=1" adds a pet, "?pet=..." shows one
+    const wantsNew = searchParams.get('new') === '1';
+    useEffect(() => { if (wantsNew) setEditing('new'); }, [wantsNew]);
+    const requestedPet = searchParams.get('pet');
+    const openedPet = useRef<string | null>(null);
+    useEffect(() => {
+        if (!requestedPet || openedPet.current === requestedPet) return;
+        const id = parseSlugId(requestedPet);
+        const pet = id ? listings.find(listing => listing.id.startsWith(id)) : undefined;
+        if (!pet) return;
+        openedPet.current = requestedPet;
+        setViewing(pet);
+    }, [requestedPet, listings]);
 
     // Optimistic status update — update local state immediately, then persist
     const updateStatus = async (id: string, status: string) => {
@@ -281,8 +303,8 @@ export default function ListingsPage() {
                                         loading="lazy"
                                     />
                                 ) : (
-                                    <div className="w-full h-full flex items-center justify-center text-gray-400 text-2xl">
-                                        🐾
+                                    <div className="w-full h-full flex items-center justify-center text-gray-400">
+                                        <PawPrint aria-hidden="true" className="h-8 w-8" />
                                     </div>
                                 )}
                             </div>
@@ -307,13 +329,14 @@ export default function ListingsPage() {
 
                             {/* Actions — minimal: View, Assign, Delete */}
                             <div className="flex gap-2 flex-shrink-0">
-                                <Link
-                                    href={`/pet/${listing.slug || generatePetSlug(listing.pet_name, listing.id)}`}
+                                <button
+                                    onClick={() => setViewing(listing)}
+                                    aria-label={`View ${listing.pet_name}`}
                                     className="p-2 bg-gray-100 text-gray-600 rounded-lg hover:bg-gray-200 transition-colors"
                                     title="View listing"
                                 >
                                     <Eye className="w-4 h-4" />
-                                </Link>
+                                </button>
 
                                 <button
                                     onClick={() => setEditing(listing)}
@@ -404,6 +427,8 @@ export default function ListingsPage() {
                     onClick={() => { setAssigningId(null); setUserSearch(''); setUserResults([]); }}
                 />
             )}
+
+            {viewing && <PetPreview pet={viewing} onClose={() => setViewing(null)} />}
 
             {editing && (
                 <PetListingForm

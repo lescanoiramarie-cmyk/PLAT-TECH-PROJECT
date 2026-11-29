@@ -13,6 +13,7 @@ import {
   SITE_URL,
 } from "@/lib/site";
 import { THEME_BOOTSTRAP } from "@/lib/theme";
+import { ADMIN_BOOTSTRAP } from '@/lib/admin-path';
 import Script from "next/script";
 
 const quicksand = localFont({
@@ -176,7 +177,7 @@ export default function RootLayout({
         <Script
           id="theme-init"
           strategy="beforeInteractive"
-          dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP }}
+          dangerouslySetInnerHTML={{ __html: THEME_BOOTSTRAP + ADMIN_BOOTSTRAP }}
         />
         <Providers>
           <Suspense fallback={null}>

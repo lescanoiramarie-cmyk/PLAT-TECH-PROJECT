@@ -4,6 +4,7 @@
 import { createContext, useContext, useState, useEffect, useCallback, ReactNode } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { authCallbackUrl } from '@/lib/auth-redirect';
+import { rememberAdmin } from '@/lib/admin-path';
 import type { User, AuthState, AuthContextValue, Profile, UserRole } from '@/types';
 
 /**
@@ -99,12 +100,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             const roles = (roleRows || []).map(r => r.role).filter(Boolean) as string[];
             const isAdmin = roles.includes('admin');
 
+            // When the roles cannot be read, keep what is known about this person.
             setAuthState(prev => ({
                 ...prev,
                 profile: profile as Profile | null,
-                roles,
-                isAdmin,
+                ...(rolesError ? {} : { roles, isAdmin }),
             }));
+            if (!rolesError) rememberAdmin(isAdmin);
         } catch {
             // Profile/roles fetch failed — non-critical
         }
@@ -138,6 +140,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
             if (!user) {
                 // Logged out or no session — clear everything
+                rememberAdmin(false);
                 setAuthState({
                     ...defaultAuthState,
                     isLoading: false,
@@ -148,6 +151,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             // Set user immediately (still loading profile/roles)
             setAuthState(prev => ({
                 ...prev,
+                // Nothing of the previous account may carry over
+                ...(prev.user && prev.user.id !== user.id ? { profile: null, roles: [], isAdmin: false } : {}),
                 user,
                 isAuthenticated: true,
                 // A different person signed in: wait for their profile and roles, so

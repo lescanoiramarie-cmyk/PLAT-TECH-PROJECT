@@ -6,7 +6,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { useMyPosts } from '@/hooks/usePostActions';
 
 const HomeRightSidebar = () => {
-    const { isAuthenticated, isAdmin, user, profile } = useAuth();
+    const { isAuthenticated, user, profile } = useAuth();
     const { data: myPosts = [] } = useMyPosts();
     const recentPosts = myPosts.filter(post => post.status === 'published').slice(0, 3);
 
@@ -72,7 +72,6 @@ const HomeRightSidebar = () => {
                 </div>
                 <div className="p-2">
                     {[
-                        ...(isAdmin ? [{ href: '/list-pet', label: 'List a Pet', icon: PenSquare, color: 'text-playful-coral' }] : []),
                         { href: '/success-stories', label: 'Success Stories', icon: Award, color: 'text-green-500' },
                         { href: '/welcome', label: 'About AmPawn', icon: BookOpen, color: 'text-playful-teal' },
                     ].map(link => (

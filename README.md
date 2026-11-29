@@ -1,4 +1,4 @@
-# 🐾 AmPawn - Pet Adoption Community
+# AmPawn - Pet Adoption Community
 
 A modern, open-source pet adoption platform and community hub connecting shelters, rescues, and potential pet parents. Built with Next.js for SEO-first rendering and deployed on Render.
 
@@ -10,36 +10,36 @@ A modern, open-source pet adoption platform and community hub connecting shelter
 
 ---
 
-## ✨ Features
+## Features
 
 ### For Pet Adopters
-- 🔍 **Advanced Search & Filtering** — Find pets by type, breed, age, location, and more
-- 📱 **Responsive Design** — Seamless experience across desktop, tablet, and mobile
-- 🖼️ **Pet Profiles** — Detailed information including photos, medical history, and personality
-- 💬 **Direct Contact** — Connect directly with shelters, caregivers and the admins
-- 📋 **My Adoptions & Adoption History** — Follow each application live and look back at closed ones
-- 🔔 **Notification Bell** — Alerts for messages, adoption progress, comments and likes
+- **Advanced Search & Filtering** — Find pets by type, breed, age, location, and more
+- **Responsive Design** — Seamless experience across desktop, tablet, and mobile
+- **Pet Profiles** — Detailed information including photos, medical history, and personality
+- **Direct Contact** — Connect directly with shelters, caregivers and the admins
+- **My Adoptions & Adoption History** — Follow each application live and look back at closed ones
+- **Notification Bell** — Alerts for messages, adoption progress, comments and likes
 
 ### For Admins
-- 📝 **Pet Listing** — Only admins post pets for adoption
-- 🔒 **Secure** — Supabase Auth with Row-Level Security; private chats stay private, also from admins
+- **Pet Listing** — Only admins post pets for adoption
+- **Secure** — Supabase Auth with Row-Level Security; private chats stay private, also from admins
 
 ### Community & Engagement
-- 💬 **Community Forums** — Discuss tips, share success stories, and ask for advice
-- 🛍️ **Store** — Pet products that all open on Amazon
-- 📬 **Direct Messaging** — Connect directly with shelters, caregivers, and fellow adopters
-- 🛡️ **Admin Panel** — Add pets and products, confirm applications, answer messages to the admins, moderate posts
+- **Community Forums** — Discuss tips, share success stories, and ask for advice
+- **Store** — Pet products that all open on Amazon
+- **Direct Messaging** — Connect directly with shelters, caregivers, and fellow adopters
+- **Admin Panel** — Add pets and products, confirm applications, answer messages to the admins, and manage posts and comments. Admins have no member view
 
 ### Technical Highlights
-- 🚀 **SSR + SEO** — Server-rendered pages with dynamic Open Graph meta tags per pet
-- ⚡ **Fast Performance** — Next.js App Router with static generation and ISR
-- 🎨 **Modern UI** — Playful design with Framer Motion animations and shadcn/ui
-- 🔐 **Secure Backend** — Supabase with Row-Level Security (RLS)
-- ✅ **Type-Safe** — Full TypeScript with strict mode
+- **SSR + SEO** — Server-rendered pages with dynamic Open Graph meta tags per pet
+- **Fast Performance** — Next.js App Router with static generation and ISR
+- **Modern UI** — Playful design with Framer Motion animations and shadcn/ui
+- **Secure Backend** — Supabase with Row-Level Security (RLS)
+- **Type-Safe** — Full TypeScript with strict mode
 
 ---
 
-## 🛠️ Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 |-------|-----------|
@@ -57,7 +57,7 @@ A modern, open-source pet adoption platform and community hub connecting shelter
 
 ---
 
-## 🚀 Getting Started
+## Getting Started
 
 ### Prerequisites
 
@@ -88,7 +88,7 @@ Open [http://localhost:3000](http://localhost:3000) to see the app.
 
 ---
 
-## 🔐 Environment Setup
+## Environment Setup
 
 Create a `.env.local` file with your Supabase credentials:
 
@@ -101,7 +101,7 @@ NEXT_PUBLIC_SUPABASE_ANON_KEY=your-anon-key-here
 
 ---
 
-## 💻 Development
+## Development
 
 ### Available Scripts
 
@@ -115,7 +115,7 @@ npm run type-check   # TypeScript check
 
 ---
 
-## 📁 Project Structure
+## Project Structure
 
 ```
 PLAT-TECH-PROJECT/
@@ -165,7 +165,7 @@ PLAT-TECH-PROJECT/
 
 ---
 
-## 🏗️ Deployment
+## Deployment
 
 ### Render
 
@@ -183,7 +183,7 @@ See [PROJECT_DOCS.md](PROJECT_DOCS.md) for the architecture and API testing guid
 
 ---
 
-## 🤝 Contributing
+## Contributing
 
 We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
@@ -197,7 +197,7 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ---
 
-## 📄 License
+## License
 
 AGPL-3.0 — see [LICENSE](LICENSE) for details. AmPawn is based on the open-source [adoptdontshop](https://github.com/mouhurtik/adoptdontshop) project.
 
@@ -205,7 +205,7 @@ AGPL-3.0 — see [LICENSE](LICENSE) for details. AmPawn is based on the open-sou
 
 <div align="center">
 
-**Made with ❤️ for pets looking for their forever homes** 🐾
+**Made with love for pets looking for their forever homes**
 
 [Report Bug](../../issues) · [Request Feature](../../issues)
 

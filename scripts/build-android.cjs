@@ -18,17 +18,17 @@ const shouldOpen = args.includes('--open');
 const shouldClean = args.includes('--clean');
 
 function run(cmd, label) {
-    console.log(`\n🔧 ${label}...`);
+    console.log(`\n${label}...`);
     try {
         execSync(cmd, { stdio: 'inherit', cwd: __dirname + '/..' });
-        console.log(`✓ ${label} complete`);
+        console.log(`[ok] ${label} complete`);
     } catch (error) {
-        console.error(`✗ ${label} failed`);
+        console.error(`[error] ${label} failed`);
         process.exit(1);
     }
 }
 
-console.log('📱 AmPawn Android Build');
+console.log('AmPawn Android Build');
 console.log('================================\n');
 
 // Clean if requested
@@ -41,13 +41,13 @@ if (shouldClean) {
 // Copy any updated config
 run('npx cap copy android', 'Copy web assets');
 
-console.log('\n✅ Android project synced successfully!');
+console.log('\n[ok] Android project synced successfully!');
 console.log('   Project: mobile/android');
 
 if (shouldOpen) {
-    console.log('\n📂 Opening Android Studio...');
+    console.log('\nOpening Android Studio...');
     run('npx cap open android', 'Open Android Studio');
 } else {
-    console.log('\n💡 Run with --open to launch Android Studio');
+    console.log('\nRun with --open to launch Android Studio');
     console.log('   Or: npx cap open android');
 }

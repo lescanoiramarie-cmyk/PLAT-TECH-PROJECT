@@ -71,15 +71,11 @@ describe('Navbar', () => {
     expect(aboutLinks.length).toBeGreaterThan(0);
   });
 
-  it('offers "List a Pet" to admins only', () => {
-    auth.isAdmin = false;
-    const { unmount } = renderWithClient(<Navbar />);
-    expect(screen.queryByText(/list.*pet/i)).not.toBeInTheDocument();
-    unmount();
-
+  it('has no admin tools', () => {
     auth.isAdmin = true;
     renderWithClient(<Navbar />);
-    expect(screen.getAllByText(/list.*pet/i).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/list.*pet/i)).not.toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument();
     auth.isAdmin = false;
   });
 

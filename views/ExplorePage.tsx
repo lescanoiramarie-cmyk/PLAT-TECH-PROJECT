@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import Link from 'next/link';
-import { Search, Compass, ArrowRight, PawPrint, TrendingUp, X } from 'lucide-react';
+import { Search, Compass, ArrowRight, PawPrint, TrendingUp, X, Cat, Dog, HandHeart, Heart, Lightbulb } from 'lucide-react';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import { useCommunityPosts } from '@/hooks/useCommunity';
 import ExploreSidebar from '@/components/home/HomeSidebar';
@@ -10,12 +10,12 @@ import SmoothScroll from '@/components/ui/SmoothScroll';
 import PostCardList from '@/components/community/PostCardList';
 
 const SEARCH_SUGGESTIONS = [
-    { emoji: '🐕', label: 'Dogs', query: 'dogs' },
-    { emoji: '🐱', label: 'Cats', query: 'cats' },
-    { emoji: '❤️', label: 'Adoption Stories', query: 'adoption' },
-    { emoji: '💡', label: 'Pet Care Tips', query: 'tips' },
-    { emoji: '🔍', label: 'Lost & Found', query: 'lost found' },
-    { emoji: '🤝', label: 'Volunteering', query: 'volunteering' },
+    { icon: Dog, label: 'Dogs', query: 'dogs' },
+    { icon: Cat, label: 'Cats', query: 'cats' },
+    { icon: Heart, label: 'Adoption Stories', query: 'adoption' },
+    { icon: Lightbulb, label: 'Pet Care Tips', query: 'tips' },
+    { icon: Search, label: 'Lost & Found', query: 'lost found' },
+    { icon: HandHeart, label: 'Volunteering', query: 'volunteering' },
 ];
 
 const ExplorePage = () => {
@@ -112,7 +112,7 @@ const ExplorePage = () => {
                                                 onClick={() => handleSuggestionClick(s.query)}
                                                 className="flex items-center gap-3 w-full px-4 py-3 text-left hover:bg-purple-50/50 transition-colors"
                                             >
-                                                <span className="text-base">{s.emoji}</span>
+                                                <s.icon aria-hidden="true" className="h-4 w-4 shrink-0 text-purple-600" />
                                                 <span className="text-sm font-medium text-gray-700">{s.label}</span>
                                             </button>
                                         ))}

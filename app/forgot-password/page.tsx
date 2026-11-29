@@ -2,7 +2,8 @@
 
 import { useState, useCallback } from 'react';
 import Link from 'next/link';
-import { PawPrint, Mail, ArrowLeft, Check } from 'lucide-react';
+import { PawPrint, Mail, ArrowLeft, Check, KeyRound, MailCheck } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import { supabase } from '@/lib/supabase/client';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import Turnstile from '@/components/ui/Turnstile';
@@ -44,7 +45,7 @@ export default function ForgotPasswordPage() {
                         </div>
                     </div>
                     <h1 className="text-4xl font-heading font-black text-playful-text">
-                        Forgot Password? 🐶
+                        Forgot Password?<InlineIcon icon={KeyRound} />
                     </h1>
                     <p className="mt-2 text-gray-600 font-medium">
                         No worries! We&apos;ll send you a reset link.
@@ -58,7 +59,7 @@ export default function ForgotPasswordPage() {
                                 <Check className="w-8 h-8 text-green-600" />
                             </div>
                             <h2 className="text-xl font-heading font-bold text-playful-text mb-2">
-                                Check your email! 📬
+                                Check your email!<InlineIcon icon={MailCheck} />
                             </h2>
                             <p className="text-gray-500 font-medium text-sm mb-6">
                                 We&apos;ve sent a password reset link to <strong>{email}</strong>.

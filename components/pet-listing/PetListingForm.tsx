@@ -1,5 +1,7 @@
 'use client';
 
+import { Home } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -278,7 +280,7 @@ const PetListingForm = ({ open = true, onOpenChange = () => { }, isPage = false,
                         <DialogHeader>
                             <DialogTitle className="text-3xl font-heading font-black text-center text-playful-text">{pet ? `Edit ${pet.pet_name}` : 'List a Pet'}</DialogTitle>
                             <p className="text-center text-gray-600 font-medium">
-                                {pet ? 'Update the details of this listing' : 'Help a pet find their forever home 🏡'}
+                                {pet ? 'Update the details of this listing' : <>Help a pet find their forever home<InlineIcon icon={Home} /></>}
                             </p>
                         </DialogHeader>
                         {formContent}

@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 import { useNotifications } from '@/hooks/useNotifications';
 import { useTableChanges } from '@/hooks/useTableChanges';
+import { toAdminPath } from '@/lib/admin-path';
 
 /**
  * Keeps the cached data live on every page, including the admin pages:
@@ -13,7 +14,7 @@ import { useTableChanges } from '@/hooks/useTableChanges';
  */
 export default function RealtimeSync() {
     const queryClient = useQueryClient();
-    const { user } = useAuth();
+    const { user, isAdmin } = useAuth();
     const userId = user?.id ?? '';
 
     const refresh = useCallback((...keys: string[]) => {
@@ -28,14 +29,17 @@ export default function RealtimeSync() {
     const member = { enabled: !!userId, scope: userId };
     useTableChanges('adoption_applications', () => refresh('my-adoptions'), member);
     useTableChanges('messages', () => refresh('messages', 'conversations', 'unreadCount'), member);
+    useTableChanges('post_comments', () => refresh('post-comments'), member);
+    // Not the member feed: every view changes a post, so each visit would reload it for everyone.
+    useTableChanges('community_posts', () => refresh('admin-posts', 'admin-post'), { enabled: isAdmin, scope: userId });
     useTableChanges('notifications', () => refresh('notifications'), { ...member, filter: `user_id=eq.${userId}` });
 
-    useNotificationToasts(userId);
+    useNotificationToasts(userId, isAdmin);
     return null;
 }
 
 /** Show a toast for notifications that arrive while the page is open. */
-function useNotificationToasts(userId: string) {
+function useNotificationToasts(userId: string, isAdmin: boolean) {
     const { data } = useNotifications();
     const lastSeen = useRef<{ userId: string; time: number } | null>(null);
 
@@ -55,8 +59,8 @@ function useNotificationToasts(userId: string) {
         // The open conversation already shows its own new messages.
         const here = `${window.location.pathname}${window.location.search}`;
         fresh.slice(0, 3).forEach((item) => {
-            if (item.link && item.link === here) return;
+            if (item.link && (isAdmin ? toAdminPath(item.link) : item.link) === here) return;
             toast(item.message, { id: item.id });
         });
-    }, [data, userId]);
+    }, [data, userId, isAdmin]);
 }

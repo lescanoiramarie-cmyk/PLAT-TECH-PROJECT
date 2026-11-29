@@ -68,7 +68,7 @@ const SUPABASE_KEY =
 
 if (!SUPABASE_URL || !SUPABASE_KEY) {
     console.error(
-        '❌ Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local'
+        '[error] Missing NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_ANON_KEY in .env.local'
     );
     process.exit(1);
 }
@@ -117,7 +117,7 @@ function isAlreadyWebP(url: string): boolean {
 // ─── Pet Listings Migration ────────────────────────────────
 
 async function migratePetImages() {
-    console.log('\n🐾 Migrating pet listing images to WebP...\n');
+    console.log('\nMigrating pet listing images to WebP...\n');
 
     const { data: pets, error } = await supabase
         .from('pet_listings')
@@ -125,7 +125,7 @@ async function migratePetImages() {
         .not('image_url', 'is', null);
 
     if (error) {
-        console.error('❌ Failed to fetch pet_listings:', error.message);
+        console.error('[error] Failed to fetch pet_listings:', error.message);
         return;
     }
 
@@ -144,13 +144,13 @@ async function migratePetImages() {
         const imageUrl = pet.image_url as string;
 
         if (isAlreadyWebP(imageUrl)) {
-            console.log(`  ⏭️  [${pet.pet_name}] Already WebP — skipping`);
+            console.log(`  [skip] [${pet.pet_name}] Already WebP — skipping`);
             skipped++;
             continue;
         }
 
         try {
-            console.log(`  ⏳ [${pet.pet_name}] Downloading...`);
+            console.log(`  [wait] [${pet.pet_name}] Downloading...`);
             const originalBuffer = await downloadImage(imageUrl);
 
             console.log(
@@ -198,18 +198,18 @@ async function migratePetImages() {
 
             if (updateError) throw updateError;
 
-            console.log(`  ✅ [${pet.pet_name}] Done → ${urlData.publicUrl}\n`);
+            console.log(`  [ok] [${pet.pet_name}] Done → ${urlData.publicUrl}\n`);
             converted++;
 
             // Optional: delete old file from bucket
             // const oldPath = extractBucketPath(imageUrl, 'pet-images');
             // if (oldPath) {
             //     await supabase.storage.from('pet-images').remove([oldPath]);
-            //     console.log(`     🗑️  Deleted old file: ${oldPath}`);
+            //     console.log(`     [deleted] Deleted old file: ${oldPath}`);
             // }
         } catch (err) {
             const msg = err instanceof Error ? err.message : String(err);
-            console.error(`  ❌ [${pet.pet_name}] Failed: ${msg}\n`);
+            console.error(`  [error] [${pet.pet_name}] Failed: ${msg}\n`);
             failed++;
         }
     }
@@ -222,7 +222,7 @@ async function migratePetImages() {
 // ─── Community Posts Migration ─────────────────────────────
 
 async function migrateCommunityImages() {
-    console.log('\n📝 Migrating community post images to WebP...\n');
+    console.log('\nMigrating community post images to WebP...\n');
 
     const { data: posts, error } = await supabase
         .from('community_posts')
@@ -230,7 +230,7 @@ async function migrateCommunityImages() {
         .not('featured_image_url', 'is', null);
 
     if (error) {
-        console.error('❌ Failed to fetch community_posts:', error.message);
+        console.error('[error] Failed to fetch community_posts:', error.message);
         return;
     }
 
@@ -249,13 +249,13 @@ async function migrateCommunityImages() {
         const imageUrl = post.featured_image_url as string;
 
         if (isAlreadyWebP(imageUrl)) {
-            console.log(`  ⏭️  [${post.title}] Already WebP — skipping`);
+            console.log(`  [skip] [${post.title}] Already WebP — skipping`);
             skipped++;
             continue;
         }
 
         try {
-            console.log(`  ⏳ [${post.title}] Downloading...`);
+            console.log(`  [wait] [${post.title}] Downloading...`);
             const originalBuffer = await downloadImage(imageUrl);
 
             console.log(
@@ -303,11 +303,11 @@ async function migrateCommunityImages() {
 
             if (updateError) throw updateError;
 
-            console.log(`  ✅ [${post.title}] Done → ${urlData.publicUrl}\n`);
+            console.log(`  [ok] [${post.title}] Done → ${urlData.publicUrl}\n`);
             converted++;
         } catch (err) {
             const msg = err instanceof Error ? err.message : String(err);
-            console.error(`  ❌ [${post.title}] Failed: ${msg}\n`);
+            console.error(`  [error] [${post.title}] Failed: ${msg}\n`);
             failed++;
         }
     }
@@ -320,7 +320,7 @@ async function migrateCommunityImages() {
 // ─── Founder Photo Migration ───────────────────────────────
 
 async function migrateFounderPhoto() {
-    console.log('\n👤 Migrating founder photo to WebP...\n');
+    console.log('\nMigrating founder photo to WebP...\n');
 
     try {
         // Check if already uploaded
@@ -332,12 +332,12 @@ async function migrateFounderPhoto() {
             const { data: urlData } = supabase.storage
                 .from('pet-images')
                 .getPublicUrl(FOUNDER_DEST_PATH);
-            console.log(`  ⏭️  Already exists at ${urlData.publicUrl} — skipping`);
-            console.log('  ⚠️  Remember to update AboutUs.tsx and OurStoryWidget.tsx with this URL');
+            console.log(`  [skip] Already exists at ${urlData.publicUrl} — skipping`);
+            console.log('  [warning] Remember to update AboutUs.tsx and OurStoryWidget.tsx with this URL');
             return urlData.publicUrl;
         }
 
-        console.log('  ⏳ Downloading from Google Photos...');
+        console.log('  [wait] Downloading from Google Photos...');
         const originalBuffer = await downloadImage(FOUNDER_PHOTO_URL);
         console.log(
             `     Original: ${(originalBuffer.length / 1024).toFixed(0)} KB`
@@ -367,14 +367,14 @@ async function migrateFounderPhoto() {
             .from('pet-images')
             .getPublicUrl(FOUNDER_DEST_PATH);
 
-        console.log(`  ✅ Founder photo uploaded → ${urlData.publicUrl}`);
+        console.log(`  [ok] Founder photo uploaded → ${urlData.publicUrl}`);
         console.log(
-            '  ⚠️  Now update AboutUs.tsx and OurStoryWidget.tsx with this URL'
+            '  [warning] Now update AboutUs.tsx and OurStoryWidget.tsx with this URL'
         );
         return urlData.publicUrl;
     } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        console.error(`  ❌ Founder photo migration failed: ${msg}`);
+        console.error(`  [error] Founder photo migration failed: ${msg}`);
         return null;
     }
 }

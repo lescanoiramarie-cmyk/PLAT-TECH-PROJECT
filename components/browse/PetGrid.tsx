@@ -3,6 +3,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { PawPrint, ChevronDown } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import PetCard from '@/components/PetCard';
 import type { Pet } from '@/types';
 import Pagination from './Pagination';
@@ -86,7 +87,7 @@ const PetGrid = ({
           animate={{ opacity: 1 }}
           transition={{ delay: 0.2 }}
         >
-          No pets found matching your criteria 🐾
+          No pets found matching your criteria<InlineIcon icon={PawPrint} />
         </motion.p>
       </div>
     );

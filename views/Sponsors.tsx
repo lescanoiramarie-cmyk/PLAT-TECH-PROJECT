@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
-import { Mail, PawPrint, Eye, Users, Award, Building, UserCheck, Star } from 'lucide-react';
+import { Mail, PawPrint, Eye, Users, Award, Building, UserCheck, Star, Handshake } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import ContactLink from '@/components/ContactLink';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 
@@ -26,7 +27,7 @@ const Patrons = () => {
             </span>
           </h1>
           <p className="text-2xl md:text-3xl text-gray-600 font-bold max-w-4xl mx-auto mt-8 font-heading">
-            Supporting our mission to connect pets with loving homes 🤝
+            Supporting our mission to connect pets with loving homes<InlineIcon icon={Handshake} />
           </p>
         </ScrollReveal>
 

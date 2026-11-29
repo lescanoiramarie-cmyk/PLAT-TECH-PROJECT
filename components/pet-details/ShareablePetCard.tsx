@@ -1,5 +1,5 @@
 import type { Pet } from '@/types';
-import { PawPrint, MapPin, Sparkles, Heart } from 'lucide-react';
+import { PawPrint, MapPin, Sparkles, Heart, Hand } from 'lucide-react';
 
 interface ShareablePetCardProps {
     pet: Pet;
@@ -123,7 +123,7 @@ const ShareablePetCard = ({ pet, elementId }: ShareablePetCardProps) => {
                         {/* Description - Renamed Title */}
                         <div className="w-full -mt-2 flex-1">
                             <div className="flex items-center gap-3 mb-4">
-                                <span className="text-3xl" style={{ lineHeight: '1' }}>👋</span>
+                                <Hand aria-hidden="true" className="text-playful-coral" style={{ width: '32px', height: '32px', flexShrink: 0 }} />
                                 <h1 className="text-3xl font-heading font-black text-gray-900 tracking-tight" style={{ lineHeight: '1' }}>
                                     Hi, I'm {name}
                                 </h1>

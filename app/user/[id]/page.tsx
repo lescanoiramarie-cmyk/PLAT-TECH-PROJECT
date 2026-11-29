@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { useParams } from 'next/navigation';
 import Link from 'next/link';
 import { supabase } from '@/lib/supabase/client';
-import { User, MapPin, Building2, Calendar, PawPrint, FileText, ArrowLeft, Heart, Bookmark, Share2, Check, MessageCircle, HeartHandshake, History, ListChecks, Pencil, Settings } from 'lucide-react';
+import { User, MapPin, Building2, Calendar, PawPrint, FileText, ArrowLeft, Heart, Bookmark, Share2, Check, MessageCircle, HeartHandshake, History, ListChecks, Pencil, Settings, Home, Search } from 'lucide-react';
+import PostStat from '@/components/ui/PostStat';
 import { useAuth } from '@/contexts/AuthContext';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/motion/tabs';
 import ScrollReveal from '@/components/ui/ScrollReveal';
@@ -59,7 +60,7 @@ export default function PublicProfilePage() {
 }
 
 function PublicProfile({ userId }: { userId: string }) {
-    const { user, isAdmin } = useAuth();
+    const { user } = useAuth();
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [pets, setPets] = useState<PetListing[]>([]);
     const [posts, setPosts] = useState<CommunityPost[]>([]);
@@ -330,7 +331,7 @@ function PublicProfile({ userId }: { userId: string }) {
                         {[
                             { href: '/my-adoptions', label: 'My Adoptions', icon: HeartHandshake },
                             { href: '/my-adoptions/history', label: 'Adoption History', icon: History },
-                            ...(isAdmin || pets.length > 0 ? [{ href: '/profile/my-listings', label: 'My Listings', icon: ListChecks }] : []),
+                            ...(pets.length > 0 ? [{ href: '/profile/my-listings', label: 'My Listings', icon: ListChecks }] : []),
                             { href: '/community/my-posts', label: 'My Posts', icon: FileText },
                             { href: '/profile/settings', label: 'Settings', icon: Settings },
                         ].map(({ href, label, icon: Icon }) => (
@@ -401,11 +402,13 @@ function PetsGrid({ pets }: { pets: PetListing[] }) {
                                 <p className="text-sm text-gray-500 font-medium">
                                     {pet.breed ? `${pet.breed} · ` : ''}{pet.animal_type || 'Pet'}
                                 </p>
-                                <span className={`inline-block mt-2 text-xs font-bold px-3 py-1 rounded-full ${pet.status === 'adopted'
+                                <span className={`inline-flex items-center gap-1 mt-2 text-xs font-bold px-3 py-1 rounded-full ${pet.status === 'adopted'
                                     ? 'bg-green-100 text-green-700'
                                     : 'bg-playful-yellow/20 text-yellow-700'
                                     }`}>
-                                    {pet.status === 'adopted' ? '🏠 Adopted' : isAdoptable(pet.status) ? '🔍 Available' : PET_STATUS_LABELS[pet.status]?.label ?? pet.status}
+                                    {pet.status === 'adopted' ? <><Home aria-hidden="true" className="h-3.5 w-3.5" /> Adopted</>
+                                        : isAdoptable(pet.status) ? <><Search aria-hidden="true" className="h-3.5 w-3.5" /> Available</>
+                                            : PET_STATUS_LABELS[pet.status]?.label ?? pet.status}
                                 </span>
                             </div>
                         </div>
@@ -454,8 +457,8 @@ function PostsList({ posts }: { posts: CommunityPost[] }) {
                                             {post.tags[0].replace('_', ' ')}
                                         </span>
                                     )}
-                                    <span>❤️ {post.like_count}</span>
-                                    <span>💬 {post.comment_count}</span>
+                                    <PostStat icon={Heart} label="Likes" value={post.like_count} className="fill-current text-red-500" />
+                                    <PostStat icon={MessageCircle} label="Comments" value={post.comment_count} />
                                     <span className="hidden sm:inline">
                                         {format(new Date(post.created_at), 'MMM d, yyyy')}
                                     </span>

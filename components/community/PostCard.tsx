@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Heart, MessageCircle, Eye } from 'lucide-react';
+import { Heart, MessageCircle, Eye, Pin } from 'lucide-react';
 import { useLikePost, useUserLiked } from '@/hooks/useCommunity';
 import { useAuth } from '@/contexts/AuthContext';
 import PostOwnerActions from './PostOwnerActions';
@@ -37,6 +37,7 @@ export interface PostCardData {
     view_count: number;
     created_at: string;
     author_id?: string;
+    is_pinned?: boolean;
     author?: {
         display_name: string | null;
         avatar_url: string | null;
@@ -115,6 +116,11 @@ const PostCard = ({ post, priority = false }: { post: PostCardData; priority?: b
             <div className="flex flex-1 flex-col px-4 pb-3 pt-4 sm:px-5 sm:pb-4">
                 {/* Tags */}
                 <div className="flex flex-wrap gap-2 mb-3">
+                    {post.is_pinned && (
+                        <span className="inline-flex items-center gap-1 rounded-full bg-playful-coral/10 px-2.5 py-1 text-xs font-bold text-playful-coral-text">
+                            <Pin aria-hidden="true" className="h-3 w-3" /> Pinned
+                        </span>
+                    )}
                     {post.tags.map(tag => {
                         const color = TAG_COLORS[tag] || { bg: 'bg-gray-100', text: 'text-gray-600' };
                         return (

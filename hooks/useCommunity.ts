@@ -6,6 +6,9 @@ import type { Json } from '@/lib/supabase/types';
 import { useAuth } from '@/contexts/AuthContext';
 import type { PostCardData } from '@/components/community/PostCard';
 
+// A post counts as viewed once per visit, not each time it is loaded again.
+const viewedPosts = new Set<string>();
+
 export type SortOption = 'hot' | 'new' | 'top';
 
 interface FetchPostsParams {
@@ -40,7 +43,8 @@ export function useCommunityPosts({ tag = 'all', sort = 'new', limit = 20, offse
                     comment_count,
                     view_count,
                     created_at,
-                    author_id
+                    author_id,
+                    is_pinned
                 `)
                 .eq('status', 'published')
                 .range(offset, offset + limit - 1);
@@ -61,7 +65,8 @@ export function useCommunityPosts({ tag = 'all', sort = 'new', limit = 20, offse
                     break;
                 case 'new':
                 default:
-                    query = query.order('created_at', { ascending: false });
+                    // Posts pinned by the admins stay on top of the feed
+                    query = query.order('is_pinned', { ascending: false }).order('created_at', { ascending: false });
                     break;
             }
 
@@ -90,6 +95,7 @@ export function useCommunityPosts({ tag = 'all', sort = 'new', limit = 20, offse
                     view_count: post.view_count || 0,
                     created_at: post.created_at,
                     author_id: post.author_id,
+                    is_pinned: post.is_pinned,
                     author: profile ? {
                         display_name: profile.display_name,
                         avatar_url: profile.avatar_url,
@@ -124,7 +130,10 @@ export function useCommunityPost(slug: string) {
                 .single();
 
             // Increment view count (fire & forget)
-            supabase.rpc('increment_view_count', { post_id: post.id }).then(() => { });
+            if (!viewedPosts.has(post.id)) {
+                viewedPosts.add(post.id);
+                supabase.rpc('increment_view_count', { post_id: post.id }).then(() => { });
+            }
 
             return {
                 ...post,
@@ -207,6 +216,9 @@ export function useCreatePost() {
             content_text: string;
             tags: string[];
             featured_image_url?: string;
+            /** Admins may save a draft or pin the post */
+            status?: string;
+            is_pinned?: boolean;
         }) => {
             const { data, error } = await supabase
                 .from('community_posts')
@@ -218,7 +230,8 @@ export function useCreatePost() {
                     tags: post.tags,
                     featured_image_url: post.featured_image_url || null,
                     author_id: user!.id,
-                    status: 'published',
+                    status: post.status ?? 'published',
+                    ...(post.is_pinned === undefined ? {} : { is_pinned: post.is_pinned }),
                 })
                 .select()
                 .single();
@@ -228,6 +241,8 @@ export function useCreatePost() {
         },
         onSuccess: () => {
             queryClient.invalidateQueries({ queryKey: ['community-posts'] });
+            queryClient.invalidateQueries({ queryKey: ['my-posts'] });
+            queryClient.invalidateQueries({ queryKey: ['admin-posts'] });
         },
     });
 }

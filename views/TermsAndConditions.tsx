@@ -3,7 +3,8 @@
 import { useEffect } from 'react';
 import ContactLink from '@/components/ContactLink';
 import Link from 'next/link';
-import { ArrowLeft, FileText } from 'lucide-react';
+import { ArrowLeft, FileText, Check, ScrollText, X } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import { PUBLIC_CONTENT_REVIEWED, PUBLIC_CONTENT_REVIEWED_LABEL } from '@/lib/site';
@@ -29,7 +30,7 @@ const TermsAndConditions = () => {
             Terms and Conditions
           </h1>
           <p className="text-xl text-gray-600 font-medium">
-            Please read these terms carefully before using our platform 📜
+            Please read these terms carefully before using our platform<InlineIcon icon={ScrollText} />
           </p>
         </ScrollReveal>
 
@@ -61,7 +62,7 @@ const TermsAndConditions = () => {
             <ul className="list-none space-y-2 pl-4 mb-6">
               {['Provide accurate and truthful information', 'Participate in any screening processes required by the pet caregiver', 'Accept that submission of an application does not guarantee approval for adoption', 'Take full responsibility for the pet if your application is approved'].map((item, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="text-playful-mint mt-1">✓</span>
+                  <Check aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 text-green-600" strokeWidth={3} />
                   <span>{item}</span>
                 </li>
               ))}
@@ -75,7 +76,7 @@ const TermsAndConditions = () => {
             <ul className="list-none space-y-2 pl-4 mb-6">
               {['Provide accurate information about the pet\'s health, behavior, and history', 'Upload clear and recent photos of the pet', 'Respond to inquiries from potential adopters in a timely manner', 'Conduct appropriate screening of potential adopters', 'Update the listing if the pet is no longer available for adoption'].map((item, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="text-playful-mint mt-1">✓</span>
+                  <Check aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 text-green-600" strokeWidth={3} />
                   <span>{item}</span>
                 </li>
               ))}
@@ -89,7 +90,7 @@ const TermsAndConditions = () => {
             <ul className="list-none space-y-2 pl-4 mb-6">
               {['Use the platform for commercial breeding or selling of pets', 'Post false, misleading, or fraudulent information', 'Harass, abuse, or harm other users or pets', 'Use the platform for any illegal activities', 'Attempt to circumvent any fees or policies of the platform'].map((item, i) => (
                 <li key={i} className="flex items-start gap-3">
-                  <span className="text-playful-coral mt-1">✕</span>
+                  <X aria-hidden="true" className="mt-1.5 h-4 w-4 shrink-0 text-playful-coral" strokeWidth={3} />
                   <span>{item}</span>
                 </li>
               ))}

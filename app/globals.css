@@ -309,3 +309,7 @@
   padding-right: 1.5rem !important;
 }
 
+/* An admin opened a member page: hidden until the admin panel takes over. */
+html.admin-pending body {
+  visibility: hidden;
+}

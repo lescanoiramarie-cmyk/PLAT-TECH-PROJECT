@@ -1,4 +1,5 @@
-import { Upload, X } from "lucide-react";
+import { Upload, X, Camera } from "lucide-react";
+import InlineIcon from '@/components/ui/InlineIcon';
 
 interface PhotoUploadSectionProps {
     previewUrl: string | null;
@@ -55,7 +56,7 @@ const PhotoUploadSection = ({ previewUrl, onFileChange, onRemoveImage }: PhotoUp
                         <X className="h-6 w-6" />
                     </button>
                     <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/50 to-transparent p-4 text-white text-center font-bold">
-                        Looking good! 📸
+                        Looking good!<InlineIcon icon={Camera} />
                     </div>
                 </div>
             )}

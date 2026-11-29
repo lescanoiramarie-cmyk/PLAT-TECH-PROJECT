@@ -2,7 +2,8 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase/client';
-import { Shield, ShieldOff, Search } from 'lucide-react';
+import Link from 'next/link';
+import { MessageCircle, Shield, ShieldOff, Search } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
 
@@ -213,6 +214,12 @@ export default function UsersPage() {
                                                     : '—'}
                                             </td>
                                             <td data-label="Actions" className="px-6 py-4 text-right">
+                                                <div className="flex flex-wrap justify-end gap-2">
+                                                {user.id !== currentUser?.id && (
+                                                    <Link href={`/admin/messages?to=${user.id}`} className="inline-flex items-center gap-1.5 rounded-lg bg-gray-100 px-3 py-1.5 text-xs font-medium text-gray-700 transition-colors hover:bg-gray-200">
+                                                        <MessageCircle className="w-3.5 h-3.5" /> Message
+                                                    </Link>
+                                                )}
                                                 <button
                                                     onClick={() => toggleAdmin(user.id, isAdmin)}
                                                     // Removing your own role would lock you out of this page
@@ -235,6 +242,7 @@ export default function UsersPage() {
                                                         </>
                                                     )}
                                                 </button>
+                                                </div>
                                             </td>
                                         </tr>
                                     );

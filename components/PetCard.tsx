@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import { Heart, MapPin } from 'lucide-react';
+import SpeciesIcon from '@/components/ui/SpeciesIcon';
 import AuthPromptModal from '@/components/ui/AuthPromptModal';
 import Link from 'next/link';
 import { generatePetSlug } from '@/utils/slugUtils';
@@ -65,9 +66,9 @@ const PetCard = ({ id, name, breed, age, location, image, type, compact = false,
               className="h-full w-full object-cover motion-safe:transition-transform motion-safe:duration-200 motion-safe:ease-out motion-safe:group-hover/pet:scale-[1.02]"
               onError={() => setImgError(true)}
             />
-            <span className={`absolute inline-block truncate rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-playful-text shadow-sm ${compact ? 'left-2 top-2 max-w-[calc(100%-4rem)]' : 'bottom-3 left-3 max-w-[calc(100%-1.5rem)]'}`}>
-              <span aria-hidden="true">{type === 'dog' ? '🐶' : type === 'cat' ? '🐱' : '🐾'}</span>{' '}
-              {compact ? (typeof age === 'string' ? age : `${age}yr`) : breed}
+            <span className={`absolute inline-flex items-center gap-1 rounded-full bg-white px-2.5 py-1 text-xs font-semibold text-playful-text shadow-sm ${compact ? 'left-2 top-2 max-w-[calc(100%-4rem)]' : 'bottom-3 left-3 max-w-[calc(100%-1.5rem)]'}`}>
+              <SpeciesIcon type={type} className="h-3.5 w-3.5 shrink-0 text-playful-coral-text" />
+              <span className="truncate">{compact ? (typeof age === 'string' ? age : `${age}yr`) : breed}</span>
             </span>
           </div>
 
@@ -112,7 +113,7 @@ const PetCard = ({ id, name, breed, age, location, image, type, compact = false,
       <AuthPromptModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
-        message="Sign in to save your favorite pets and never lose track of them! ❤️"
+        message="Sign in to save your favorite pets and never lose track of them!"
       />
     </>
   );

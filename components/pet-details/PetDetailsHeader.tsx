@@ -12,7 +12,7 @@ import { PET_STATUS_LABELS } from '@/lib/adoption';
 interface PetDetailsHeaderProps {
   pet: Pet;
   openAdoptModal: () => void;
-  adoptLabel: string;
+  adoptLabel: React.ReactNode;
   adoptDisabled: boolean;
 }
 
@@ -45,8 +45,8 @@ const PetDetailsHeader = ({ pet, openAdoptModal, adoptLabel, adoptDisabled }: Pe
           />
           <div className="absolute inset-0 bg-gradient-to-b from-black/20 via-transparent to-black/40"></div>
           {pet.urgent && (
-            <div className="absolute top-20 right-4 bg-red-500 text-white px-4 py-1.5 rounded-full font-bold shadow-lg animate-pulse text-sm">
-              Urgent ❤️
+            <div className="absolute top-20 right-4 flex items-center gap-1.5 bg-red-500 text-white px-4 py-1.5 rounded-full font-bold shadow-lg animate-pulse text-sm">
+              Urgent <Heart aria-hidden="true" className="h-4 w-4 fill-current" />
             </div>
           )}
         </div>
@@ -71,8 +71,8 @@ const PetDetailsHeader = ({ pet, openAdoptModal, adoptLabel, adoptDisabled }: Pe
                 className="relative w-full h-[400px] object-cover rounded-[2.5rem] shadow-lg transform transition-transform duration-500 group-hover:scale-[1.02]"
               />
               {pet.urgent && (
-                <div className="absolute top-6 left-6 bg-red-500 text-white px-6 py-2 rounded-full font-bold shadow-lg animate-pulse">
-                  Urgent Need ❤️
+                <div className="absolute top-6 left-6 flex items-center gap-2 bg-red-500 text-white px-6 py-2 rounded-full font-bold shadow-lg animate-pulse">
+                  Urgent Need <Heart aria-hidden="true" className="h-5 w-5 fill-current" />
                 </div>
               )}
             </motion.div>
@@ -143,7 +143,7 @@ const PetDetailsHeader = ({ pet, openAdoptModal, adoptLabel, adoptDisabled }: Pe
       <AuthPromptModal
         isOpen={showAuthModal}
         onClose={() => setShowAuthModal(false)}
-        message="Sign in to save your favorite pets and never lose track of them! ❤️"
+        message="Sign in to save your favorite pets and never lose track of them!"
       />
     </>
   );

@@ -3,6 +3,7 @@
 import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { Heart, Package, Mail, PawPrint, Building, UserCheck, Star, Eye, Users, Award } from 'lucide-react';
+import InlineIcon from '@/components/ui/InlineIcon';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import ContactLink from '@/components/ContactLink';
 import CollectionBrowser from './essentials/CollectionBrowser';
@@ -46,7 +47,7 @@ const ResourcesInner = () => {
                         </span>
                     </h1>
                     <p className="text-lg md:text-xl text-gray-600 max-w-2xl mx-auto mt-4">
-                        Everything you need for your furry friend — from essentials to community support 🐾
+                        Everything you need for your furry friend — from essentials to community support<InlineIcon icon={PawPrint} />
                     </p>
                 </ScrollReveal>
 

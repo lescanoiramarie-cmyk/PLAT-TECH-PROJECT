@@ -21,7 +21,7 @@ export default function Messages() {
     const wantsSupport = searchParams.get('support') === '1';
     const about = (searchParams.get('about') || '').slice(0, 100);
     const router = useRouter();
-    const { user, isAdmin, isAuthenticated, isLoading: authLoading } = useAuth();
+    const { user, isAuthenticated, isLoading: authLoading } = useAuth();
     const conversationsQuery = useConversations();
     const conversations = conversationsQuery.data ?? [];
     const selectedConversation = requestedConversation
@@ -95,7 +95,7 @@ export default function Messages() {
             <div className={`h-full min-h-0 w-full shrink-0 border-gray-100 lg:w-[320px] xl:w-[340px] lg:border-r ${showThread ? 'hidden lg:block' : 'block'}`}>
                 <MessageSidebar conversations={conversations} selectedId={selectedId} draftRecipient={recipient} isLoading={conversationsQuery.isLoading} isError={conversationsQuery.isError}
                     onRetry={() => { conversationsQuery.refetch(); }} onSelect={selectConversation} onSelectMember={id => (id ? selectMember(id) : selectSupport())}
-                    onSelectSupport={isAdmin ? undefined : selectSupport} />
+                    onSelectSupport={selectSupport} />
             </div>
             <div className={`min-h-0 min-w-0 flex-1 flex-col ${showThread ? 'flex' : 'hidden lg:flex'}`}>
                 {waiting || status ? <div className="flex min-h-0 flex-1 flex-col bg-playful-cream/30">

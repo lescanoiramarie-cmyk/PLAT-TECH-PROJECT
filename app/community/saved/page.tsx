@@ -4,7 +4,8 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import Link from 'next/link';
-import { Bookmark, PawPrint, ArrowLeft } from 'lucide-react';
+import { Bookmark, PawPrint, ArrowLeft, Heart, MessageCircle } from 'lucide-react';
+import PostStat from '@/components/ui/PostStat';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import PawprintLoader from '@/components/ui/PawprintLoader';
 import PrimaryButton from '@/components/ui/PrimaryButton';
@@ -120,8 +121,8 @@ export default function SavedPostsPage() {
                                                         {sp.community_posts.tags[0].replace('_', ' ')}
                                                     </span>
                                                 )}
-                                                <span>❤️ {sp.community_posts.like_count}</span>
-                                                <span>💬 {sp.community_posts.comment_count}</span>
+                                                <PostStat icon={Heart} label="Likes" value={sp.community_posts.like_count} className="fill-current text-red-500" />
+                                                <PostStat icon={MessageCircle} label="Comments" value={sp.community_posts.comment_count} />
                                                 <span className="hidden sm:inline">
                                                     {format(new Date(sp.community_posts.created_at), 'MMM d, yyyy')}
                                                 </span>

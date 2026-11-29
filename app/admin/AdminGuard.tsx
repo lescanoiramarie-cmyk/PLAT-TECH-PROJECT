@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 import AdminSidebar from './AdminSidebar';
 import NotificationBell from '@/components/notifications/NotificationBell';
+import ThemeToggle from '@/components/ThemeToggle';
 
 const AUTH_TIMEOUT_MS = 8000;
 const STORAGE_KEY = 'admin-sidebar-collapsed';
@@ -65,7 +66,7 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
             <main
                 className={`min-h-screen min-w-0 p-4 sm:p-6 md:p-8 transition-all duration-300 ${collapsed ? 'md:ml-[68px]' : 'md:ml-64'}`}
             >
-                <div className="-mt-3 mb-3 flex justify-end"><NotificationBell /></div>
+                <div className="-mt-3 mb-3 flex justify-end"><NotificationBell /><ThemeToggle /></div>
                 {children}
             </main>
         </div>
