@@ -10,9 +10,9 @@ export default function SiteFooter() {
             <div className="mx-auto max-w-6xl">
                 <div className="grid grid-cols-2 gap-8 sm:grid-cols-[1.5fr_1fr_1fr] sm:gap-10">
                     <div className="col-span-2 sm:col-span-1">
-                        <Link href="/" aria-label="Pawdoption home" className="inline-flex min-h-11 items-center gap-2.5 rounded-lg text-playful-text">
+                        <Link href="/" aria-label="AmPawn home" className="inline-flex min-h-11 items-center gap-2.5 rounded-lg text-playful-text">
                             <span className="flex h-8 w-8 items-center justify-center rounded-full bg-playful-coral-text text-white"><PawPrint aria-hidden="true" className="h-5 w-5" /></span>
-                            <span className="font-heading text-lg font-bold">Paw<span className="text-playful-coral-text">doption</span></span>
+                            <span className="font-heading text-lg font-bold">Am<span className="text-playful-coral-text">Pawn</span></span>
                         </Link>
                         <p className="mt-3 max-w-xs leading-relaxed">A little care. A lasting connection. A community for pets and the people who love them.</p>
                         {OFFICIAL_SOCIALS.length > 0 && <nav aria-label="Official social profiles" className="mt-4 flex items-center gap-1">

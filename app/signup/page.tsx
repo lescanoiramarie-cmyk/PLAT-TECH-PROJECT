@@ -5,7 +5,7 @@ import PawprintLoader from '@/components/ui/PawprintLoader';
 
 export const metadata: Metadata = {
   title: 'Create Account',
-  description: 'Join Pawdoption to list pets for adoption, connect with shelters, and find your next furry companion.',
+  description: 'Join AmPawn to apply for adoption, follow your applications, and find your next furry companion.',
 };
 
 export default function SignupPage() {

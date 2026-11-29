@@ -13,6 +13,10 @@ const nextConfig = {
             { source: '/resources', destination: '/store', permanent: true },
             { source: '/pet-essentials', destination: '/store', permanent: true },
             { source: '/community', destination: '/', permanent: true },
+            // The group feature was removed; old links still lead somewhere useful.
+            { source: '/communities/:path*', destination: '/explore', permanent: false },
+            { source: '/admin/groups', destination: '/admin', permanent: false },
+            { source: '/admin/group-chat', destination: '/admin', permanent: false },
         ];
     },
     async headers() {

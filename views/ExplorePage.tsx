@@ -83,7 +83,7 @@ const ExplorePage = () => {
                                 </div>
                                 <input
                                     type="text"
-                                    placeholder="Search posts, communities, pets..."
+                                    placeholder="Search posts..."
                                     value={searchQuery}
                                     onChange={e => setSearchQuery(e.target.value)}
                                     onFocus={() => setSearchFocused(true)}
@@ -191,7 +191,7 @@ const ExplorePage = () => {
                         </ScrollReveal>
                     </div>
 
-                    {/* Right Sidebar — Communities, Pets, Trending, Quick Links */}
+                    {/* Right Sidebar — Pets, Trending, Quick Links */}
                     <ExploreSidebar />
                 </div>
             </div>

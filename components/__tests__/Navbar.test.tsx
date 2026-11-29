@@ -40,11 +40,12 @@ vi.mock('next/link', () => ({
 }));
 
 // Mock AuthContext
+const auth = vi.hoisted(() => ({ isAdmin: false }));
 vi.mock('@/contexts/AuthContext', () => ({
   useAuth: () => ({
     user: null,
     profile: null,
-    isAdmin: false,
+    isAdmin: auth.isAdmin,
     isAuthenticated: false,
     signOut: vi.fn(),
   }),
@@ -56,7 +57,7 @@ describe('Navbar', () => {
   it('renders the logo/brand name', () => {
     renderWithClient(<Navbar />);
 
-    const brandElements = screen.getAllByText(/doption/i);
+    const brandElements = screen.getAllByText((_, element) => element?.tagName === 'SPAN' && element.textContent === 'AmPawn');
     expect(brandElements.length).toBeGreaterThan(0);
   });
 
@@ -70,10 +71,20 @@ describe('Navbar', () => {
     expect(aboutLinks.length).toBeGreaterThan(0);
   });
 
-  it('renders list pet button', () => {
-    renderWithClient(<Navbar />);
+  it('offers "List a Pet" to admins only', () => {
+    auth.isAdmin = false;
+    const { unmount } = renderWithClient(<Navbar />);
+    expect(screen.queryByText(/list.*pet/i)).not.toBeInTheDocument();
+    unmount();
 
-    const listPetButtons = screen.getAllByText(/list.*pet/i);
-    expect(listPetButtons.length).toBeGreaterThan(0);
+    auth.isAdmin = true;
+    renderWithClient(<Navbar />);
+    expect(screen.getAllByText(/list.*pet/i).length).toBeGreaterThan(0);
+    auth.isAdmin = false;
+  });
+
+  it('has no group links', () => {
+    renderWithClient(<Navbar />);
+    expect(screen.queryByText(/communities/i)).not.toBeInTheDocument();
   });
 });

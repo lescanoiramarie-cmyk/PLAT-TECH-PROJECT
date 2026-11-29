@@ -120,7 +120,7 @@ export default function FloatingMessages() {
                                     conversation={selectedConversation}
                                     messages={messages}
                                     isLoading={messagesLoading}
-                                    onSend={(content) => sendMessage.mutate({ conversationId: selectedConversationId, content })}
+                                    onSend={(content) => sendMessage.mutateAsync({ conversationId: selectedConversationId, content })}
                                     isSending={sendMessage.isPending}
                                     onBack={() => setSelectedConversationId(null)}
                                 />

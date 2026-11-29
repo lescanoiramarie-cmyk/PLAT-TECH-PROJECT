@@ -383,7 +383,7 @@ async function migrateFounderPhoto() {
 
 async function main() {
     console.log('╔════════════════════════════════════════════════╗');
-    console.log('║  Pawdoption — Image WebP Migration Script  ║');
+    console.log('║  AmPawn — Image WebP Migration Script  ║');
     console.log('╚════════════════════════════════════════════════╝');
     console.log(`\nSupabase URL: ${SUPABASE_URL}`);
     console.log(

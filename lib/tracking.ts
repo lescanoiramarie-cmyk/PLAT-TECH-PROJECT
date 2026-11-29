@@ -140,7 +140,7 @@ export function trackProductClick(product: Pick<Product, 'id' | 'category' | 'pe
         || !isPublicMeasurementPath(window.location.pathname) || !hasSafeMeasurementQuery(window.location.search)) return;
     if ((window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor?.isNativePlatform?.()) return;
     window.gtag?.('event', 'product_click', {
-        product_id: product.id, merchant: 'shopee', category: product.category,
+        product_id: product.id, merchant: 'amazon', category: product.category,
         pet_type: product.pet_type, placement: 'store', platform: 'web',
     });
 }

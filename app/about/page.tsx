@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
     title: 'About the community',
-    description: 'Learn about our mission to connect stray and rescue animals with loving families. Meet the team behind Pawdoption.',
+    description: 'Learn about our mission to connect stray and rescue animals with loving families. Meet the team behind AmPawn.',
     alternates: { canonical: '/about' },
 };
 

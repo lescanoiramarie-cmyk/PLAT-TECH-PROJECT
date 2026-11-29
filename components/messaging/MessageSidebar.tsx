@@ -46,7 +46,7 @@ export default function MessageSidebar({ conversations, selectedId, draftRecipie
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto">
             {onSelectSupport && !needle && <button type="button" onClick={onSelectSupport} className="flex min-h-14 w-full items-center gap-3 border-b border-gray-100 px-4 py-2.5 text-left text-sm font-semibold text-playful-teal-text transition-colors hover:bg-playful-cream/60">
-                <LifeBuoy aria-hidden="true" className="h-5 w-5 shrink-0" />Ask the Pawdoption admins
+                <LifeBuoy aria-hidden="true" className="h-5 w-5 shrink-0" />Ask the AmPawn admins
             </button>}
             {draftRecipient && <div className="border-b border-gray-100">
                 <p className="px-4 pt-4 text-xs font-semibold uppercase tracking-wide text-gray-500">New message</p>

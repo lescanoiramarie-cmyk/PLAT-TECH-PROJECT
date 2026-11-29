@@ -105,6 +105,11 @@ const MessageThread = ({
     const username = recipient?.username || conversation?.other_participant_username;
     const memberId = recipient?.id || conversation?.other_participant_id;
     const pending = isSending || submitting;
+    // A chat with the admins (a draft of one has no member yet)
+    const isSupport = conversation?.is_support ?? (!!recipient && !recipient.id);
+    const privacyNote = isSupport
+        ? 'Only you and the AmPawn admins can read this conversation.'
+        : `This conversation is private. Only you and ${name} can read it.`;
 
     return (
         <div className="flex-1 flex min-h-0 min-w-0 flex-col h-full">
@@ -149,14 +154,14 @@ const MessageThread = ({
                             No messages yet. Say hello! 👋
                         </p>
                         <p className="mx-auto max-w-sm text-xs leading-relaxed text-gray-500">
-                            Messages may be reviewed by administrators for safety.
+                            {privacyNote}
                         </p>
                     </div>
                 ) : (
                     <>
                         <div className="text-center py-2 px-4 mb-4 mx-auto max-w-sm">
                             <p className="text-xs leading-relaxed text-gray-500">
-                                Messages may be reviewed by administrators for safety.
+                                {privacyNote}
                             </p>
                         </div>
                         {dateGroups.map((group) => (

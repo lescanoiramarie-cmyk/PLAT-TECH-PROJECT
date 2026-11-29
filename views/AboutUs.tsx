@@ -113,7 +113,7 @@ function OurStoryTab() {
                     </div>
                     <div className="text-xl text-gray-600 font-medium leading-relaxed space-y-4">
                         <p>
-                            At Pawdoption, we believe every pet deserves a loving home. Our mission is
+                            At AmPawn, we believe every pet deserves a loving home. Our mission is
                             to connect abandoned, surrendered, and rescued animals with compassionate
                             individuals and families who will provide them with the care and love they
                             deserve.
@@ -154,7 +154,7 @@ function OurStoryTab() {
                     <div className="lg:col-span-2">
                         <h3 className="text-3xl font-heading font-black text-playful-text mb-2">Mouhurtik Ray</h3>
                         <p className="text-xl text-playful-teal font-bold mb-6 bg-playful-teal/10 px-4 py-2 rounded-full inline-block">
-                            Founder of Adopt Don&apos;t Shop, the open-source project Pawdoption is based on
+                            Founder of Adopt Don&apos;t Shop, the open-source project AmPawn is based on
                         </p>
                         <div className="text-xl text-gray-600 font-medium leading-relaxed space-y-4">
                             <p>

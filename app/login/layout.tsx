@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
   title: 'Sign In',
-  description: 'Sign in to your Pawdoption account to manage your pet listings and adoptions.',
+  description: 'Sign in to your AmPawn account to manage your adoptions.',
 };
 
 export default function LoginLayout({ children }: { children: React.ReactNode }) {

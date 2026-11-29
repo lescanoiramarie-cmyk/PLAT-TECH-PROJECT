@@ -30,9 +30,9 @@ export async function GET() {
     const rss = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>Pawdoption Community</title>
+    <title>AmPawn Community</title>
     <link>${baseUrl}/community</link>
-    <description>Pet adoption stories, care tips, and community posts from Pawdoption.</description>
+    <description>Pet adoption stories, care tips, and community posts from AmPawn.</description>
     <language>en-in</language>
     <lastBuildDate>${new Date().toUTCString()}</lastBuildDate>
     <atom:link href="${baseUrl}/feed.xml" rel="self" type="application/rss+xml" />

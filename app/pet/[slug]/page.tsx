@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             `adopt ${pet.animal_type || 'pet'} ${pet.location || 'India'}`,
             `${pet.breed || ''} adoption`,
             'free pet adoption India',
-            'pawdoption',
+            'ampawn',
         ],
         alternates: {
             canonical: `/pet/${pet.slug}`,

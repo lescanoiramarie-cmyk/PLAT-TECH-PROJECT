@@ -1,16 +1,12 @@
 'use client';
 
 import Link from 'next/link';
-import { PenSquare, Clock, BookOpen, Award, Sparkles, Eye, PawPrint } from 'lucide-react';
+import { PenSquare, Clock, BookOpen, Award, Sparkles } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
-import { useMyAdoptions } from '@/hooks/useAdoptions';
-import { ApplicationStatusBadge } from '@/components/adoptions/AdoptionTimeline';
 import { useMyPosts } from '@/hooks/usePostActions';
-import { isOpenApplication } from '@/lib/adoption';
 
 const HomeRightSidebar = () => {
-    const { isAuthenticated, user, profile } = useAuth();
-    const { data: adoptions = [] } = useMyAdoptions();
+    const { isAuthenticated, isAdmin, user, profile } = useAuth();
     const { data: myPosts = [] } = useMyPosts();
     const recentPosts = myPosts.filter(post => post.status === 'published').slice(0, 3);
 
@@ -35,52 +31,6 @@ const HomeRightSidebar = () => {
                     </div>
                 </div>
             )}
-
-            {/* History — the member's adoptions */}
-            <div className="bg-white rounded-[1.5rem] shadow-soft border border-gray-100 overflow-hidden">
-                <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100 bg-gradient-to-r from-orange-500/5 to-transparent">
-                    <div className="bg-orange-50 p-1.5 rounded-lg">
-                        <Eye className="w-4 h-4 text-orange-500" />
-                    </div>
-                    <h3 className="font-heading font-bold text-playful-text text-sm">History</h3>
-                </div>
-                {isAuthenticated ? (
-                    <>
-                        {adoptions.length > 0 ? (
-                            <ul className="divide-y divide-gray-50">
-                                {adoptions.slice(0, 3).map((adoption) => (
-                                    <li key={adoption.id}>
-                                        <Link
-                                            href={isOpenApplication(adoption.status) ? '/my-adoptions' : '/my-adoptions/history'}
-                                            className="flex items-center gap-3 px-5 py-3 transition-colors hover:bg-playful-cream/30"
-                                        >
-                                            <span className="flex h-10 w-10 flex-shrink-0 items-center justify-center overflow-hidden rounded-lg bg-gray-100">
-                                                {adoption.pet_image_url
-                                                    ? <img src={adoption.pet_image_url} alt="" className="h-full w-full object-cover" />
-                                                    : <PawPrint aria-hidden="true" className="h-4 w-4 text-gray-400" />}
-                                            </span>
-                                            <span className="min-w-0 flex-1">
-                                                <span className="block truncate text-sm font-bold text-playful-text">{adoption.pet_name ?? 'Removed listing'}</span>
-                                                <span className="block text-[10px] text-gray-400">{new Date(adoption.status_changed_at).toLocaleDateString()}</span>
-                                            </span>
-                                            <ApplicationStatusBadge status={adoption.status} />
-                                        </Link>
-                                    </li>
-                                ))}
-                            </ul>
-                        ) : (
-                            <p className="px-5 py-6 text-center text-xs text-gray-400">Your adoptions will appear here.</p>
-                        )}
-                        <Link href="/my-adoptions/history" className="block border-t border-gray-100 px-5 py-3 text-center text-xs font-bold text-playful-teal hover:bg-playful-teal/5 transition-colors">
-                            View adoption history
-                        </Link>
-                    </>
-                ) : (
-                    <div className="px-5 py-6 text-center">
-                        <p className="text-xs text-gray-400">Sign in to see your history</p>
-                    </div>
-                )}
-            </div>
 
             {/* Your Posts */}
             {isAuthenticated && recentPosts.length > 0 && (
@@ -122,9 +72,9 @@ const HomeRightSidebar = () => {
                 </div>
                 <div className="p-2">
                     {[
-                        { href: '/list-pet', label: 'List a Pet', icon: PenSquare, color: 'text-playful-coral' },
+                        ...(isAdmin ? [{ href: '/list-pet', label: 'List a Pet', icon: PenSquare, color: 'text-playful-coral' }] : []),
                         { href: '/success-stories', label: 'Success Stories', icon: Award, color: 'text-green-500' },
-                        { href: '/welcome', label: 'About Pawdoption', icon: BookOpen, color: 'text-playful-teal' },
+                        { href: '/welcome', label: 'About AmPawn', icon: BookOpen, color: 'text-playful-teal' },
                     ].map(link => (
                         <Link
                             key={link.href}

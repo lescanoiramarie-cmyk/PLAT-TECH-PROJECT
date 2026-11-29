@@ -5,7 +5,7 @@ export const dynamic = 'force-static';
 
 export const metadata: Metadata = {
     title: 'Terms and Conditions',
-    description: 'Read the terms and conditions for using the Pawdoption pet adoption platform.',
+    description: 'Read the terms and conditions for using the AmPawn pet adoption platform.',
     alternates: { canonical: '/terms' },
 };
 

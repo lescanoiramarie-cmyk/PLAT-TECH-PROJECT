@@ -1,14 +1,14 @@
-/** Every product in the store must link to Shopee. The database has the same rule. */
+/** Every product in the store must link to Amazon. The database has the same rule. */
 
-const SHOPEE_LINK = /^https:\/\/([a-z0-9-]+\.)*(shopee\.(ph|sg|vn|tw|cl|co\.id|co\.th|com\.my|com\.br|com\.mx|com\.co)|shope\.ee|shp\.ee)([/?]|$)/i;
+const AMAZON_LINK = /^https:\/\/([a-z0-9-]+\.)*(amazon\.(com|ca|com\.mx|com\.br|co\.uk|ie|de|fr|it|es|nl|se|pl|com\.be|com\.tr|ae|sa|eg|co\.za|in|co\.jp|sg|com\.au)|amzn\.(to|asia|eu|com)|a\.co|link\.amazon)([/?]|$)/i;
 
-/** Accepts shopee.ph and the other Shopee countries, plus Shopee's share links. */
-export function isShopeeUrl(value: string): boolean {
-    return value.length <= 2048 && SHOPEE_LINK.test(value);
+/** Accepts amazon.com and the other Amazon countries, plus Amazon's share links. */
+export function isAmazonUrl(value: string): boolean {
+    return value.length <= 2048 && AMAZON_LINK.test(value);
 }
 
-/** Tidy a pasted link: "shopee.ph/x" and "http://shopee.ph/x" become https. */
-export function normalizeShopeeUrl(value: string): string {
+/** Tidy a pasted link: "amazon.com/x" and "http://amazon.com/x" become https. */
+export function normalizeAmazonUrl(value: string): string {
     const text = value.trim();
     if (/^https:\/\//i.test(text)) return text;
     return `https://${text.replace(/^http:\/\//i, '')}`;

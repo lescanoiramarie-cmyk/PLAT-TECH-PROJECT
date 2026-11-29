@@ -13,7 +13,7 @@ export const metadata: Metadata = {
     alternates: { canonical: '/welcome' },
     title: 'Welcome — Rescue Pet Adoption & Care Community',
     description: 'Give a rescue pet a forever home. Browse dogs, cats, and other animals available for adoption in India. Join our community of animal lovers!',
-    keywords: ['adopt pet', 'rescue animals', 'adopt dog', 'adopt cat', 'pet adoption India', 'adopt pet near me', 'pawdoption'],
+    keywords: ['adopt pet', 'rescue animals', 'adopt dog', 'adopt cat', 'pet adoption India', 'adopt pet near me', 'ampawn'],
 };
 
 export default function WelcomePage() {

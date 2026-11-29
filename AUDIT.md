@@ -1,0 +1,99 @@
+# AmPawn: audit of changes
+
+**Date:** 29 November 2026
+**Compared with:** commit `ce48197`
+**Scope:** the change requests below. The structure of the system (Next.js app, Supabase, Render, routes, tables) is the same.
+
+## Still to do by the team
+
+These steps need an account that can open the Supabase dashboard. The code cannot do them.
+
+| # | Step | Until it is done |
+|---|---|---|
+| 1 | Run [supabase_setup.sql](supabase_setup.sql) in the live project. [Guide, step 1](SETUP_GUIDE.md#1-database-required) | Status updates, adoption history, adoption notifications and messages to the admins do not work. Admins can still read private chats, and members can still post pets by calling the database directly. |
+| 2 | Switch on Google sign-in. [Guide, step 4](SETUP_GUIDE.md#4-google-sign-in-sso) | The Google button says that it is not enabled. |
+| 3 | Check the Site URL and Redirect URLs. [Guide, step 3](SETUP_GUIDE.md#3-e-mail-confirmation-links-required) | E-mail links and Google may return to the wrong address. |
+
+Groupmates who pull this version: if `npm run build` reports `app/admin/groups/page.js` or `app/communities` in `.next/...`, delete the `.next` folder and build again. Those are leftovers of the removed pages.
+
+## Main finding: why the status could not be updated
+
+The app expects the second version of the database, but the live Supabase project still has the first one. A read-only check on 29 November 2026 showed:
+
+| Needed by the app | In the live database |
+|---|---|
+| `adoption_applications`: `user_id`, `pet_name`, `admin_note`, `status_changed_at` and others | missing |
+| table `adoption_status_history` | missing |
+| table `products` | missing |
+| `conversations.is_support` | missing |
+
+The admin page saves the status together with a note. Because `admin_note` does not exist, PostgreSQL refuses the whole update (error 42703), and the page showed "The application could not be updated". The same gap explains why the status and the history did not change for adopters and why adoption notifications never arrived.
+
+This was reproduced with a local copy of the first database version: all updates failed with that error. After running the new script on it, they all worked.
+
+## Requests and changes
+
+| # | Request | What changed | Main files |
+|---|---|---|---|
+| 1 | Admin sees the admin dashboard right after login | Password, Google and e-mail link sign-in send admins to `/admin`. A page that was asked for (for example from a notification) still has priority. Members are not affected. | `lib/home-path.ts`, `app/login/LoginForm.tsx`, `app/auth/callback/route.ts` |
+| 2 | Google sign-in is not enabled | The code is ready; the provider is off in Supabase. Step-by-step guide with the exact addresses and a table of error messages. | `SETUP_GUIDE.md` |
+| 3 | Move the history to the navigation | "Adoption History" is in the sidebar, in the mobile bar and in the admin menu (new page `/admin/history`). Removed: the tab in My Adoptions, the History card on the home page, and the History filter in Applications. | `AppSidebar`, `BottomNav`, `AdminSidebar`, `MyAdoptions`, `HomeRightSidebar`, `app/admin/history` |
+| 4 | Change the site name to AmPawn | Pages, logo, page titles, e-mail templates, Android app name, documents, share image. | about 65 files, `public/og-image.*` |
+| 5 | Error when updating an application | See the main finding. If the database is older than the app, admins now see what to do instead of "please try again". | `supabase_setup.sql`, `lib/adoption.ts`, `AdminApplications.tsx` |
+| 6 | Amazon in the store, no Shopee | Products, the admin form and the database rule accept Amazon links only. 13 starting products. Existing Shopee products become Amazon searches. The store works even before step 1. | `lib/amazon.ts`, `CollectionBrowser.tsx`, `collectionsData.ts`, `app/admin/products` |
+| 7 | Admin must not access private chats | The database refuses admins on chats between members: reading, writing, changing and live updates. Admins see only messages sent to the admins and their own chats. "Monitoring" is gone. A chat can no longer be opened to others afterwards. | `supabase_setup.sql`, `app/admin/messages`, `MessageThread.tsx`, privacy policy |
+| 8 | Adoption status and history do not update | See the main finding. The pages also refresh when the tab is opened again, after a lost connection, and every 30 seconds. | `useAdoptions.ts`, `useTableChanges.ts` |
+| 9 | Remove group management | Group pages, group chat, admin pages, hooks, links and database access removed (12 files). Old addresses redirect. | `app/communities`, `components/groups`, `app/admin/groups`, `app/admin/group-chat` |
+| 10 | Only admins post pets | Checked in three places: the pages, the API (401 or 403) and the database. Photo upload is limited too. | `app/api/pets/route.ts`, `views/ListPet.tsx`, `supabase_setup.sql` |
+| 11 | Notifications work | Adoption steps, new applications, cancellations and messages are sent by the database. New: comments, replies and likes. Marking as read and clearing were tested. | `supabase_setup.sql`, `useNotifications.ts` |
+
+## Other errors that were fixed
+
+| Problem | Solution |
+|---|---|
+| Deleting an account left applications pointing to an account that no longer exists | The database trigger allows the owner to be cleared |
+| Changing a role, approving all listings or assigning a listing could fail without a message | An error message is shown |
+| An admin could remove their own admin role by accident | The button is disabled for your own account |
+| The chat window cleared the text when sending failed | The text stays and an error is shown |
+| Leaving a pet page while the adoption form was open blocked scrolling | Scrolling is restored |
+| On a slow connection an admin could be sent back to the login page after signing in | The timeout no longer counts once loading is finished |
+| The number of unread notifications became 0 when it could not be loaded | The error is handled |
+| Buttons without a name for screen readers (admin menu, show password) | Names added |
+
+## Security rules after the update
+
+| | Visitor | Member | Admin |
+|---|---|---|---|
+| View pets and products | yes | yes | yes |
+| Post a pet | no | no | yes |
+| Edit or delete a pet | no | only a pet they listed before this change | yes |
+| Read an adoption application and its history | no | own | all |
+| Change the status of an application | no | cancel own | yes |
+| Read a chat between two members | no | only if taking part | only if taking part |
+| Read messages to the admins | no | own | all |
+| Add or change products | no | no | yes |
+| Use groups | no | no | no |
+
+People who can open the Supabase dashboard can still see all data there. This is how Supabase works, so dashboard access should be limited to the people who need it.
+
+## Tests
+
+| Test | Result |
+|---|---|
+| Type check, lint, production build | pass |
+| Unit and component tests | 271 of 271 pass (244 before) |
+| Database script in a local PostgreSQL: upgrade from the first version, from the Shopee version, and a new database, each run twice | 103 of 103 checks pass |
+| Production build in a browser (Microsoft Edge) with a simulated Supabase, as admin and as member, at 320, 390 and 1400 pixels | all checks pass |
+| API: POST without sign-in, with an invalid token, with missing fields | 401, 401, 400 |
+
+**Not tested:** the live database after step 1, Google sign-in (off), e-mails, live updates over the real Supabase Realtime service, and the Android app. The checklist in [SETUP_GUIDE.md](SETUP_GUIDE.md#6-check) covers the first ones.
+
+## Decisions to know about
+
+- **Amazon links.** The earlier Amazon links led to Amazon India and carried the affiliate tag of the original open-source project. The new links are plain amazon.com searches without a tag. Replace them in **Admin > Products** with your own links.
+- **Groups.** The two group tables are still in the database, closed to everyone, so that no old data is deleted.
+- **Earlier listings of members.** Members keep the pets they listed before, and can edit or delete them. They cannot post new ones.
+- **Old applications.** Applications from the first version have no saved owner, so their adopters cannot see them until they are linked. [How to link them](SETUP_GUIDE.md#applications-from-before-this-update)
+- **API testing.** `POST /api/pets` now needs an admin. For Postman, the API accepts an access token. [How to get one](PROJECT_DOCS.md#before-test-2-get-an-admin-token)
+- **Internal names.** The browser storage keys still contain the old name, because changing them would reset the theme and the privacy choices of every visitor.
+- **India.** Some texts still mention India, from the original project. This was not part of the requests.

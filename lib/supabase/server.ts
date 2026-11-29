@@ -1,4 +1,5 @@
 import { createServerClient } from '@supabase/ssr';
+import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import type { Database } from './types';
 
@@ -26,4 +27,26 @@ export async function createServerSupabaseClient() {
             },
         }
     );
+}
+
+/**
+ * For the REST API: the signed-in browser (cookie), or an API client such as
+ * Postman that sends "Authorization: Bearer <access token>". Row-Level Security
+ * applies to both in the same way.
+ */
+export async function createApiSupabaseClient(request: Request) {
+    const token = /^Bearer\s+(\S+)$/i.exec(request.headers.get('authorization') ?? '')?.[1];
+    if (!token) {
+        const client = await createServerSupabaseClient();
+        return { client, getUser: () => client.auth.getUser() };
+    }
+    const client = createClient<Database>(
+        process.env.NEXT_PUBLIC_SUPABASE_URL!,
+        process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+        {
+            global: { headers: { Authorization: `Bearer ${token}` } },
+            auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+        }
+    );
+    return { client, getUser: () => client.auth.getUser(token) };
 }

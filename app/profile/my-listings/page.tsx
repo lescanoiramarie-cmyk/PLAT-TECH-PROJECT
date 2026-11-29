@@ -18,7 +18,7 @@ import type { Tables } from '@/lib/supabase/types';
 type Pet = Tables<'pet_listings'>;
 
 export default function MyListingsPage() {
-  const { user, isLoading: authLoading } = useAuth();
+  const { user, isAdmin, isLoading: authLoading } = useAuth();
   const [listings, setListings] = useState<Pet[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -113,12 +113,14 @@ export default function MyListingsPage() {
               </p>
             </div>
 
-            <Link href="/list-pet">
-              <PrimaryButton>
-                <Plus className="h-4 w-4 mr-2" />
-                List a Pet
-              </PrimaryButton>
-            </Link>
+            {isAdmin && (
+              <Link href="/list-pet">
+                <PrimaryButton>
+                  <Plus className="h-4 w-4 mr-2" />
+                  List a Pet
+                </PrimaryButton>
+              </Link>
+            )}
           </div>
         </ScrollReveal>
 
@@ -131,12 +133,12 @@ export default function MyListingsPage() {
                 No listings yet
               </h2>
               <p className="text-gray-600 mb-6">
-                Help a pet find their forever home by listing them on our platform.
+                {isAdmin ? 'Help a pet find their forever home by listing them on our platform.' : 'Pets are posted by the admins. You can apply to adopt one.'}
               </p>
-              <Link href="/list-pet">
+              <Link href={isAdmin ? '/list-pet' : '/browse'}>
                 <PrimaryButton>
-                  <Plus className="h-4 w-4 mr-2" />
-                  List Your First Pet
+                  {isAdmin && <Plus className="h-4 w-4 mr-2" />}
+                  {isAdmin ? 'List Your First Pet' : 'Browse Pets'}
                 </PrimaryButton>
               </Link>
             </div>

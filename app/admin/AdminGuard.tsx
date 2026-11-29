@@ -36,7 +36,8 @@ export default function AdminGuard({ children }: { children: React.ReactNode }) 
     }, [isLoading]);
 
     useEffect(() => {
-        if (timedOut || (!isLoading && !user)) {
+        // A slow connection may finish loading after the timeout; then it no longer counts.
+        if ((isLoading && timedOut) || (!isLoading && !user)) {
             router.replace(`/login?redirect=${encodeURIComponent(`${window.location.pathname}${window.location.search}`)}`);
         } else if (!isLoading && user && !isAdmin) {
             router.replace('/');

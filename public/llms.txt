@@ -1,4 +1,4 @@
-# Pawdoption
+# AmPawn
 
 > A pet adoption and community platform connecting caregivers, prospective adopters and animal lovers in India.
 
@@ -10,7 +10,7 @@
 - [About](/about): Platform purpose.
 - [Help and FAQs](/help): Adoption, posting, moderation and privacy guidance.
 - [Contact](/contact): Support.
-- [Store](/store): Pet products for cats and dogs. Every product opens on Shopee. Visits and purchases do not earn PawCoins.
+- [Store](/store): Pet products for cats and dogs. Every product opens on Amazon. Visits and purchases do not earn PawCoins.
 - [Terms](/terms)
 - [Privacy policy](/privacy-policy)
 - [Sitemap](/sitemap.xml)
@@ -26,7 +26,7 @@ Follow the source's contact and screening process and verify information indepen
 ## Moderation and privacy
 
 Community posts may appear before moderator review. The admins can remove content
-that violates the terms. Pet listing submission currently has a separate review status.
+that violates the terms. Pets are posted for adoption by the admins only.
 Do not infer a user's trustworthiness from publication or a cosmetic badge.
 Private messages, account data and sensitive animal locations are not public sources.
 Respect authentication, robots.txt, rights holders and the site's terms. This file

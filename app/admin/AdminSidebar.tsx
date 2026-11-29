@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { LayoutDashboard, Users, PawPrint, MessageSquare, FileText, ChevronLeft, ChevronRight, Menu, ClipboardList, UsersRound, MessageCircle, ShoppingBag, PenSquare, ListChecks, HeartHandshake, User, Inbox } from 'lucide-react';
+import { LayoutDashboard, Users, PawPrint, MessageSquare, FileText, ChevronLeft, ChevronRight, Menu, ClipboardList, History, ShoppingBag, PenSquare, ListChecks, HeartHandshake, User, Inbox } from 'lucide-react';
 import { useState } from 'react';
 
 const navItems = [
@@ -10,11 +10,10 @@ const navItems = [
     { href: '/admin/users', label: 'Users', icon: Users },
     { href: '/admin/listings', label: 'Listings', icon: PawPrint },
     { href: '/admin/applications', label: 'Applications', icon: ClipboardList },
+    { href: '/admin/history', label: 'Adoption History', icon: History },
     { href: '/admin/products', label: 'Products', icon: ShoppingBag },
     { href: '/admin/posts', label: 'Posts', icon: FileText },
     { href: '/admin/messages', label: 'Messages', icon: MessageSquare },
-    { href: '/admin/groups', label: 'Groups', icon: UsersRound },
-    { href: '/admin/group-chat', label: 'Group Chat', icon: MessageCircle },
 ];
 
 // Admins can use every member feature too.
@@ -46,6 +45,7 @@ export default function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps)
             {/* Mobile toggle */}
             <button
                 onClick={() => setMobileOpen(true)}
+                aria-label="Open the admin menu"
                 className="fixed top-4 left-4 z-40 md:hidden bg-white p-2 rounded-lg shadow-md"
             >
                 <Menu className="w-5 h-5" />
@@ -77,7 +77,7 @@ export default function AdminSidebar({ collapsed, onToggle }: AdminSidebarProps)
                             </div>
                             {!collapsed && (
                                 <span className="text-lg font-heading font-black tracking-tight text-playful-text whitespace-nowrap">
-                                    Paw<span className="text-playful-coral">doption</span>
+                                    Am<span className="text-playful-coral">Pawn</span>
                                 </span>
                             )}
                         </Link>

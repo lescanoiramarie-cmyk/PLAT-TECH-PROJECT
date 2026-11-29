@@ -127,13 +127,14 @@ export default function ListingsPage() {
         // Optimistic update
         setListings(prev => prev.map(l => l.id === id ? { ...l, status } : l));
 
-        const { error } = await supabase
+        const { data, error } = await supabase
             .from('pet_listings')
             .update({ status })
-            .eq('id', id);
+            .eq('id', id)
+            .select('id');
 
         // If failed, revert by refetching
-        if (error) {
+        if (error || !data?.length) {
             console.error('Failed to update status:', error);
             toast.error('The status could not be changed.');
             await loadListings();
@@ -143,10 +144,11 @@ export default function ListingsPage() {
     const approveAllPending = async () => {
         setShowApproveAll(false);
         setBulkUpdating(true);
-        await supabase
+        const { error } = await supabase
             .from('pet_listings')
             .update({ status: 'available' })
             .eq('status', 'pending');
+        if (error) toast.error('The listings could not be approved.');
         await loadListings();
         setBulkUpdating(false);
     };
@@ -182,10 +184,14 @@ export default function ListingsPage() {
         setAssigningId(null);
         setUserSearch('');
         setUserResults([]);
-        await supabase
+        const { error } = await supabase
             .from('pet_listings')
             .update({ user_id: userId })
             .eq('id', listingId);
+        if (error) {
+            toast.error('The listing could not be assigned.');
+            await loadListings();
+        }
     };
 
     const filteredListings = listings.filter(l => {

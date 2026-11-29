@@ -5,7 +5,7 @@ import { breadcrumbSchema, OFFICIAL_SOCIALS, PUBLIC_CONTENT_REVIEWED, PUBLIC_CON
 
 export const metadata: Metadata = {
     title: 'Contact & official profiles',
-    description: 'Contact Pawdoption about accounts, community content or privacy.',
+    description: 'Contact AmPawn about accounts, community content or privacy.',
     alternates: { canonical: '/contact' },
 };
 
@@ -14,7 +14,7 @@ export default function ContactPage() {
         <article className="mx-auto max-w-3xl px-4 py-8 text-gray-600 lg:px-8 lg:py-12">
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ '@context': 'https://schema.org', '@type': 'ContactPage', url: `${SITE_URL}/contact`, dateModified: PUBLIC_CONTENT_REVIEWED, about: { '@id': `${SITE_URL}/#organization` } }) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Contact', path: '/contact' }])) }} />
-            <h1 className="font-heading text-3xl font-bold text-playful-text">Contact Pawdoption</h1>
+            <h1 className="font-heading text-3xl font-bold text-playful-text">Contact AmPawn</h1>
             <p className="mt-4 leading-relaxed">The admins handle platform support and moderation. For an account issue, a content concern or a privacy request, please contact us: <ContactLink className="[overflow-wrap:anywhere] text-playful-teal-text underline" />.</p>
             <h2 className="mt-8 font-heading text-xl font-bold text-playful-text">How can I report content?</h2>
             <ul className="mt-3 list-disc space-y-2 pl-5 leading-relaxed">
@@ -23,8 +23,8 @@ export default function ContactPage() {
                 <li>For an urgent welfare concern, contact a suitable local rescue or authority directly; this is not an emergency response service.</li>
             </ul>
             {OFFICIAL_SOCIALS.length > 0 && <><h2 className="mt-8 font-heading text-xl font-bold text-playful-text">Which social profiles are official?</h2>
-            <ul className="mt-3 space-y-2">{OFFICIAL_SOCIALS.map(social => <li key={social.name}><a href={social.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-playful-teal-text underline">Pawdoption on {social.name}</a></li>)}</ul></>}
-            <p className="mt-6 leading-relaxed"><Link href="/about" className="text-playful-teal-text underline">Learn about Pawdoption</Link>, find answers in <Link href="/help" className="text-playful-teal-text underline">Help &amp; FAQs</Link>, or read the <Link href="/privacy-policy" className="text-playful-teal-text underline">Privacy Policy</Link>.</p>
+            <ul className="mt-3 space-y-2">{OFFICIAL_SOCIALS.map(social => <li key={social.name}><a href={social.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-playful-teal-text underline">AmPawn on {social.name}</a></li>)}</ul></>}
+            <p className="mt-6 leading-relaxed"><Link href="/about" className="text-playful-teal-text underline">Learn about AmPawn</Link>, find answers in <Link href="/help" className="text-playful-teal-text underline">Help &amp; FAQs</Link>, or read the <Link href="/privacy-policy" className="text-playful-teal-text underline">Privacy Policy</Link>.</p>
             <p className="mt-6 text-sm">Updated <time dateTime={PUBLIC_CONTENT_REVIEWED}>{PUBLIC_CONTENT_REVIEWED_LABEL}</time>.</p>
         </article>
     );

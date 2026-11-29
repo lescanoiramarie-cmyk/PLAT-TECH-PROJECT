@@ -236,7 +236,7 @@ const AdoptionModal = ({
             <label className="flex items-start gap-3 cursor-pointer group">
               <input type="checkbox" name="agreed_terms" checked={formData.agreed_terms} onChange={handleChange} className="mt-1 w-4 h-4 rounded border-gray-300 text-playful-coral focus:ring-playful-coral" />
               <span className="text-xs text-gray-600 group-hover:text-gray-800">
-                I agree to the adoption terms and conditions of Pawdoption. *
+                I agree to the adoption terms and conditions of AmPawn. *
               </span>
             </label>
           </div>

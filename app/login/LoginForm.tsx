@@ -9,6 +9,7 @@ import PrimaryButton from '@/components/ui/PrimaryButton';
 import Turnstile from '@/components/ui/Turnstile';
 import { useAuth } from '@/contexts/AuthContext';
 import { authCallbackUrl, signInWithGoogle } from '@/lib/auth-redirect';
+import { findLandingPath, landingPath } from '@/lib/home-path';
 import { safeNextPath } from '@/lib/safe-path';
 
 const CALLBACK_ERRORS: Record<string, string> = {
@@ -33,17 +34,18 @@ export default function LoginForm() {
     const [error, setError] = useState<string | null>(callbackError ? CALLBACK_ERRORS[callbackError] ?? CALLBACK_ERRORS.auth_callback_failed : null);
     const [needsConfirmation, setNeedsConfirmation] = useState(callbackError === 'link_expired');
     const [resent, setResent] = useState(false);
-    const { isAuthenticated, isLoading: authLoading } = useAuth();
+    const { isAuthenticated, isAdmin, isLoading: authLoading } = useAuth();
     const [loading, setLoading] = useState(false);
     const [authMode, _setAuthMode] = useState<'email' | 'phone'>('email');
     const [captchaToken, setCaptchaToken] = useState<string | undefined>();
     const handleCaptcha = useCallback((token: string) => setCaptchaToken(token), []);
 
-    // Already signed in on the sign-in page (for example after "Back")
+    // Already signed in on the sign-in page (for example after "Back").
+    // Admins go to their dashboard unless another page was asked for.
     const onLoginPage = usePathname() === '/login';
     useEffect(() => {
-        if (onLoginPage && !authLoading && isAuthenticated && !callbackError) router.replace(redirect);
-    }, [onLoginPage, authLoading, isAuthenticated, callbackError, redirect, router]);
+        if (onLoginPage && !authLoading && isAuthenticated && !callbackError) router.replace(landingPath(redirect, isAdmin));
+    }, [onLoginPage, authLoading, isAuthenticated, isAdmin, callbackError, redirect, router]);
 
     const handleGoogle = async () => {
         setLoading(true);
@@ -88,12 +90,12 @@ export default function LoginForm() {
             setLoading(false);
         } else {
             // Verify OTP
-            const { error } = await supabase.auth.verifyOtp({ phone, token: otp, type: 'sms' });
+            const { data, error } = await supabase.auth.verifyOtp({ phone, token: otp, type: 'sms' });
             if (error) {
                 setError(error.message);
                 setLoading(false);
             } else {
-                router.push(redirect);
+                router.push(await findLandingPath(supabase, data.user?.id, redirect));
                 router.refresh();
             }
         }
@@ -107,7 +109,7 @@ export default function LoginForm() {
         setLoading(true);
         setError(null);
 
-        const { error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
+        const { data, error } = await supabase.auth.signInWithPassword({ email, password, options: { captchaToken } });
 
         if (error) {
             const unconfirmed = error.code === 'email_not_confirmed';
@@ -115,7 +117,7 @@ export default function LoginForm() {
             setError(unconfirmed ? 'Please confirm your email first. Check your inbox for the link.' : error.message);
             setLoading(false);
         } else {
-            router.push(redirect);
+            router.push(await findLandingPath(supabase, data.user?.id, redirect));
             router.refresh();
         }
     };
@@ -145,7 +147,7 @@ export default function LoginForm() {
                             type="button"
                             onClick={handleGoogle}
                             disabled={loading}
-                            className="flex items-center justify-center gap-3 w-full bg-white border-2 border-gray-200 text-gray-700 font-bold py-3 px-4 rounded-xl hover:bg-gray-50 transition-colors"
+                            className="flex items-center justify-center gap-3 w-full bg-white border-2 border-gray-200 text-gray-700 font-bold py-3 px-4 rounded-xl hover:bg-gray-50 transition-colors disabled:opacity-60"
                         >
                             <img src="https://www.gstatic.com/firebasejs/ui/2.0.0/images/auth/google.svg" alt="Google" className="w-5 h-5" />
                             Continue with Google
@@ -236,6 +238,7 @@ export default function LoginForm() {
                                         <button
                                             type="button"
                                             onClick={() => setShowPassword(!showPassword)}
+                                            aria-label={showPassword ? 'Hide password' : 'Show password'}
                                             className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-600"
                                         >
                                             {showPassword ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}

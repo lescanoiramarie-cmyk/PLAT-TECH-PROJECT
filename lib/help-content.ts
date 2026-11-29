@@ -1,7 +1,7 @@
 export const HELP_QUESTIONS = [
     {
-        question: 'What is Pawdoption?',
-        answer: 'Pawdoption is a pet adoption and community platform in India. Caregivers can list rescue pets, prospective adopters can contact them, and members can share stories, questions and pet-care experiences. The platform connects people; it does not operate a shelter or own the animals listed.',
+        question: 'What is AmPawn?',
+        answer: 'AmPawn is a pet adoption and community platform in India. The admins list rescue pets, prospective adopters can apply for them and ask questions, and members can share stories, questions and pet-care experiences. The platform connects people; it does not operate a shelter or own the animals listed.',
     },
     {
         question: 'How do I find a pet to adopt?',
@@ -13,11 +13,11 @@ export const HELP_QUESTIONS = [
     },
     {
         question: 'Who writes the community posts?',
-        answer: 'Members write their own posts. Each post links to its author profile and shows its publication date. Community experiences and opinions belong to their authors; they are not automatically advice from a veterinarian or an endorsement by Pawdoption.',
+        answer: 'Members write their own posts. Each post links to its author profile and shows its publication date. Community experiences and opinions belong to their authors; they are not automatically advice from a veterinarian or an endorsement by AmPawn.',
     },
     {
         question: 'Are posts reviewed before they appear?',
-        answer: 'Community posts can appear before a moderator reviews them. The admins handle moderation and may remove content or restrict accounts that violate the community terms. Publication does not establish that a person, claim or listing has been verified. Pet listing submission currently uses a separate review status.',
+        answer: 'Community posts can appear before a moderator reviews them. The admins handle moderation and may remove content or restrict accounts that violate the community terms. Publication does not establish that a person, claim or listing has been verified. Pets are posted by the admins only.',
     },
     {
         question: 'How can I report a problem or request removal?',
@@ -29,7 +29,7 @@ export const HELP_QUESTIONS = [
     },
     {
         question: 'Does visiting the Store earn PawCoins?',
-        answer: 'No. All products in the Store link to Shopee. Visiting the Store, following a link or making a purchase on Shopee does not earn PawCoins.',
+        answer: 'No. All products in the Store link to Amazon. Visiting the Store, following a link or making a purchase on Amazon does not earn PawCoins.',
     },
     {
         question: 'Where can I find the privacy choices?',

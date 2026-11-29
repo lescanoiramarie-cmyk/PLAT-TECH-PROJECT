@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
     Home, Compass, PawPrint, MessageCircle, HeartHandshake,
-    ShoppingBag, LogIn, LogOut, Shield, ChevronsLeft, ChevronsRight
+    ShoppingBag, LogIn, LogOut, Shield, ChevronsLeft, ChevronsRight, History
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUnreadCount } from '@/hooks/useMessages';
@@ -24,6 +24,8 @@ export default function AppSidebar({ collapsed, onToggleCollapse }: AppSidebarPr
     const { data: unreadCount = 0 } = useUnreadCount();
     const isActive = (path: string) => {
         if (path === '/') return pathname === '/';
+        // The history is below /my-adoptions but has its own entry.
+        if (path === '/my-adoptions') return pathname === path;
         return pathname.startsWith(path);
     };
 
@@ -36,7 +38,10 @@ export default function AppSidebar({ collapsed, onToggleCollapse }: AppSidebarPr
         { name: 'Browse Pets', icon: PawPrint, path: '/browse', badge: 0 },
         { name: 'Store', icon: ShoppingBag, path: '/store', badge: 0 },
         { name: 'Messages', icon: MessageCircle, path: '/messages', badge: unreadCount },
-        ...(isAuthenticated ? [{ name: 'My Adoptions', icon: HeartHandshake, path: '/my-adoptions', badge: 0 }] : []),
+        ...(isAuthenticated ? [
+            { name: 'My Adoptions', icon: HeartHandshake, path: '/my-adoptions', badge: 0 },
+            { name: 'Adoption History', icon: History, path: '/my-adoptions/history', badge: 0 },
+        ] : []),
     ];
 
     const handleSignOut = async () => {
@@ -53,13 +58,13 @@ export default function AppSidebar({ collapsed, onToggleCollapse }: AppSidebarPr
         >
             {/* Logo */}
             <div className={`flex shrink-0 items-center py-3 ${collapsed ? 'flex-col gap-1 px-3' : 'justify-between gap-1 px-3'}`}>
-                <Link href="/" aria-label="Pawdoption home" className={`flex min-h-11 min-w-11 items-center gap-2 rounded-xl group flex-shrink-0 ${collapsed ? 'justify-center' : ''} ${focusRing}`}>
+                <Link href="/" aria-label="AmPawn home" className={`flex min-h-11 min-w-11 items-center gap-2 rounded-xl group flex-shrink-0 ${collapsed ? 'justify-center' : ''} ${focusRing}`}>
                     <div className="bg-playful-coral text-white p-1.5 rounded-xl rotate-3 motion-safe:group-hover:rotate-6 motion-safe:transition-transform motion-safe:duration-150 shadow-sm">
                         <PawPrint aria-hidden="true" className="h-5 w-5 fill-current" strokeWidth={2} />
                     </div>
                     {!collapsed && (
                         <span className="text-lg leading-tight font-heading font-bold tracking-tight text-playful-text whitespace-nowrap">
-                            Paw<span className="text-playful-coral-text">doption</span>
+                            Am<span className="text-playful-coral-text">Pawn</span>
                         </span>
                     )}
                 </Link>

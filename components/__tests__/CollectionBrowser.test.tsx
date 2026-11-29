@@ -9,7 +9,7 @@ vi.mock('@/hooks/useProducts', () => ({ useProducts: mocks.products }));
 
 const product = (id: string, name: string, pet_type: string, extra = {}) => ({
     id, name, pet_type, description: 'Nice', category: 'food', price: null, image_url: null,
-    shopee_url: `https://shopee.ph/search?keyword=${id}`, is_active: true, sort_order: 1, ...extra,
+    amazon_url: `https://www.amazon.com/s?k=${id}`, is_active: true, sort_order: 1, ...extra,
 });
 
 beforeEach(() => {
@@ -18,23 +18,23 @@ beforeEach(() => {
             product('1', 'Cat food', 'cat'),
             product('2', 'Dog food', 'dog', { price: 250 }),
             product('3', 'Pet shampoo', 'all'),
-            product('4', 'Not Shopee', 'cat', { shopee_url: 'https://example.com/x' }),
+            product('4', 'Not Amazon', 'cat', { amazon_url: 'https://shopee.ph/x' }),
         ],
         isLoading: false, isError: false, refetch: mocks.refetch,
     });
 });
 afterEach(cleanup);
 
-describe('Shopee store', () => {
-    it('shows only products that link to Shopee', () => {
+describe('Amazon store', () => {
+    it('shows only products that link to Amazon', () => {
         render(<CollectionBrowser />);
         const panel = within(screen.getByRole('tabpanel'));
         expect(panel.getAllByRole('link')).toHaveLength(3);
-        const food = panel.getByRole('link', { name: 'Shop cat food on Shopee (opens in a new tab)' });
-        expect(food).toHaveAttribute('href', 'https://shopee.ph/search?keyword=1');
+        const food = panel.getByRole('link', { name: 'Shop cat food on Amazon (opens in a new tab)' });
+        expect(food).toHaveAttribute('href', 'https://www.amazon.com/s?k=1');
         expect(food).toHaveAttribute('rel', 'noopener noreferrer');
         expect(panel.getByText(/250\.00/)).toBeInTheDocument();
-        expect(screen.queryByText('Not Shopee')).not.toBeInTheDocument();
+        expect(screen.queryByText('Not Amazon')).not.toBeInTheDocument();
     });
 
     it('filters by pet and keeps products for all pets', async () => {

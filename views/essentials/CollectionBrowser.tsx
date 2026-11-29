@@ -5,7 +5,7 @@ import * as Tabs from '@radix-ui/react-tabs';
 import { ArrowUpRight, ShieldCheck, ShoppingBag } from 'lucide-react';
 import { trackProductClick } from '@/lib/tracking';
 import { useProducts, type Product } from '@/hooks/useProducts';
-import { categoryLabel, formatPrice, isShopeeUrl } from '@/lib/shopee';
+import { categoryLabel, formatPrice, isAmazonUrl } from '@/lib/amazon';
 import styles from './CollectionBrowser.module.css';
 
 type ShopFilter = 'all' | 'cat' | 'dog';
@@ -19,10 +19,10 @@ function ProductCard({ product }: { product: Product }) {
     const pet = product.pet_type === 'cat' ? 'Cat' : product.pet_type === 'dog' ? 'Dog' : 'All pets';
     return (
         <a
-            href={product.shopee_url}
+            href={product.amazon_url}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Shop ${product.name.toLowerCase()} on Shopee (opens in a new tab)`}
+            aria-label={`Shop ${product.name.toLowerCase()} on Amazon (opens in a new tab)`}
             onClick={() => trackProductClick(product)}
             className={styles.card}
         >
@@ -44,7 +44,7 @@ function ProductCard({ product }: { product: Product }) {
                 <p>{product.description}</p>
                 {product.price !== null && <strong>{formatPrice(product.price)}</strong>}
                 <span className={styles.cardAction}>
-                    Shop on Shopee <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.6} />
+                    Shop on Amazon <ArrowUpRight aria-hidden="true" size={16} strokeWidth={1.6} />
                 </span>
             </div>
         </a>
@@ -54,13 +54,13 @@ function ProductCard({ product }: { product: Product }) {
 export default function CollectionBrowser({ defaultPet = 'all' }: { defaultPet?: ShopFilter }) {
     const [filter, setFilter] = useState<ShopFilter>(defaultPet);
     const { data, isLoading, isError, refetch } = useProducts();
-    const products = (data ?? []).filter((product) => isShopeeUrl(product.shopee_url));
+    const products = (data ?? []).filter((product) => isAmazonUrl(product.amazon_url));
 
     return (
         <div className={styles.browser}>
             <div className={styles.disclosure}>
                 <ShoppingBag aria-hidden="true" size={17} strokeWidth={1.5} />
-                <p><span>Shopee products</span> All products open on Shopee, where you can check the price and order.</p>
+                <p><span>Amazon products</span> All products open on Amazon, where you can check the price and order.</p>
             </div>
             {isLoading ? (
                 <p role="status" className="py-16 text-center text-sm text-gray-500">Loading products…</p>
@@ -106,10 +106,10 @@ export default function CollectionBrowser({ defaultPet = 'all' }: { defaultPet?:
                 <div className={styles.noticeBody}>
                     <h3 className={styles.noticeTitle}>Brand & Store Notice</h3>
                     <p>
-                        <strong>Brand Ownership:</strong> Product images, brand names, and logos displayed on this page (such as Whiskas®, Sheba®, Pedigree®, Royal Canin®, Friskies®, and others) belong to their respective copyright and trademark owners. They are displayed strictly for product identification and reference. Pawdoption is not the manufacturer, distributor, or official representative of these brands.
+                        <strong>Brand Ownership:</strong> Product images, brand names, and logos displayed on this page (such as Whiskas®, Sheba®, Pedigree®, Royal Canin®, Friskies®, and others) belong to their respective copyright and trademark owners. They are displayed strictly for product identification and reference. AmPawn is not the manufacturer, distributor, or official representative of these brands.
                     </p>
                     <p>
-                        <strong>Orders on Shopee:</strong> Every product opens on Shopee. Prices, orders, payments, and delivery are handled there by Shopee and its sellers. Pawdoption is an independent adoption community and does not sell these products.
+                        <strong>Orders on Amazon:</strong> Every product opens on Amazon. Prices, orders, payments, and delivery are handled there by Amazon and its sellers. AmPawn is an independent adoption community and does not sell these products.
                     </p>
                 </div>
             </div>

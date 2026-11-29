@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Pawdoption Android Build Script
+ * AmPawn Android Build Script
  * 
  * Syncs the Capacitor project and optionally opens Android Studio.
  * 
@@ -28,7 +28,7 @@ function run(cmd, label) {
     }
 }
 
-console.log('📱 Pawdoption Android Build');
+console.log('📱 AmPawn Android Build');
 console.log('================================\n');
 
 // Clean if requested

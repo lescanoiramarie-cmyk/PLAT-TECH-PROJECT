@@ -9,6 +9,7 @@ const { profilesQuery, rolesQuery, emailQuery } = vi.hoisted(() => ({
     emailQuery: vi.fn(),
 }));
 
+vi.mock('@/contexts/AuthContext', () => ({ useAuth: () => ({ user: { id: '11111111-1111-4111-8111-111111111111' } }) }));
 vi.mock('@/lib/supabase/client', () => ({
     supabase: {
         from: (table: string) => ({

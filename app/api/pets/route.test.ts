@@ -1,7 +1,13 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const mocks = vi.hoisted(() => ({ createClient: vi.fn() }));
-vi.mock('@/lib/supabase/server', () => ({ createServerSupabaseClient: mocks.createClient }));
+vi.mock('@/lib/supabase/server', () => ({
+    createServerSupabaseClient: mocks.createClient,
+    createApiSupabaseClient: async () => {
+        const client = await mocks.createClient();
+        return { client, getUser: () => client.auth.getUser() };
+    },
+}));
 
 import { GET, POST } from './route';
 
@@ -12,10 +18,12 @@ function post(body: string) {
     return POST(new Request(URL_BASE, { method: 'POST', body }));
 }
 
-function mockSupabase({ rows = [], error = null, userId = null }: {
+function mockSupabase({ rows = [], error = null, userId = 'admin-1', isAdmin = true, roleError = null }: {
     rows?: unknown[];
     error?: unknown;
     userId?: string | null;
+    isAdmin?: boolean;
+    roleError?: unknown;
 } = {}) {
     const inFilter = vi.fn();
     const insert = vi.fn();
@@ -30,6 +38,7 @@ function mockSupabase({ rows = [], error = null, userId = null }: {
     mocks.createClient.mockResolvedValue({
         auth: { getUser: async () => ({ data: { user: userId ? { id: userId } : null } }) },
         from: () => ({ select: () => ({ order: () => list }), insert }),
+        rpc: async () => ({ data: roleError ? null : isAdmin, error: roleError }),
     });
     return { inFilter, insert };
 }
@@ -75,7 +84,7 @@ describe('POST /api/pets', () => {
         expect(res.status).toBe(201);
         expect(insert).toHaveBeenCalledWith(expect.objectContaining({
             pet_name: 'Coco', animal_type: 'Dog', breed: 'Aspin', age: '3 years',
-            status: 'available', user_id: null,
+            status: 'available', user_id: 'admin-1',
         }));
         expect((await res.json()).data.slug).toMatch(/^coco-[a-f0-9]{8}$/);
     });
@@ -122,8 +131,30 @@ describe('POST /api/pets', () => {
         expect((await post(body)).status).toBe(400);
     });
 
-    it('returns 500 when the insert fails', async () => {
+    it('returns 401 and stores nothing without a sign-in', async () => {
+        const { insert } = mockSupabase({ userId: null });
+        expect((await post(JSON.stringify(validPet))).status).toBe(401);
+        expect(insert).not.toHaveBeenCalled();
+    });
+
+    it('returns 403 and stores nothing for a normal member', async () => {
+        const { insert } = mockSupabase({ userId: 'member-1', isAdmin: false });
+        const res = await post(JSON.stringify(validPet));
+        expect(res.status).toBe(403);
+        expect((await res.json()).error).toContain('Only admins');
+        expect(insert).not.toHaveBeenCalled();
+    });
+
+    it('stores nothing when the role cannot be checked', async () => {
+        const { insert } = mockSupabase({ roleError: { code: 'XX000' } });
+        expect((await post(JSON.stringify(validPet))).status).toBe(500);
+        expect(insert).not.toHaveBeenCalled();
+    });
+
+    it('returns 403 when Row-Level Security refuses, 500 for other insert errors', async () => {
         mockSupabase({ error: { code: '42501' } });
+        expect((await post(JSON.stringify(validPet))).status).toBe(403);
+        mockSupabase({ error: { code: '23505' } });
         expect((await post(JSON.stringify(validPet))).status).toBe(500);
     });
 });

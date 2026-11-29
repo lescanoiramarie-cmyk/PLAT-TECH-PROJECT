@@ -3,6 +3,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import { Shield, ShieldOff, Search } from 'lucide-react';
+import { toast } from 'sonner';
+import { useAuth } from '@/contexts/AuthContext';
 
 interface UserWithRole {
     id: string;
@@ -16,6 +18,7 @@ interface UserWithRole {
 }
 
 export default function UsersPage() {
+    const { user: currentUser } = useAuth();
     const [users, setUsers] = useState<UserWithRole[]>([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
@@ -83,24 +86,16 @@ export default function UsersPage() {
 
     const toggleAdmin = async (userId: string, isAdmin: boolean) => {
         setUpdating(userId);
-        try {
-            if (isAdmin) {
-                // Remove admin role
-                await supabase
-                    .from('user_roles')
-                    .delete()
-                    .eq('user_id', userId)
-                    .eq('role', 'admin');
-            } else {
-                // Add admin role
-                await supabase
-                    .from('user_roles')
-                    .insert({ user_id: userId, role: 'admin' });
-            }
-            await loadUsers();
-        } catch (err) {
-            console.error('Failed to toggle role:', err);
+        const { error } = isAdmin
+            ? await supabase.from('user_roles').delete().eq('user_id', userId).eq('role', 'admin')
+            : await supabase.from('user_roles').insert({ user_id: userId, role: 'admin' });
+        if (error) {
+            console.error('Failed to toggle role:', error);
+            toast.error('The role could not be changed. Please try again.');
+        } else {
+            toast.success(isAdmin ? 'Admin role removed' : 'Admin role added');
         }
+        await loadUsers();
         setUpdating(null);
     };
 
@@ -220,7 +215,9 @@ export default function UsersPage() {
                                             <td data-label="Actions" className="px-6 py-4 text-right">
                                                 <button
                                                     onClick={() => toggleAdmin(user.id, isAdmin)}
-                                                    disabled={updating === user.id}
+                                                    // Removing your own role would lock you out of this page
+                                                    disabled={updating === user.id || (isAdmin && user.id === currentUser?.id)}
+                                                    title={isAdmin && user.id === currentUser?.id ? 'Another admin has to remove your role' : undefined}
                                                     className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors disabled:opacity-50 ${isAdmin
                                                             ? 'bg-red-50 text-red-600 hover:bg-red-100'
                                                             : 'bg-playful-teal/10 text-playful-teal hover:bg-playful-teal/20'

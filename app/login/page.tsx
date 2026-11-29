@@ -5,7 +5,7 @@ import PawprintLoader from '@/components/ui/PawprintLoader';
 
 export const metadata: Metadata = {
   title: 'Sign In',
-  description: 'Sign in to your Pawdoption account to manage pet listings, messages, and adoptions.',
+  description: 'Sign in to your AmPawn account to manage your messages and adoptions.',
 };
 
 export default function LoginPage() {

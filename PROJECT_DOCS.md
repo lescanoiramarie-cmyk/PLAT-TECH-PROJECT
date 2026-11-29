@@ -1,4 +1,4 @@
-# Pawdoption: Project Documentation
+# AmPawn: Project Documentation
 
 **Course:** IT 412 Platform Technologies, Final Project
 **Members:** _(fill in)_
@@ -7,10 +7,10 @@
 | Item | Link |
 |---|---|
 | Live application | `https://YOUR-APP.onrender.com` |
-| GitHub repository | https://github.com/llantoalyssa/PET-ADOPTION-WEB |
+| GitHub repository | https://github.com/lescanoiramarie-cmyk/PLAT-TECH-PROJECT |
 | Database | Supabase (managed PostgreSQL) |
 
-Pawdoption lets visitors browse pets that need a home and list a pet for adoption. Members apply to adopt, follow the progress live and chat, and admins manage pets, applications, messages and Shopee products. Dashboard steps are in [SETUP_GUIDE.md](SETUP_GUIDE.md). It is a Next.js application running on Node.js. It is deployed on Render (PaaS) and stores its data in Supabase (managed PostgreSQL).
+AmPawn lets visitors browse pets that need a home. Members apply to adopt, follow the progress live and chat in private. Admins post the pets and manage applications, messages to the admins and Amazon products. Dashboard steps are in [SETUP_GUIDE.md](SETUP_GUIDE.md). It is a Next.js application running on Node.js. It is deployed on Render (PaaS) and stores its data in Supabase (managed PostgreSQL).
 
 ---
 
@@ -39,7 +39,7 @@ With PaaS, the line moves up. Render also manages the operating system, the Node
 
 This division shaped how we worked. Because Render builds and deploys the application from GitHub, we spent our time on features and the API rather than on server administration. Because Supabase runs PostgreSQL, we wrote a schema instead of installing a database server.
 
-Using PaaS did not remove our own responsibilities. Render will deploy insecure code just as readily as secure code. We therefore validate every request before saving it, keep configuration in environment variables instead of in the repository, and use Row-Level Security so that visitors can view and add pets but cannot edit or delete them.
+Using PaaS did not remove our own responsibilities. Render will deploy insecure code just as readily as secure code. We therefore validate every request before saving it, keep configuration in environment variables instead of in the repository, and use Row-Level Security so that visitors can view pets, only admins can post them, and only the people in a private chat can read it.
 
 PaaS also has trade-offs. We have less control over the server, we depend on the provider's limits and pricing, and a free Render service goes to sleep when idle, which makes the first request slow. IaaS would be the better choice if we needed a custom operating system or full network control. For a small web application built by a student team, less maintenance and faster deployment were worth more than that control.
 
@@ -50,7 +50,7 @@ PaaS also has trade-offs. We have less control over the server, we depend on the
 ```mermaid
 flowchart LR
     subgraph Client["Client"]
-        B["Browser<br/>Browse Pets + List a Pet"]
+        B["Browser<br/>Browse Pets + List a Pet (admin)"]
     end
 
     subgraph Render["Render (PaaS)"]
@@ -79,7 +79,7 @@ Text version:
 +-------------------+   HTTPS    +------------------------+   HTTPS    +----------------------+
 |  CLIENT (Browser) | <--------> |  RENDER (PaaS)         | <--------> |  SUPABASE            |
 |  - Browse Pets    |  HTML/JSON |  - Next.js on Node.js  |  SQL over  |  - Managed PostgreSQL|
-|  - List a Pet     |            |  - GET  /api/pets      |  REST      |  - pet_listings + RLS|
+|  - List (admin)   |            |  - GET  /api/pets      |  REST      |  - pet_listings + RLS|
 |                   |            |  - POST /api/pets      |            |  - Photo storage     |
 +-------------------+            +------------------------+            +----------------------+
                                              ^
@@ -91,9 +91,9 @@ Text version:
 
 **How a new pet is saved and displayed**
 
-1. A visitor completes the form at `/list-pet`. An optional photo is uploaded to Supabase Storage.
+1. An admin completes the form at `/list-pet` or in **Admin > Listings**. An optional photo is uploaded to Supabase Storage.
 2. The browser sends the details as JSON to `POST /api/pets` on Render.
-3. The API validates the input. Invalid input is rejected with `400 Bad Request`.
+3. The API validates the input (`400 Bad Request`), then checks that the sender is signed in (`401 Unauthorized`) and is an admin (`403 Forbidden`). Row-Level Security in the database checks the role again.
 4. Valid input is inserted into `pet_listings`, and the API returns `201 Created`.
 5. The Browse page calls `GET /api/pets`, receives `200 OK`, and shows the new pet.
 
@@ -107,7 +107,7 @@ The database schema, security policies, and sample records are in [supabase_setu
 |---|---|---|---|
 | GET | `/api/pets` | Retrieve all pets, newest first | `200`, `500` |
 | GET | `/api/pets?status=available` | Retrieve only pets with that status (several: `available,urgent`) | `200`, `400`, `500` |
-| POST | `/api/pets` | Validate and store a new pet | `201`, `400`, `500` |
+| POST | `/api/pets` | Validate and store a new pet (admins only) | `201`, `400`, `401`, `403`, `500` |
 | GET | `/api/pets/{id}` | Retrieve one pet | `200`, `404`, `500` |
 | PATCH | `/api/pets/{id}` | Change some fields (owner or admin) | `200`, `400`, `401`, `403`, `404`, `500` |
 | DELETE | `/api/pets/{id}` | Delete a pet (owner or admin) | `200`, `401`, `403`, `404`, `500` |
@@ -152,11 +152,24 @@ Expected: `200 OK`
 
 _(Shortened: each record contains more fields.)_
 
+### Before Test 2: get an admin token
+
+Only admins can post a pet, so the request needs the access token of an admin account. Ask Supabase for it with the admin's e-mail and password. `ANON-KEY` is the value of `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
+
+```bash
+curl -X POST "https://oljbzygaazzpkqnuvyfj.supabase.co/auth/v1/token?grant_type=password" \
+  -H "apikey: ANON-KEY" -H "Content-Type: application/json" \
+  -d '{ "email": "ADMIN-EMAIL", "password": "ADMIN-PASSWORD" }'
+```
+
+Copy `access_token` from the answer. In Postman: **Authorization** > **Bearer Token** > paste it. The token works for one hour. Do not include it, or the password, in screenshots.
+
 ### Test 2. POST a valid pet: 201 Created
 
 ```bash
 curl -i -X POST https://YOUR-APP.onrender.com/api/pets \
   -H "Content-Type: application/json" \
+  -H "Authorization: Bearer ADMIN-TOKEN" \
   -d '{
     "name": "Coco",
     "species": "Dog",
@@ -216,14 +229,29 @@ Expected: `400 Bad Request`
 { "error": "Request body must be valid JSON", "details": [] }
 ```
 
+### Test 5. POST without an admin account: 401 or 403
+
+Send Test 2 again without the `Authorization` line. Expected: `401 Unauthorized`
+
+```json
+{ "error": "Please sign in first" }
+```
+
+With the token of a normal member, expected: `403 Forbidden`
+
+```json
+{ "error": "Only admins can post a pet for adoption" }
+```
+
 ### Postman settings
 
-| Test | Method | URL | Body (raw, JSON) | Expected |
-|---|---|---|---|---|
-| 1 | GET | `/api/pets` | none | 200 OK |
-| 2 | POST | `/api/pets` | full payload from Test 2 | 201 Created |
-| 3 | POST | `/api/pets` | `{ "name": "Coco" }` | 400 Bad Request |
-| 4 | POST | `/api/pets` | `{ "name": "Coco", ` | 400 Bad Request |
+| Test | Method | URL | Authorization | Body (raw, JSON) | Expected |
+|---|---|---|---|---|---|
+| 1 | GET | `/api/pets` | none | none | 200 OK |
+| 2 | POST | `/api/pets` | admin token | full payload from Test 2 | 201 Created |
+| 3 | POST | `/api/pets` | none | `{ "name": "Coco" }` | 400 Bad Request |
+| 4 | POST | `/api/pets` | none | `{ "name": "Coco", ` | 400 Bad Request |
+| 5 | POST | `/api/pets` | none, or a member's token | full payload from Test 2 | 401, or 403 |
 
 ---
 
@@ -242,4 +270,4 @@ _(Insert screenshots here.)_
 
 ## Credits
 
-This project is based on the open-source [adoptdontshop](https://github.com/mouhurtik/adoptdontshop) project, licensed under AGPL-3.0 (see [LICENSE](LICENSE)). Our work for IT 412 includes the `/api/pets` REST API and its validation and tests, the Supabase schema and security policies, connecting the Browse and List-a-Pet pages to the API, the adoption status and history pages, live notifications, the admin tools, the Shopee store, and the migration from Cloudflare to Render.
+This project is based on the open-source [adoptdontshop](https://github.com/mouhurtik/adoptdontshop) project, licensed under AGPL-3.0 (see [LICENSE](LICENSE)). Our work for IT 412 includes the `/api/pets` REST API and its validation and tests, the Supabase schema and security policies, connecting the Browse and List-a-Pet pages to the API, the adoption status and history pages, live notifications, the admin tools, the Amazon store, and the migration from Cloudflare to Render.

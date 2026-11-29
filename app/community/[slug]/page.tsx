@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
         if (post) {
             const description = post.content_text
                 ? post.content_text.replace(/[#*_[\]]/g, '').slice(0, 155).trim() + (post.content_text.length > 155 ? '…' : '')
-                : 'Read this member post on the Pawdoption community.';
+                : 'Read this member post on the AmPawn community.';
             const authorUrl = `${SITE_URL}/user/${post.author_username || post.author_id}`;
             return {
                 title: post.title, description,
@@ -27,7 +27,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
                     publishedTime: post.created_at,
                     modifiedTime: post.updated_at || post.created_at,
                     images: post.featured_image_url ? [post.featured_image_url] : [],
-                    siteName: 'Pawdoption',
+                    siteName: 'AmPawn',
                 },
                 twitter: { card: 'summary_large_image', title: post.title, description, images: post.featured_image_url ? [post.featured_image_url] : [] },
                 alternates: { canonical: `/community/${slug}` },

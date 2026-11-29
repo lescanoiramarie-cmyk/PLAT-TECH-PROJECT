@@ -101,7 +101,7 @@ const CommunityPostDetail = ({ slug, initialPost }: CommunityPostDetailProps) =>
                         },
                         publisher: {
                             '@type': 'Organization',
-                            name: 'Pawdoption',
+                            name: 'AmPawn',
                             url: SITE_URL,
                         },
                         mainEntityOfPage: {

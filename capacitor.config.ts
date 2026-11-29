@@ -4,7 +4,7 @@ const SERVER_URL = process.env.CAPACITOR_SERVER_URL || 'https://YOUR-APP.onrende
 
 const config: CapacitorConfig = {
   appId: 'com.adoptdontshop.app',
-  appName: 'Pawdoption',
+  appName: 'AmPawn',
 
   // Live-URL mode: point WebView at the deployed site
   // This avoids the need for static export and supports all dynamic routes

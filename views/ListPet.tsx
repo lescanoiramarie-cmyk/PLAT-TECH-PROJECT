@@ -1,10 +1,40 @@
 'use client';
 
+import Link from "next/link";
 import { PawPrint, Upload, FileText, Shield } from "lucide-react";
+import { useAuth } from "@/contexts/AuthContext";
+import PawprintLoader from "@/components/ui/PawprintLoader";
+import PrimaryButton from "@/components/ui/PrimaryButton";
 import PetListingForm from "@/components/pet-listing/PetListingForm";
 import ScrollReveal from "@/components/ui/ScrollReveal";
 
 const ListPet = () => {
+  const { isAuthenticated, isAdmin, isLoading } = useAuth();
+
+  if (isLoading) return <PawprintLoader fullScreen size="lg" message="Loading..." />;
+
+  // Only admins post pets. The API and the database refuse everyone else too.
+  if (!isAdmin) {
+    return (
+      <div className="flex min-h-[70vh] items-center justify-center bg-playful-cream px-4 py-12">
+        <section className="w-full max-w-md rounded-[2rem] bg-white p-10 text-center shadow-soft">
+          <Shield aria-hidden="true" className="mx-auto mb-4 h-10 w-10 text-playful-coral-text" />
+          <h1 className="mb-2 font-heading text-2xl font-black text-playful-text">Only admins can post a pet</h1>
+          <p className="mb-6 text-sm text-gray-600">
+            {isAuthenticated
+              ? 'Do you know a pet that needs a home? Send the details to the admins and they will list it.'
+              : 'Sign in with an admin account to list a pet for adoption.'}
+          </p>
+          <div className="flex flex-col gap-3">
+            {isAuthenticated
+              ? <Link href="/messages?support=1"><PrimaryButton className="w-full justify-center">Message the admins</PrimaryButton></Link>
+              : <Link href="/login?redirect=/list-pet"><PrimaryButton className="w-full justify-center">Sign In</PrimaryButton></Link>}
+            <Link href="/browse" className="inline-flex min-h-11 items-center justify-center text-sm font-bold text-playful-teal-text">Browse pets</Link>
+          </div>
+        </section>
+      </div>
+    );
+  }
 
   return (
     <div className="pt-4 lg:pt-8 pb-16 bg-playful-cream min-h-screen">

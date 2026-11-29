@@ -53,7 +53,7 @@ const NavbarInner = () => {
     const navLinks = [
         { name: "Home", path: "/" },
         { name: "Browse Pets", path: "/browse" },
-        { name: "Communities", path: "/communities" },
+        ...(isAuthenticated ? [{ name: "History", path: "/my-adoptions/history" }] : []),
         { name: "About", path: "/about" },
     ];
 
@@ -62,7 +62,6 @@ const NavbarInner = () => {
         if (pathname === '/') return null; // show logo on home
         if (pathname.startsWith('/browse')) return 'Browse Pets';
         if (pathname.startsWith('/community')) return 'Community';
-        if (pathname.startsWith('/communities')) return 'Communities';
         if (pathname.startsWith('/welcome')) return 'Welcome';
         if (pathname.startsWith('/resources') || pathname.startsWith('/pet-essentials')) return 'Store';
         if (pathname.startsWith('/messages')) return 'Messages';
@@ -101,7 +100,7 @@ const NavbarInner = () => {
                             <PawPrint className="h-4 w-4 fill-current" />
                         </div>
                         <span className="text-lg font-heading font-black tracking-tight text-playful-text">
-                            Paw<span className="text-playful-coral-text">doption</span>
+                            Am<span className="text-playful-coral-text">Pawn</span>
                         </span>
                     </Link>
                     {mobileTitle && (
@@ -139,7 +138,7 @@ const NavbarInner = () => {
                                     <PawPrint className="h-6 w-6 fill-current" />
                                 </div>
                                 <span className="text-2xl font-heading font-black tracking-tight text-playful-text">
-                                    Paw<span className="text-playful-coral-text">doption</span>
+                                    Am<span className="text-playful-coral-text">Pawn</span>
                                 </span>
                             </Link>
 
@@ -166,11 +165,13 @@ const NavbarInner = () => {
 
                             {/* Desktop CTA Buttons */}
                             <div className="flex items-center space-x-3">
-                                <Link href="/list-pet" prefetch={false}>
-                                    <PrimaryButton size="md" className="shadow-lg hover:shadow-xl">
-                                        List a Pet
-                                    </PrimaryButton>
-                                </Link>
+                                {isAdmin && (
+                                    <Link href="/list-pet" prefetch={false}>
+                                        <PrimaryButton size="md" className="shadow-lg hover:shadow-xl">
+                                            List a Pet
+                                        </PrimaryButton>
+                                    </Link>
+                                )}
 
                                 {isAuthenticated ? (
                                     <div className="relative" ref={userMenuRef}>
@@ -197,14 +198,16 @@ const NavbarInner = () => {
                                                     <User className="h-4 w-4" />
                                                     Profile
                                                 </Link>
-                                                <Link
-                                                    href="/profile/my-listings"
-                                                    prefetch={false}
-                                                    className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-playful-cream transition-colors"
-                                                >
-                                                    <ListChecks className="h-4 w-4" />
-                                                    My Listings
-                                                </Link>
+                                                {isAdmin && (
+                                                    <Link
+                                                        href="/profile/my-listings"
+                                                        prefetch={false}
+                                                        className="flex items-center gap-3 px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-playful-cream transition-colors"
+                                                    >
+                                                        <ListChecks className="h-4 w-4" />
+                                                        My Listings
+                                                    </Link>
+                                                )}
                                                 <Link
                                                     href="/messages"
                                                     prefetch={false}

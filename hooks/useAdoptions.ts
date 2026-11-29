@@ -27,7 +27,10 @@ export function useMyAdoptions() {
         queryKey: ['my-adoptions', user?.id],
         enabled: !!user?.id,
         staleTime: 10_000,
-        refetchInterval: 60_000, // fallback when realtime is unavailable
+        // Fallbacks for when realtime is unavailable
+        refetchInterval: 30_000,
+        refetchOnWindowFocus: true,
+        refetchOnMount: 'always',
         queryFn: async (): Promise<MyAdoption[]> => {
             const { data: applications, error } = await supabase
                 .from('adoption_applications')

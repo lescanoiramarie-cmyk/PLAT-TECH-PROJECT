@@ -19,7 +19,7 @@ vi.mock('@/hooks/useMessages', () => ({
     useConversations: mocks.conversations, useConversationMessages: () => ({ data: [], isLoading: false }),
     useSendMessage: () => ({ mutateAsync: mocks.send, isPending: false }),
     useStartConversation: () => ({ mutateAsync: mocks.start, isPending: false }),
-    useStartSupportConversation: () => ({ mutateAsync: mocks.support, isPending: false }), SUPPORT_NAME: 'Pawdoption Support',
+    useStartSupportConversation: () => ({ mutateAsync: mocks.support, isPending: false }), SUPPORT_NAME: 'AmPawn Support',
     useMessageRealtime: vi.fn(), useMarkAsRead: () => mocks.mark,
 }));
 
@@ -117,6 +117,17 @@ describe('unified messaging', () => {
         expect(mocks.support).toHaveBeenCalledExactlyOnceWith('Hi! I have a question about Luna.');
         expect(mocks.replace).toHaveBeenCalledWith('/messages?conversation=support-1');
         expect(mocks.start).not.toHaveBeenCalled();
+    });
+
+    it('tells members that their chats are private, and who reads a support chat', () => {
+        const view = render(<Messages />);
+        expect(screen.getByText(`This conversation is private. Only you and ${recipient.display_name} can read it.`)).toBeInTheDocument();
+        view.unmount();
+        mocks.params = new URLSearchParams({ support: '1' });
+        mocks.member.mockReturnValue({ data: null });
+        render(<Messages />);
+        expect(screen.getByText('Only you and the AmPawn admins can read this conversation.')).toBeInTheDocument();
+        expect(screen.queryByText(/reviewed by administrators/)).not.toBeInTheDocument();
     });
 
     it('keeps the recipient destination through the sign-in gate', () => {

@@ -4,7 +4,7 @@ import { useParams, useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AlertCircle, ArrowLeft } from 'lucide-react';
 import { AnimatePresence } from 'framer-motion';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { parseSlugId } from '@/utils/slugUtils';
 import { usePetBySlug } from '@/hooks/usePets';
 
@@ -55,9 +55,12 @@ const PetDetails = ({ initialPet }: PetDetailsProps) => {
     document.body.style.overflow = 'hidden';
   };
 
+  // Leaving the page with the form open must not keep the next page from scrolling
+  useEffect(() => () => { document.body.style.overflow = ''; }, []);
+
   const closeAdoptModal = () => {
     setIsAdoptModalOpen(false);
-    document.body.style.overflow = 'auto';
+    document.body.style.overflow = '';
   };
 
   if (isLoading) {

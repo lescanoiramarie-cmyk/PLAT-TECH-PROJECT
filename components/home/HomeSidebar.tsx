@@ -2,9 +2,10 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { PawPrint, Flame, Heart, MessageCircle, Users, ArrowRight, BookOpen, PenSquare, Award, Sparkles } from 'lucide-react';
+import { PawPrint, Flame, Heart, MessageCircle, ArrowRight, BookOpen, PenSquare, Award, Sparkles } from 'lucide-react';
 import { supabase } from '@/lib/supabase/client';
 import { useCommunityPosts } from '@/hooks/useCommunity';
+import { useAuth } from '@/contexts/AuthContext';
 
 
 interface MiniPet {
@@ -16,18 +17,9 @@ interface MiniPet {
     animal_type: string | null;
 }
 
-interface MiniGroup {
-    id: string;
-    name: string;
-    slug: string;
-    avatar_url: string | null;
-    member_count: number;
-    category: string;
-}
-
 const ExploreSidebar = () => {
     const [pets, setPets] = useState<MiniPet[]>([]);
-    const [groups, setGroups] = useState<MiniGroup[]>([]);
+    const { isAdmin } = useAuth();
     const { data: trendingPosts } = useCommunityPosts({ sort: 'hot', limit: 5 });
 
     useEffect(() => {
@@ -39,14 +31,6 @@ const ExploreSidebar = () => {
             .order('created_at', { ascending: false })
             .limit(3)
             .then(({ data }) => { if (data) setPets(data); });
-
-        // Fetch top groups by member count
-        supabase
-            .from('groups')
-            .select('id, name, slug, avatar_url, member_count, category')
-            .order('member_count', { ascending: false })
-            .limit(5)
-            .then(({ data }) => { if (data) setGroups(data as MiniGroup[]); });
     }, []);
 
     return (
@@ -130,47 +114,6 @@ const ExploreSidebar = () => {
                 </div>
             </div>
 
-            {/* Active Groups */}
-            {groups.length > 0 && (
-                <div className="bg-white rounded-[1.5rem] shadow-soft border border-gray-100 overflow-hidden">
-                    <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100 bg-gradient-to-r from-playful-teal/5 to-transparent">
-                        <div className="bg-playful-teal/10 p-1.5 rounded-lg">
-                            <Users className="w-4 h-4 text-playful-teal" />
-                        </div>
-                        <h3 className="font-heading font-bold text-playful-text text-sm">Active Groups</h3>
-                    </div>
-                    <div className="divide-y divide-gray-50">
-                        {groups.map(group => (
-                            <Link
-                                key={group.id}
-                                href={`/communities/${group.slug}`}
-                                className="flex items-center gap-3 px-5 py-3 hover:bg-playful-cream/30 transition-colors group"
-                            >
-                                <div className="w-9 h-9 rounded-lg overflow-hidden bg-gray-100 flex-shrink-0">
-                                    {group.avatar_url ? (
-                                        <img src={group.avatar_url} alt="" className="w-full h-full object-cover" />
-                                    ) : (
-                                        <div className="w-full h-full bg-gradient-to-br from-playful-teal to-playful-coral flex items-center justify-center text-white font-bold text-xs">
-                                            {group.name.charAt(0)}
-                                        </div>
-                                    )}
-                                </div>
-                                <div className="min-w-0 flex-1">
-                                    <p className="text-sm font-bold text-playful-text truncate">{group.name}</p>
-                                    <p className="text-xs text-gray-400">{group.member_count} members</p>
-                                </div>
-                            </Link>
-                        ))}
-                    </div>
-                    <Link
-                        href="/communities"
-                        className="flex items-center justify-center gap-1.5 px-5 py-3 border-t border-gray-100 text-xs font-bold text-playful-teal hover:bg-playful-teal/5 transition-colors"
-                    >
-                        Explore Groups <ArrowRight className="w-3.5 h-3.5" />
-                    </Link>
-                </div>
-            )}
-
             {/* Quick Links */}
             <div className="bg-white rounded-[1.5rem] shadow-soft border border-gray-100 overflow-hidden">
                 <div className="flex items-center gap-2 px-5 py-4 border-b border-gray-100 bg-gradient-to-r from-playful-yellow/10 to-transparent">
@@ -181,9 +124,9 @@ const ExploreSidebar = () => {
                 </div>
                 <div className="p-2">
                     {[
-                        { href: '/list-pet', label: 'List a Pet', icon: PenSquare, color: 'text-playful-coral' },
+                        ...(isAdmin ? [{ href: '/list-pet', label: 'List a Pet', icon: PenSquare, color: 'text-playful-coral' }] : []),
                         { href: '/success-stories', label: 'Success Stories', icon: Award, color: 'text-green-500' },
-                        { href: '/welcome', label: 'About Pawdoption', icon: BookOpen, color: 'text-playful-teal' },
+                        { href: '/welcome', label: 'About AmPawn', icon: BookOpen, color: 'text-playful-teal' },
                     ].map(link => (
                         <Link
                             key={link.href}

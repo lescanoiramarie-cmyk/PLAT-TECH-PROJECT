@@ -57,11 +57,11 @@ export default function ProfilePage() {
   const menuItems = [
     { icon: HeartHandshake, label: 'My Adoptions', href: '/my-adoptions', color: 'text-playful-coral' },
     { icon: History, label: 'Adoption History', href: '/my-adoptions/history', color: 'text-playful-teal' },
-    { icon: ListChecks, label: 'My Listings', href: '/profile/my-listings', color: 'text-playful-coral' },
+    ...(isAdmin || petCount > 0 ? [{ icon: ListChecks, label: 'My Listings', href: '/profile/my-listings', color: 'text-playful-coral' }] : []),
     { icon: MessageCircle, label: 'Messages', href: '/messages', color: 'text-blue-500' },
     { icon: FileText, label: 'My Posts', href: '/community/my-posts', color: 'text-green-500' },
     { icon: Bookmark, label: 'Saved Posts', href: '/community/saved', color: 'text-purple-500' },
-    { icon: PawPrint, label: 'List a Pet', href: '/list-pet', color: 'text-playful-yellow' },
+    ...(isAdmin ? [{ icon: PawPrint, label: 'List a Pet', href: '/list-pet', color: 'text-playful-yellow' }] : []),
     { icon: Settings, label: 'Edit Profile & Settings', href: '/profile/settings', color: 'text-gray-500' },
   ];
 
@@ -227,18 +227,28 @@ export default function ProfilePage() {
                 My Adoptions
               </PrimaryButton>
             </Link>
-            <Link href="/profile/my-listings" className="flex-1">
+            <Link href="/my-adoptions/history" className="flex-1">
               <PrimaryButton variant="secondary" className="w-full justify-center">
-                <ListChecks className="h-5 w-5 mr-2" />
-                My Listings
+                <History className="h-5 w-5 mr-2" />
+                Adoption History
               </PrimaryButton>
             </Link>
-            <Link href="/list-pet" className="flex-1">
-              <PrimaryButton className="w-full justify-center">
-                <PawPrint className="h-5 w-5 mr-2" />
-                List a New Pet
-              </PrimaryButton>
-            </Link>
+            {(isAdmin || petCount > 0) && (
+              <Link href="/profile/my-listings" className="flex-1">
+                <PrimaryButton variant="secondary" className="w-full justify-center">
+                  <ListChecks className="h-5 w-5 mr-2" />
+                  My Listings
+                </PrimaryButton>
+              </Link>
+            )}
+            {isAdmin && (
+              <Link href="/list-pet" className="flex-1">
+                <PrimaryButton className="w-full justify-center">
+                  <PawPrint className="h-5 w-5 mr-2" />
+                  List a New Pet
+                </PrimaryButton>
+              </Link>
+            )}
             <Link href="/profile/settings" className="flex-1">
               <PrimaryButton variant="outline" className="w-full justify-center">
                 <Settings className="h-5 w-5 mr-2" />

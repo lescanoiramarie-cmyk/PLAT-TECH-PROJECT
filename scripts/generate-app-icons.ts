@@ -1,5 +1,5 @@
 /**
- * Generate Android app icons from the Pawdoption logo
+ * Generate Android app icons from the AmPawn logo
  * Run: npx tsx scripts/generate-app-icons.ts
  */
 import sharp from 'sharp';
@@ -27,7 +27,7 @@ const FG_SIZES: Record<string, number> = {
 };
 
 async function main() {
-    console.log('🐾 Generating app icons from Pawdoption logo...\n');
+    console.log('🐾 Generating app icons from AmPawn logo...\n');
 
     for (const [folder, size] of Object.entries(SIZES)) {
         const outDir = path.join(RES, folder);

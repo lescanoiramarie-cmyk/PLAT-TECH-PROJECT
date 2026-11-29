@@ -59,7 +59,7 @@ export default function PublicProfilePage() {
 }
 
 function PublicProfile({ userId }: { userId: string }) {
-    const { user } = useAuth();
+    const { user, isAdmin } = useAuth();
     const [profile, setProfile] = useState<UserProfile | null>(null);
     const [pets, setPets] = useState<PetListing[]>([]);
     const [posts, setPosts] = useState<CommunityPost[]>([]);
@@ -330,7 +330,7 @@ function PublicProfile({ userId }: { userId: string }) {
                         {[
                             { href: '/my-adoptions', label: 'My Adoptions', icon: HeartHandshake },
                             { href: '/my-adoptions/history', label: 'Adoption History', icon: History },
-                            { href: '/profile/my-listings', label: 'My Listings', icon: ListChecks },
+                            ...(isAdmin || pets.length > 0 ? [{ href: '/profile/my-listings', label: 'My Listings', icon: ListChecks }] : []),
                             { href: '/community/my-posts', label: 'My Posts', icon: FileText },
                             { href: '/profile/settings', label: 'Settings', icon: Settings },
                         ].map(({ href, label, icon: Icon }) => (

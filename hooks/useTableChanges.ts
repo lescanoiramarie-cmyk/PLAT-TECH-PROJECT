@@ -16,9 +16,9 @@ interface Options {
 /**
  * Run a callback whenever rows of a table change in the database.
  *
- * Row-Level Security decides which rows reach this browser. Bursts are grouped,
- * and the callback also runs after a reconnect, because changes made while
- * offline are not replayed.
+ * Row-Level Security decides which rows reach this browser. Bursts are grouped.
+ * The callback also runs after a reconnect and when the tab is opened again,
+ * because changes made in the meantime are not replayed.
  */
 export function useTableChanges(table: WatchedTable, onChange: () => void, { filter, enabled = true, scope = '' }: Options = {}) {
     const id = useId();
@@ -45,8 +45,14 @@ export function useTableChanges(table: WatchedTable, onChange: () => void, { fil
                 wasSubscribed = true;
             });
 
+        const onVisible = () => { if (document.visibilityState === 'visible') run(); };
+        document.addEventListener('visibilitychange', onVisible);
+        window.addEventListener('online', run);
+
         return () => {
             clearTimeout(timer);
+            document.removeEventListener('visibilitychange', onVisible);
+            window.removeEventListener('online', run);
             void supabase.removeChannel(channel);
         };
     }, [table, filter, enabled, scope, id]);

@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase/server';
+import { createApiSupabaseClient, createServerSupabaseClient } from '@/lib/supabase/server';
 import { validatePetPayload, type FieldError } from '@/lib/api/pet-payload';
 import { generatePetSlug } from '@/utils/slugUtils';
 import { NO_STORE, PET_STATUSES, PUBLIC_PET_COLUMNS } from '@/lib/api/pets';
@@ -12,6 +12,8 @@ import { NO_STORE, PET_STATUSES, PUBLIC_PET_COLUMNS } from '@/lib/api/pets';
  *   GET  /api/pets?status=available,urgent                several statuses
  *   POST /api/pets                    -> 201 Created       validated and stored
  *                                     -> 400 Bad Request   invalid JSON or fields
+ *                                     -> 401 Unauthorized  not signed in
+ *                                     -> 403 Forbidden     signed in, but not an admin
  *   (database unavailable)            -> 500 Internal Server Error
  */
 
@@ -20,6 +22,10 @@ export const dynamic = 'force-dynamic';
 
 function badRequest(error: string, details: FieldError[] = []) {
     return NextResponse.json({ error, details }, { status: 400, headers: NO_STORE });
+}
+
+function refuse(status: 401 | 403, error: string) {
+    return NextResponse.json({ error }, { status, headers: NO_STORE });
 }
 
 function serverError(context: string, cause: unknown) {
@@ -68,11 +74,16 @@ export async function POST(request: Request) {
     if (!result.ok) return badRequest('Validation failed', result.errors);
 
     try {
-        const supabase = await createServerSupabaseClient();
+        // Only admins post pets. The owner always comes from the session and never
+        // from the request body, so a listing cannot be spoofed. Row-Level Security
+        // in the database enforces the same rule.
+        const { client: supabase, getUser } = await createApiSupabaseClient(request);
+        const { data: auth } = await getUser();
+        if (!auth.user) return refuse(401, 'Please sign in first');
 
-        // Login is optional. The owner always comes from the session cookie and
-        // never from the request body, so a listing cannot be spoofed.
-        const { data: auth } = await supabase.auth.getUser();
+        const { data: isAdmin, error: roleError } = await supabase.rpc('is_admin', { check_user_id: auth.user.id });
+        if (roleError) return serverError('POST role check failed', roleError);
+        if (!isAdmin) return refuse(403, 'Only admins can post a pet for adoption');
 
         const id = crypto.randomUUID();
         const { data, error } = await supabase
@@ -82,11 +93,12 @@ export async function POST(request: Request) {
                 id,
                 slug: generatePetSlug(result.pet.pet_name, id),
                 status: 'available',
-                user_id: auth.user?.id ?? null,
+                user_id: auth.user.id,
             })
             .select(PUBLIC_PET_COLUMNS)
             .single();
 
+        if (error?.code === '42501') return refuse(403, 'Only admins can post a pet for adoption');
         if (error) return serverError('POST failed', error);
 
         return NextResponse.json(

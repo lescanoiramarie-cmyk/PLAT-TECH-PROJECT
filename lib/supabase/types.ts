@@ -562,7 +562,7 @@ export type Database = {
           pet_type: string
           price: number | null
           image_url: string | null
-          shopee_url: string
+          amazon_url: string
           is_active: boolean
           sort_order: number
           created_by: string | null
@@ -577,7 +577,7 @@ export type Database = {
           pet_type?: string
           price?: number | null
           image_url?: string | null
-          shopee_url: string
+          amazon_url: string
           is_active?: boolean
           sort_order?: number
           created_by?: string | null
@@ -592,7 +592,7 @@ export type Database = {
           pet_type?: string
           price?: number | null
           image_url?: string | null
-          shopee_url?: string
+          amazon_url?: string
           is_active?: boolean
           sort_order?: number
           created_by?: string | null

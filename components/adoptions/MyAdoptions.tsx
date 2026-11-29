@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { ChevronDown, ChevronUp, History, ListChecks, MessageCircle, PawPrint, XCircle } from 'lucide-react';
+import { ChevronDown, ChevronUp, MessageCircle, PawPrint, XCircle } from 'lucide-react';
 import { format } from 'date-fns';
 import { toast } from 'sonner';
 import { useAuth } from '@/contexts/AuthContext';
@@ -13,11 +13,6 @@ import { AdoptionHistoryList, AdoptionProgress, ApplicationStatusBadge } from '@
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import PawprintLoader from '@/components/ui/PawprintLoader';
 import PrimaryButton from '@/components/ui/PrimaryButton';
-
-const TABS = [
-    { view: 'status', href: '/my-adoptions', label: 'Adoption status', icon: ListChecks },
-    { view: 'history', href: '/my-adoptions/history', label: 'Adoption history', icon: History },
-] as const;
 
 export default function MyAdoptions({ view }: { view: 'status' | 'history' }) {
     const { isAuthenticated, isLoading: authLoading } = useAuth();
@@ -43,9 +38,7 @@ export default function MyAdoptions({ view }: { view: 'status' | 'history' }) {
         );
     }
 
-    const open = adoptions.filter((item) => isOpenApplication(item.status));
-    const closed = adoptions.filter((item) => !isOpenApplication(item.status));
-    const shown = view === 'status' ? open : closed;
+    const shown = adoptions.filter((item) => isOpenApplication(item.status) === (view === 'status'));
 
     const confirmCancel = async () => {
         if (!cancelTarget) return;
@@ -61,24 +54,10 @@ export default function MyAdoptions({ view }: { view: 'status' | 'history' }) {
     return (
         <div className="min-h-screen bg-playful-cream px-4 pb-16 pt-6 lg:pt-8">
             <div className="mx-auto max-w-4xl">
-                <h1 className="font-heading text-3xl font-black text-playful-text md:text-4xl">My Adoptions</h1>
+                <h1 className="font-heading text-3xl font-black text-playful-text md:text-4xl">{view === 'status' ? 'My Adoptions' : 'Adoption History'}</h1>
                 <p className="mt-1 font-medium text-gray-600">
                     {view === 'status' ? 'Follow the progress of your adoption applications.' : 'Your completed, cancelled and closed applications.'}
                 </p>
-
-                <nav aria-label="My adoptions" className="mt-5 inline-flex max-w-full gap-1 rounded-full border border-gray-100 bg-white p-1.5 shadow-soft">
-                    {TABS.map((tab) => (
-                        <Link
-                            key={tab.view}
-                            href={tab.href}
-                            aria-current={view === tab.view ? 'page' : undefined}
-                            className={`inline-flex min-h-11 items-center gap-2 rounded-full px-3 text-xs font-bold transition-colors sm:px-4 sm:text-sm ${view === tab.view ? 'bg-playful-coral-text text-white' : 'text-gray-600 hover:bg-gray-50'}`}
-                        >
-                            <tab.icon aria-hidden="true" className="hidden h-4 w-4 shrink-0 sm:block" />
-                            {tab.label} <span className="tabular-nums">({tab.view === 'status' ? open.length : closed.length})</span>
-                        </Link>
-                    ))}
-                </nav>
 
                 {isError ? (
                     <div role="alert" className="mt-6 rounded-2xl bg-white p-10 text-center shadow-soft">

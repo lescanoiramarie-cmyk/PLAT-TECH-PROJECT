@@ -39,7 +39,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
             `pet adoption ${cityInfo.name}`, `animal shelter ${cityInfo.name}`,
             `rescue dogs ${cityInfo.name}`, `free pet adoption ${cityInfo.name}`,
             `indie dog adoption ${cityInfo.name}`, `stray dog adoption ${cityInfo.state}`,
-            `adopt pet near me`, `pawdoption`,
+            `adopt pet near me`, `ampawn`,
         ],
         alternates: {
             canonical: `/adopt-pets-in/${city}`,
@@ -166,13 +166,13 @@ export default async function CityAdoptionPage({ params }: Props) {
                                 No pets listed in {cityInfo.name} yet
                             </h2>
                             <p className="text-gray-500 mb-6 max-w-md mx-auto">
-                                Be the first to list a rescue pet in {cityInfo.name}! Help local animals find loving homes.
+                                New pets are added often. Look at the pets that are waiting for a home in other places.
                             </p>
                             <Link
-                                href="/list-pet"
+                                href="/browse"
                                 className="inline-flex items-center gap-2 px-6 py-3 bg-playful-coral text-white font-bold rounded-full hover:bg-coral-600 transition-colors"
                             >
-                                List a Pet for Adoption
+                                Browse All Pets
                             </Link>
                         </div>
                     )}
@@ -184,12 +184,12 @@ export default async function CityAdoptionPage({ params }: Props) {
                         </h2>
                         <div className="prose prose-gray max-w-none text-gray-600 space-y-4">
                             <p>
-                                Looking to adopt a dog or cat in {cityInfo.name}? Pawdoption connects rescue animals
+                                Looking to adopt a dog or cat in {cityInfo.name}? AmPawn connects rescue animals
                                 with loving families across {cityInfo.state}. Whether you&apos;re looking for an Indie dog,
                                 a kitten, or a specific breed, our platform makes it easy to find your perfect companion.
                             </p>
                             <p>
-                                All pet adoptions on Pawdoption are completely free. We believe every rescue animal
+                                All pet adoptions on AmPawn are completely free. We believe every rescue animal
                                 deserves a forever home, and we&apos;re here to help make that happen in {cityInfo.name} and beyond.
                             </p>
                             <h3 className="text-lg font-bold text-playful-text">

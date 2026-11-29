@@ -11,8 +11,6 @@ const mocks = vi.hoisted(() => ({
   auth: vi.fn(),
   unread: vi.fn(),
   from: vi.fn(),
-  memberships: vi.fn(),
-  communities: vi.fn(),
   signOut: vi.fn(),
 }));
 
@@ -46,14 +44,7 @@ beforeEach(() => {
     signOut: mocks.signOut,
   });
   mocks.unread.mockReturnValue({ data: 0 });
-  mocks.memberships.mockResolvedValue({ data: [] });
-  mocks.communities.mockResolvedValue({ data: [] });
   mocks.signOut.mockResolvedValue(undefined);
-  mocks.from.mockImplementation((table: string) =>
-    table === 'group_members'
-      ? { select: () => ({ eq: () => ({ limit: mocks.memberships }) }) }
-      : { select: () => ({ in: () => ({ order: mocks.communities }) }) }
-  );
   vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
 });
 
@@ -88,7 +79,6 @@ describe('mobile navigation', () => {
   });
 
   it.each([
-    ['/communities/foster-friends', 'Explore'],
     ['/explore', 'Explore'],
     ['/browse', 'Browse'],
     ['/pet/buddy-123', 'Browse'],
@@ -112,6 +102,21 @@ describe('mobile navigation', () => {
     expect(screen.getByRole('link', { name: 'Me' })).toHaveAttribute('href', '/user/alex');
     expect(screen.getByRole('link', { name: 'Me' })).toHaveAttribute('aria-current', 'page');
     expect(screen.queryByRole('link', { name: 'Login' })).not.toBeInTheDocument();
+  });
+
+  it('offers the adoption history to signed-in members only', () => {
+    const { unmount } = render(<BottomNav />);
+    expect(screen.queryByRole('link', { name: 'History' })).not.toBeInTheDocument();
+    unmount();
+
+    mocks.auth.mockReturnValue(signedInAuth);
+    mocks.pathname.mockReturnValue('/my-adoptions/history');
+    render(<BottomNav />);
+    const navigation = within(screen.getByRole('navigation', { name: 'Mobile navigation' }));
+    expect(navigation.getAllByRole('link')).toHaveLength(7);
+    expect(navigation.getByRole('link', { name: 'History' })).toHaveAttribute('href', '/my-adoptions/history');
+    expect(navigation.getByRole('link', { name: 'History' })).toHaveAttribute('aria-current', 'page');
+    expect(navigation.getAllByRole('link', { current: 'page' })).toHaveLength(1);
   });
 });
 
@@ -164,6 +169,22 @@ describe('desktop navigation', () => {
   });
 });
 
+describe('adoption history in the sidebar', () => {
+  it('is its own entry and is the only one marked on its page', () => {
+    mocks.auth.mockReturnValue(signedInAuth);
+    mocks.pathname.mockReturnValue('/my-adoptions/history');
+    render(<AppSidebar collapsed={false} onToggleCollapse={vi.fn()} />);
+    const navigation = within(screen.getByRole('navigation', { name: 'Main navigation' }));
+    expect(navigation.getByRole('link', { name: 'Adoption History' })).toHaveAttribute('aria-current', 'page');
+    expect(navigation.getByRole('link', { name: 'My Adoptions' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('is hidden from visitors', () => {
+    render(<AppSidebar collapsed={false} onToggleCollapse={vi.fn()} />);
+    expect(screen.queryByRole('link', { name: 'Adoption History' })).not.toBeInTheDocument();
+  });
+});
+
 describe('mobile top bar', () => {
   it.each([
     ['/explore', 'Explore'],
@@ -174,19 +195,19 @@ describe('mobile top bar', () => {
     ['/pet/buddy-123', 'Meet Buddy'],
     ['/login', 'Login'],
     ['/community', 'Community'],
-    ['/communities', 'Explore'],
     ['/about', 'About'],
     ['/store', 'Store'],
     ['/welcome', 'Welcome'],
     ['/list-pet', 'List a Pet'],
-    ['/my-adoptions/history', 'My Adoptions'],
+    ['/my-adoptions', 'My Adoptions'],
+    ['/my-adoptions/history', 'History'],
     ['/signup', 'Sign Up'],
   ])('shows the %s route context as %s beside the accessible home link', (pathname, label) => {
     mocks.pathname.mockReturnValue(pathname);
     render(<TopBar />);
 
     expect(screen.getByRole('button', { name: 'Notifications' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Pawdoption home' })).toHaveAttribute('href', '/');
+    expect(screen.getByRole('link', { name: 'AmPawn home' })).toHaveAttribute('href', '/');
     expect(screen.getByText(label)).toBeInTheDocument();
   });
 });

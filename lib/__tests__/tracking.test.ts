@@ -27,7 +27,7 @@ describe('Optional public-page tracking', () => {
         tracking.saveTrackingChoices({ version: 1, analytics: true, marketing: false });
         tracking.trackProductClick(product);
         expect(window.gtag).toHaveBeenCalledExactlyOnceWith('event', 'product_click', {
-            product_id: 'product-1', merchant: 'shopee', category: 'food',
+            product_id: 'product-1', merchant: 'amazon', category: 'food',
             pet_type: 'cat', placement: 'store', platform: 'web',
         });
         tracking.saveTrackingChoices({ version: 1, analytics: false, marketing: false });

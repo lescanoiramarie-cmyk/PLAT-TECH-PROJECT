@@ -8,7 +8,7 @@ import { supabase } from '@/lib/supabase/client';
 import { useAuth } from '@/contexts/AuthContext';
 import { useAllProducts, type Product } from '@/hooks/useProducts';
 import { resizeAndConvertToWebP } from '@/lib/imageUtils';
-import { categoryLabel, formatPrice, isShopeeUrl, normalizeShopeeUrl, PRODUCT_CATEGORIES, PRODUCT_PET_TYPES } from '@/lib/shopee';
+import { categoryLabel, formatPrice, isAmazonUrl, normalizeAmazonUrl, PRODUCT_CATEGORIES, PRODUCT_PET_TYPES } from '@/lib/amazon';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 
@@ -56,7 +56,7 @@ export default function AdminProductsPage() {
             <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div>
                     <h1 className="text-3xl font-heading font-bold text-playful-text">Products</h1>
-                    <p className="mt-1 text-gray-500">Everything in the store links to Shopee</p>
+                    <p className="mt-1 text-gray-500">Everything in the store links to Amazon</p>
                 </div>
                 <button
                     type="button"
@@ -106,8 +106,8 @@ export default function AdminProductsPage() {
                                 {product.description && <p className="mt-1 line-clamp-2 text-sm text-gray-500">{product.description}</p>}
                                 <p className="mt-1 flex flex-wrap items-center gap-x-3 text-xs">
                                     {product.price !== null && <span className="font-bold text-playful-text">{formatPrice(product.price)}</span>}
-                                    <a href={product.shopee_url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 text-playful-coral-text hover:underline">
-                                        <span className="max-w-[16rem] truncate">{product.shopee_url.replace(/^https:\/\//, '')}</span>
+                                    <a href={product.amazon_url} target="_blank" rel="noopener noreferrer" className="inline-flex max-w-full items-center gap-1 text-playful-coral-text hover:underline">
+                                        <span className="max-w-[16rem] truncate">{product.amazon_url.replace(/^https:\/\//, '')}</span>
                                         <ExternalLink aria-hidden="true" className="h-3 w-3 shrink-0" />
                                     </a>
                                 </p>
@@ -160,7 +160,7 @@ function ProductDialog({ product, onClose, onSaved }: { product: Product | null;
         pet_type: product?.pet_type ?? 'all',
         price: product?.price?.toString() ?? '',
         image_url: product?.image_url ?? '',
-        shopee_url: product?.shopee_url ?? '',
+        amazon_url: product?.amazon_url ?? '',
         is_active: product?.is_active ?? true,
         sort_order: String(product?.sort_order ?? 100),
     });
@@ -195,13 +195,13 @@ function ProductDialog({ product, onClose, onSaved }: { product: Product | null;
     const handleSubmit = async (event: React.FormEvent) => {
         event.preventDefault();
         const name = form.name.trim();
-        const shopeeUrl = normalizeShopeeUrl(form.shopee_url);
+        const amazonUrl = normalizeAmazonUrl(form.amazon_url);
         const price = form.price.trim() === '' ? null : Number(form.price);
         const sortOrder = Number(form.sort_order);
         const image = form.image_url.trim();
 
         if (!name) return setError('Please enter a product name.');
-        if (!isShopeeUrl(shopeeUrl)) return setError('The link must be a Shopee link, for example https://shopee.ph/... or https://s.shopee.ph/...');
+        if (!isAmazonUrl(amazonUrl)) return setError('The link must be an Amazon link, for example https://www.amazon.com/... or https://amzn.to/...');
         if (price !== null && (!Number.isFinite(price) || price < 0)) return setError('Please enter a valid price, or leave it empty.');
         if (!Number.isInteger(sortOrder)) return setError('The display order must be a whole number.');
         if (image && !/^(https?:\/\/|\/(?!\/))/.test(image)) return setError('The image link must start with https:// or be a file of this site.');
@@ -215,7 +215,7 @@ function ProductDialog({ product, onClose, onSaved }: { product: Product | null;
             pet_type: form.pet_type,
             price,
             image_url: image || null,
-            shopee_url: shopeeUrl,
+            amazon_url: amazonUrl,
             is_active: form.is_active,
             sort_order: sortOrder,
         };
@@ -246,9 +246,9 @@ function ProductDialog({ product, onClose, onSaved }: { product: Product | null;
                         <input id="product-name" value={form.name} onChange={set('name')} maxLength={120} required className={inputClass} />
                     </div>
                     <div>
-                        <label htmlFor="product-link" className={labelClass}>Shopee link *</label>
-                        <input id="product-link" type="url" value={form.shopee_url} onChange={set('shopee_url')} placeholder="https://shopee.ph/..." maxLength={2048} required className={inputClass} />
-                        <p className="mt-1 text-xs text-gray-500">On Shopee, open the product, press Share, and copy the link. Only Shopee links are accepted.</p>
+                        <label htmlFor="product-link" className={labelClass}>Amazon link *</label>
+                        <input id="product-link" type="url" value={form.amazon_url} onChange={set('amazon_url')} placeholder="https://www.amazon.com/..." maxLength={2048} required className={inputClass} />
+                        <p className="mt-1 text-xs text-gray-500">On Amazon, open the product, press Share, and copy the link. Only Amazon links are accepted.</p>
                     </div>
                     <div>
                         <label htmlFor="product-description" className={labelClass}>Description</label>

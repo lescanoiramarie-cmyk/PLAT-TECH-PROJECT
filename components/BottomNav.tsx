@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, Compass, PawPrint, MessageCircle, ShoppingBag, LogIn } from 'lucide-react';
+import { Home, Compass, PawPrint, MessageCircle, ShoppingBag, LogIn, History } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useUnreadCount } from '@/hooks/useMessages';
 
@@ -32,7 +32,7 @@ export default function BottomNav() {
             name: 'Explore',
             href: '/explore',
             icon: Compass,
-            active: isActive('/communities') || isActive('/explore'),
+            active: isActive('/explore'),
         },
         {
             name: 'Browse',
@@ -47,12 +47,13 @@ export default function BottomNav() {
             icon: MessageCircle,
             active: isActive('/messages'),
         },
+        ...(isAuthenticated ? [{ name: 'History', href: '/my-adoptions/history', icon: History, active: isActive('/my-adoptions/history') }] : []),
     ];
 
     return (
         <nav aria-label="Mobile navigation" className="fixed bottom-0 left-0 right-0 z-50 lg:hidden">
             <div className="bg-white border-t border-gray-100 pb-[env(safe-area-inset-bottom,0px)] shadow-[0_-2px_12px_rgba(0,0,0,0.04)]">
-                <div className="flex h-16 items-center gap-1 px-2">
+                <div className="flex h-16 items-center gap-0.5 px-1 min-[400px]:gap-1 min-[400px]:px-2">
                     {tabs.map(tab => (
                         <Link
                             key={tab.name}
@@ -76,7 +77,7 @@ export default function BottomNav() {
                                     </span>
                                 )}
                             </span>
-                            <span className={`text-xs leading-4 ${tab.active ? 'font-semibold' : 'font-medium'}`}>
+                            <span className={`text-[11px] leading-4 min-[400px]:text-xs ${tab.active ? 'font-semibold' : 'font-medium'}`}>
                                 {tab.name}
                             </span>
                         </Link>
@@ -100,7 +101,7 @@ export default function BottomNav() {
                         ) : (
                             <LogIn aria-hidden="true" className="h-[22px] w-[22px]" strokeWidth={2} />
                         )}
-                        <span className={`text-xs leading-4 ${meActive ? 'font-semibold' : 'font-medium'}`}>
+                        <span className={`text-[11px] leading-4 min-[400px]:text-xs ${meActive ? 'font-semibold' : 'font-medium'}`}>
                             {isAuthenticated ? 'Me' : 'Login'}
                         </span>
                     </Link>

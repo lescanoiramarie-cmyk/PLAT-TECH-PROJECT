@@ -1,4 +1,4 @@
-# 🐾 Pawdoption - Pet Adoption Community
+# 🐾 AmPawn - Pet Adoption Community
 
 A modern, open-source pet adoption platform and community hub connecting shelters, rescues, and potential pet parents. Built with Next.js for SEO-first rendering and deployed on Render.
 
@@ -17,18 +17,18 @@ A modern, open-source pet adoption platform and community hub connecting shelter
 - 📱 **Responsive Design** — Seamless experience across desktop, tablet, and mobile
 - 🖼️ **Pet Profiles** — Detailed information including photos, medical history, and personality
 - 💬 **Direct Contact** — Connect directly with shelters, caregivers and the admins
-- 📋 **My Adoptions** — Follow each application live and look back at the adoption history
-- 🔔 **Notification Bell** — Alerts for new messages and adoption progress
+- 📋 **My Adoptions & Adoption History** — Follow each application live and look back at closed ones
+- 🔔 **Notification Bell** — Alerts for messages, adoption progress, comments and likes
 
-### For Shelters & Caregivers
-- 📝 **Easy Pet Listing** — Simple form to list pets for adoption
-- 🔒 **Secure** — Supabase Auth with Row-Level Security
+### For Admins
+- 📝 **Pet Listing** — Only admins post pets for adoption
+- 🔒 **Secure** — Supabase Auth with Row-Level Security; private chats stay private, also from admins
 
 ### Community & Engagement
 - 💬 **Community Forums** — Discuss tips, share success stories, and ask for advice
-- 🛍️ **Store** — Pet products that all open on Shopee
+- 🛍️ **Store** — Pet products that all open on Amazon
 - 📬 **Direct Messaging** — Connect directly with shelters, caregivers, and fellow adopters
-- 🛡️ **Admin Panel** — Add pets and products, confirm applications, answer messages, moderate posts
+- 🛡️ **Admin Panel** — Add pets and products, confirm applications, answer messages to the admins, moderate posts
 
 ### Technical Highlights
 - 🚀 **SSR + SEO** — Server-rendered pages with dynamic Open Graph meta tags per pet
@@ -61,7 +61,7 @@ A modern, open-source pet adoption platform and community hub connecting shelter
 
 ### Prerequisites
 
-- **Node.js** 20+ ([Download](https://nodejs.org/))
+- **Node.js** 22+ ([Download](https://nodejs.org/))
 - **npm** 9+ (comes with Node.js)
 - **Git** ([Download](https://git-scm.com/))
 - **Supabase Account** ([supabase.com](https://supabase.com))
@@ -70,8 +70,8 @@ A modern, open-source pet adoption platform and community hub connecting shelter
 
 ```bash
 # Clone the repository
-git clone https://github.com/llantoalyssa/PET-ADOPTION-WEB.git
-cd PET-ADOPTION-WEB
+git clone https://github.com/lescanoiramarie-cmyk/PLAT-TECH-PROJECT.git
+cd PLAT-TECH-PROJECT
 
 # Install dependencies
 npm install
@@ -118,7 +118,7 @@ npm run type-check   # TypeScript check
 ## 📁 Project Structure
 
 ```
-PET-ADOPTION-WEB/
+PLAT-TECH-PROJECT/
 ├── app/                    # Next.js App Router (route pages)
 │   ├── layout.tsx          # Root layout (Navbar + Footer + Providers)
 │   ├── page.tsx            # Home page
@@ -199,7 +199,7 @@ We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
 
 ## 📄 License
 
-AGPL-3.0 — see [LICENSE](LICENSE) for details. Pawdoption is based on the open-source [adoptdontshop](https://github.com/mouhurtik/adoptdontshop) project.
+AGPL-3.0 — see [LICENSE](LICENSE) for details. AmPawn is based on the open-source [adoptdontshop](https://github.com/mouhurtik/adoptdontshop) project.
 
 ---
 

@@ -1,32 +1,40 @@
-export type PetType = 'cat' | 'dog';
-export type CollectionGroup = 'food' | 'brand' | 'care';
-export type CollectionIcon = 'dry-food' | 'wet-food' | 'toy' | 'accessories' | 'spot-on' | 'fountain';
+import type { Product } from '@/hooks/useProducts';
 
-export interface AmazonCollection {
-    id: string;
-    name: string;
-    petType: PetType;
-    group: CollectionGroup;
-    description: string;
-    affiliateLink: string;
-    image: string;
-    icon?: CollectionIcon;
-}
-
-// Publisher-supplied URLs, preserved exactly. Each resolves to tagged Amazon.in search results.
-// These are category/brand browsing links, not individual products or official brand stores.
-export const AMAZON_COLLECTIONS: readonly AmazonCollection[] = [
-    { id: 'cat-food-dry', name: 'Dry food', petType: 'cat', group: 'food', description: 'Explore dry food for cats.', icon: 'dry-food', affiliateLink: 'https://link.amazon/B0brLSDMX', image: '/images/store/cat-food-dry.webp' },
-    { id: 'cat-food-wet', name: 'Wet food', petType: 'cat', group: 'food', description: 'Explore wet food for cats.', icon: 'wet-food', affiliateLink: 'https://link.amazon/B04zx4Ihl', image: '/images/store/cat-food-wet.webp' },
-    { id: 'cat-friskies', name: 'Friskies', petType: 'cat', group: 'brand', description: 'Browse Friskies on Amazon.', affiliateLink: 'https://link.amazon/B0heZ2g0D', image: '/images/store/cat-friskies.webp' },
-    { id: 'cat-whiskas', name: 'Whiskas', petType: 'cat', group: 'brand', description: 'Browse Whiskas on Amazon.', affiliateLink: 'https://link.amazon/B0jl3KssC', image: '/images/store/cat-whiskas.webp' },
-    { id: 'cat-sheba', name: 'Sheba', petType: 'cat', group: 'brand', description: 'Browse Sheba on Amazon.', affiliateLink: 'https://link.amazon/B0eb40t7j', image: '/images/store/cat-sheba.webp' },
-    { id: 'cat-toys', name: 'Toys', petType: 'cat', group: 'care', description: 'For chasing, pouncing and play.', icon: 'toy', affiliateLink: 'https://link.amazon/B0cJ2Y2Cl', image: '/images/store/cat-toys.webp' },
-    { id: 'cat-accessories', name: 'Accessories', petType: 'cat', group: 'care', description: 'Everyday extras for your cat.', icon: 'accessories', affiliateLink: 'https://link.amazon/B074X7HiS', image: '/images/store/cat-accessories.webp' },
-    { id: 'cat-spot-on', name: 'Spot-on care', petType: 'cat', group: 'care', description: 'Browse cat spot-on products.', icon: 'spot-on', affiliateLink: 'https://link.amazon/B038Tmk78', image: '/images/store/cat-spot-on.webp' },
-    { id: 'cat-fountain', name: 'Water fountains', petType: 'cat', group: 'care', description: 'Explore drinking fountains.', icon: 'fountain', affiliateLink: 'https://link.amazon/B077yPOdr', image: '/images/store/cat-fountain.webp' },
-    { id: 'dog-food-dry', name: 'Dry food', petType: 'dog', group: 'food', description: 'Explore dry food for dogs.', icon: 'dry-food', affiliateLink: 'https://link.amazon/B00xz6ND5', image: '/images/store/dog-food-dry.webp' },
-    { id: 'dog-food-wet', name: 'Wet food', petType: 'dog', group: 'food', description: 'Explore wet food for dogs.', icon: 'wet-food', affiliateLink: 'https://link.amazon/B02WtXzwA', image: '/images/store/dog-food-wet.webp' },
-    { id: 'dog-pedigree', name: 'Pedigree', petType: 'dog', group: 'brand', description: 'Browse Pedigree on Amazon.', affiliateLink: 'https://link.amazon/B01ZyiMTj', image: '/images/store/dog-pedigree.webp' },
-    { id: 'dog-royal-canin', name: 'Royal Canin', petType: 'dog', group: 'brand', description: 'Browse Royal Canin on Amazon.', affiliateLink: 'https://link.amazon/B0gCKvTcs', image: '/images/store/dog-royal-canin.webp' },
+/**
+ * The store's starting products, the same rows that supabase_setup.sql adds. They
+ * are shown only while the products table does not exist yet, so that the store
+ * works before the database is updated. Afterwards Admin > Products is in charge.
+ *
+ * The links are plain Amazon searches without an affiliate tag.
+ */
+const STARTING_PRODUCTS: readonly [id: string, name: string, description: string, category: string, petType: string, search: string][] = [
+    ['cat-food-dry', 'Cat dry food', 'Complete everyday kibble for kittens and adult cats.', 'food', 'cat', 'cat dry food'],
+    ['dog-food-dry', 'Dog dry food', 'Everyday kibble for puppies and adult dogs.', 'food', 'dog', 'dog dry food'],
+    ['cat-food-wet', 'Cat wet food', 'Pouches and cans for extra moisture and flavor.', 'food', 'cat', 'cat wet food'],
+    ['dog-food-wet', 'Dog wet food', 'Soft meals and toppers for picky eaters.', 'food', 'dog', 'dog wet food'],
+    ['cat-friskies', 'Friskies', 'Browse Friskies cat food on Amazon.', 'brand', 'cat', 'friskies cat food'],
+    ['cat-whiskas', 'Whiskas', 'Browse Whiskas cat food on Amazon.', 'brand', 'cat', 'whiskas cat food'],
+    ['cat-sheba', 'Sheba', 'Browse Sheba cat food on Amazon.', 'brand', 'cat', 'sheba cat food'],
+    ['dog-pedigree', 'Pedigree', 'Browse Pedigree dog food on Amazon.', 'brand', 'dog', 'pedigree dog food'],
+    ['dog-royal-canin', 'Royal Canin', 'Browse Royal Canin dog food on Amazon.', 'brand', 'dog', 'royal canin dog food'],
+    ['cat-toys', 'Cat toys', 'For chasing, pouncing and play.', 'care', 'cat', 'cat toys'],
+    ['cat-accessories', 'Cat accessories', 'Collars, beds and everyday extras for your cat.', 'care', 'cat', 'cat accessories'],
+    ['cat-spot-on', 'Cat spot-on care', 'Flea and tick spot-on products. Ask your vet first.', 'care', 'cat', 'cat spot on flea tick'],
+    ['cat-fountain', 'Cat water fountain', 'Fresh, flowing water that encourages drinking.', 'care', 'cat', 'cat water fountain'],
 ];
+
+export const AMAZON_COLLECTIONS: readonly Product[] = STARTING_PRODUCTS.map(([id, name, description, category, petType, search], index) => ({
+    id,
+    name,
+    description,
+    category,
+    pet_type: petType,
+    price: null,
+    image_url: `/images/store/${id}.webp`,
+    amazon_url: `https://www.amazon.com/s?k=${search.replaceAll(' ', '+')}`,
+    is_active: true,
+    sort_order: (index + 1) * 10,
+    created_by: null,
+    created_at: '2026-11-01T00:00:00Z',
+    updated_at: '2026-11-01T00:00:00Z',
+}));

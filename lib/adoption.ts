@@ -47,3 +47,17 @@ export function readableDbError(error: unknown, fallback: string): string {
     const { code, message } = (error ?? {}) as { code?: string; message?: string };
     return code === 'P0001' && message ? message : fallback;
 }
+
+// A table, column or function that the app needs does not exist yet.
+const MISSING_SCHEMA_CODES = ['42703', '42P01', '42883', 'PGRST200', 'PGRST202', 'PGRST204', 'PGRST205'];
+
+export function isDatabaseOutdated(error: unknown): boolean {
+    return MISSING_SCHEMA_CODES.includes((error as { code?: string } | null)?.code ?? '');
+}
+
+export const DATABASE_OUTDATED = 'The database is older than this version of the app. Run supabase_setup.sql in the Supabase SQL Editor, then try again.';
+
+/** For admins, who can fix it: say what is wrong instead of "please try again". */
+export function adminDbError(error: unknown, fallback: string): string {
+    return isDatabaseOutdated(error) ? DATABASE_OUTDATED : readableDbError(error, fallback);
+}

@@ -17,7 +17,7 @@ export function useNotifications() {
         queryKey: ['notifications', user?.id],
         enabled: !!user?.id,
         // Realtime keeps this current; polling only covers a lost connection.
-        refetchInterval: 60_000,
+        refetchInterval: 30_000,
         refetchOnWindowFocus: true,
         staleTime: 10_000,
         queryFn: async (): Promise<{ items: AppNotification[]; unread: number }> => {
@@ -35,6 +35,7 @@ export function useNotifications() {
                     .eq('read', false),
             ]);
             if (list.error) throw list.error;
+            if (count.error) throw count.error;
             return { items: list.data ?? [], unread: count.count ?? 0 };
         },
     });

@@ -228,7 +228,7 @@ export default function SignupForm() {
             Join the Family 🐕
           </h1>
           <p className="mt-2 text-gray-600 font-medium">
-            Create an account to list pets and manage adoptions
+            Create an account to adopt a pet and follow your adoptions
           </p>
         </div>
 

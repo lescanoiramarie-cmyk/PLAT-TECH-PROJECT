@@ -23,7 +23,7 @@ export interface Message extends MessageRow {
     read_by: string[] | null;
 }
 
-export const SUPPORT_NAME = 'Pawdoption Support';
+export const SUPPORT_NAME = 'AmPawn Support';
 
 // ─── Fetch Helpers ─────────────────────────────────────────
 

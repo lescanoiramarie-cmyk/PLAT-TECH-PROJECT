@@ -71,7 +71,7 @@ const ShareablePetCard = ({ pet, elementId }: ShareablePetCardProps) => {
                                                 </td>
                                                 <td style={{ verticalAlign: 'middle', padding: '0' }}>
                                                     <span className="font-heading font-black tracking-tight text-playful-text" style={{ fontSize: '24px', lineHeight: '1', whiteSpace: 'nowrap', position: 'relative', top: '-8px' }}>
-                                                        Paw<span className="text-playful-coral">doption</span>
+                                                        Am<span className="text-playful-coral">Pawn</span>
                                                     </span>
                                                 </td>
                                             </tr>
@@ -92,7 +92,7 @@ const ShareablePetCard = ({ pet, elementId }: ShareablePetCardProps) => {
                         {/* Powered By Label - Tape Style */}
                         <div className="w-full bg-playful-coral text-white py-1 text-center rounded-b-[2.5rem]">
                             <span className="text-lg font-bold tracking-wide" style={{ transform: 'translateY(-8px)', display: 'inline-block' }}>
-                                Powered by Pawdoption
+                                Powered by AmPawn
                             </span>
                         </div>
                     </div>

@@ -1,16 +1,38 @@
-# Pawdoption setup guide
+# AmPawn setup guide
 
 Steps that must be done in the Supabase, Google and Render dashboards. Replace `YOUR-APP` with the real Render service name.
 
 ## 1. Database (required)
 
-Supabase Dashboard > **SQL Editor** > **New query** > paste all of [supabase_setup.sql](supabase_setup.sql) > **Run**.
+> On 29 November 2026 the live project `oljbzygaazzpkqnuvyfj` still had the first version of the database. Until this step is done there, application statuses cannot be updated, there is no adoption history, adoption notifications and messages to the admins do not work, and admins can still read private chats.
 
-- It is safe to run on the existing database. Accounts, posts and pets are kept.
+[Open the SQL Editor of the live project](https://supabase.com/dashboard/project/oljbzygaazzpkqnuvyfj/sql/new), paste all of [supabase_setup.sql](supabase_setup.sql), and press **Run**.
+
+- It is safe to run on the existing database, and to run again. Accounts, posts, pets, chats and applications are kept.
 - Supabase may warn about "destructive operations" because the script replaces policies and triggers. It does not delete data. Confirm to continue.
 - The result should list 53 pets or more.
 
-Run this **before** deploying the new version of the app, because the app uses the new columns.
+Check that it worked. Every column of this result must be `true`:
+
+```sql
+SELECT to_regclass('public.adoption_status_history') IS NOT NULL AS history_exists,
+       to_regclass('public.products') IS NOT NULL AS store_exists,
+       EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'adoption_applications' AND column_name = 'admin_note') AS status_updates_work,
+       NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Public can add pets') AS only_admins_post,
+       pg_get_functiondef('public.can_access_conversation(uuid)'::regprocedure) LIKE '%is_support AND%' AS chats_are_private;
+```
+
+### Applications from before this update
+
+The first version did not save who applied, so those adopters cannot see their status. To link such an application to an account, find it with the first query, then run the second one:
+
+```sql
+SELECT id, full_name, mobile_number, pet_name, status FROM public.adoption_applications WHERE user_id IS NULL;
+
+UPDATE public.adoption_applications
+SET user_id = (SELECT id FROM auth.users WHERE email = 'adopter@example.com')
+WHERE id = 'APPLICATION-ID';
+```
 
 ## 2. Make the first admin (required)
 
@@ -21,9 +43,9 @@ Run this **before** deploying the new version of the app, because the app uses t
    SELECT public.make_admin('your-email@example.com');
    ```
 
-3. Sign out and sign in again, then open `/admin`.
+3. Sign out and sign in again. Admins go straight to the admin dashboard.
 
-More admins can be added in **Admin > Users > Make Admin**.
+Only admins can post a pet (**Admin > Listings > Add Pet**, or `/list-pet`). More admins can be added in **Admin > Users > Make Admin**.
 
 ## 3. E-mail confirmation links (required)
 
@@ -49,7 +71,7 @@ Supabase's built-in e-mail service is meant for testing and has a very low hourl
 | Setting | Value |
 |---|---|
 | Sender e-mail | your Gmail address |
-| Sender name | `Pawdoption` |
+| Sender name | `AmPawn` |
 | Host | `smtp.gmail.com` |
 | Port | `465` |
 | Username | your Gmail address |
@@ -59,15 +81,48 @@ Optional: paste the designs from [email-templates](email-templates) into **Authe
 
 ## 4. Google sign-in (SSO)
 
-Until this is done, the Google button shows "Google sign-in is not enabled".
+The code is ready. The button shows "Google sign-in is not enabled" because the Google provider is switched off in Supabase. It is switched on with a Client ID and a Client Secret from Google. Both are free, and nothing has to be deployed again.
 
-1. [Google Cloud Console](https://console.cloud.google.com/) > create a project > **OAuth consent screen**: External, app name `Pawdoption`. Publish the app, or add testers.
-2. **Credentials** > **Create credentials** > **OAuth client ID** > Web application.
-   - Authorized JavaScript origins: `https://YOUR-APP.onrender.com` and `http://localhost:3000`
-   - Authorized redirect URI: `https://oljbzygaazzpkqnuvyfj.supabase.co/auth/v1/callback`
-3. Supabase Dashboard > **Authentication** > **Sign In / Providers** > **Google** > enable, paste the Client ID and Client Secret > **Save**.
+### A. Google: describe the app
 
-Admins use the same button. Opening `/admin` while signed out leads to the admin sign-in page, and Google returns to the admin panel.
+1. Open the [Google Cloud Console](https://console.cloud.google.com/) and sign in with the Google account of the project.
+2. Project list (top left) > **New project** > name `AmPawn` > **Create**. Make sure that it is selected.
+3. Open **Google Auth Platform** ([direct link](https://console.cloud.google.com/auth/overview)) > **Get started**:
+   - App name `AmPawn`, and your e-mail address as the support e-mail
+   - Audience: **External**
+   - Contact e-mail: your address > agree > **Create**
+4. **Audience** > **Publish app** > **Confirm**. If you skip this, only the addresses under **Test users** can sign in. Name, e-mail address and profile picture do not need a review by Google.
+
+### B. Google: create the keys
+
+1. **Clients** ([direct link](https://console.cloud.google.com/auth/clients)) > **Create client** > application type **Web application** > name `AmPawn web`.
+2. **Authorized JavaScript origins** > add both:
+   - `https://YOUR-APP.onrender.com`
+   - `http://localhost:3000`
+3. **Authorized redirect URIs** > add exactly this one. It is the Supabase address, not the address of the site:
+   - `https://oljbzygaazzpkqnuvyfj.supabase.co/auth/v1/callback`
+4. **Create**, then copy the **Client ID** and the **Client Secret**. Keep the secret private: it belongs in Supabase only, never in the code or in GitHub.
+
+### C. Supabase: switch it on
+
+1. [Authentication > Sign In / Providers](https://supabase.com/dashboard/project/oljbzygaazzpkqnuvyfj/auth/providers) > **Google**.
+2. Turn on **Enable Sign in with Google**, paste the Client ID and the Client Secret > **Save**.
+3. Do step 3 of this guide too (Site URL and Redirect URLs). Without it, Google returns to the wrong address.
+
+### D. Test
+
+1. Open `/login` in a private window > **Continue with Google** > choose an account. You return to the site, signed in.
+2. An admin who signs in with Google goes to the admin dashboard. If the admin account was made with a password, use the same e-mail address in Google; Supabase connects the two.
+
+| Message | Reason and solution |
+|---|---|
+| Google sign-in is not enabled for this site yet | Part C is not saved, or the app uses another Supabase project. |
+| Error 400: redirect_uri_mismatch | The address in B.3 is different. Copy it again, without a space or a slash at the end. |
+| Access blocked: AmPawn has not completed verification | Do A.4, or add the person under **Test users**. |
+| Unable to exchange external code | The Client Secret is wrong. Create a new one and save it in Supabase. |
+| You return to `localhost` | Step 3 of this guide is missing. |
+
+Changes in Google can take a few minutes to work.
 
 ## 5. Render
 
@@ -81,7 +136,11 @@ Push the code and let Render deploy it. No new environment variables are require
 ## 6. Check
 
 - [ ] New sign-up: the e-mail link opens the Render site
-- [ ] Browse shows more than 50 pets, and Store shows 13 Shopee products
+- [ ] Browse shows more than 50 pets, and Store shows 13 Amazon products
+- [ ] As an admin: signing in opens the admin dashboard
+- [ ] As a member: there is no **List a Pet** button, and `/list-pet` is refused
 - [ ] As a member: apply to adopt a pet, then open **My Adoptions**
-- [ ] As an admin, in another browser: the bell shows the application. Confirm it and watch the pet change to **Adopted** without reloading
-- [ ] As a member: press **Message Pawdoption** on a sample pet. As an admin: answer it in **Admin > Messages**
+- [ ] As an admin, in another browser: the bell shows the application. Start the review, confirm it, and watch the pet change to **Adopted** without reloading
+- [ ] As the member again: the bell shows each step, and **My Adoptions** has moved on. After **Mark as completed** it is in **Adoption History**
+- [ ] Two members chat with each other. As an admin: the chat is not in **Admin > Messages**
+- [ ] As a member: press **Message AmPawn** on a sample pet. As an admin: answer it in **Admin > Messages**

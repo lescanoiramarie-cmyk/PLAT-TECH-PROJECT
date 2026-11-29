@@ -31,7 +31,7 @@ const nunito = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: "Pawdoption: Rescue Pet Adoption & Care Community",
+    default: "AmPawn: Rescue Pet Adoption & Care Community",
     template: `%s | ${SITE_NAME}`,
   },
   description: SITE_DESCRIPTION,
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
     "Indian pariah dog adoption",
     "stray dog adoption India",
     "free pet adoption India",
-    "pawdoption",
+    "ampawn",
     "puppy adoption near me",
     "adopt dog Mumbai",
     "adopt dog Delhi",
@@ -65,20 +65,20 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: SITE_URL,
     siteName: SITE_NAME,
-    title: "Pawdoption: Adopt Dogs & Cats in India — Free Pet Adoption",
+    title: "AmPawn: Adopt Dogs & Cats in India — Free Pet Adoption",
     description: SITE_DESCRIPTION,
     images: [
       {
         url: "/og-image.webp",
         width: 1200,
         height: 630,
-        alt: "Pawdoption - Rescue Pet Adoption & Care Community",
+        alt: "AmPawn - Rescue Pet Adoption & Care Community",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Pawdoption: Adopt Dogs & Cats in India — Free Pet Adoption",
+    title: "AmPawn: Adopt Dogs & Cats in India — Free Pet Adoption",
     description: SITE_DESCRIPTION,
     images: ["/og-image.webp"],
   },
@@ -151,7 +151,7 @@ export default function RootLayout({
         <link
           rel="alternate"
           type="application/rss+xml"
-          title="Pawdoption Community"
+          title="AmPawn Community"
           href="/feed.xml"
         />
         {process.env.NEXT_PUBLIC_SUPABASE_URL && (

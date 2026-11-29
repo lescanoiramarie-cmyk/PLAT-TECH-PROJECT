@@ -3,6 +3,7 @@ import type { EmailOtpType } from '@supabase/supabase-js';
 import { NextResponse } from 'next/server';
 import { cookies } from 'next/headers';
 import type { Database } from '@/lib/supabase/types';
+import { findLandingPath } from '@/lib/home-path';
 import { safeNextPath } from '@/lib/safe-path';
 
 const EMAIL_TYPES: readonly string[] = ['signup', 'invite', 'magiclink', 'recovery', 'email_change', 'email'];
@@ -51,14 +52,14 @@ export async function GET(request: Request) {
         );
 
         if (tokenHash && type && EMAIL_TYPES.includes(type)) {
-            const { error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as EmailOtpType });
-            if (!error) return NextResponse.redirect(`${origin}${next}`);
+            const { data, error } = await supabase.auth.verifyOtp({ token_hash: tokenHash, type: type as EmailOtpType });
+            if (!error) return NextResponse.redirect(`${origin}${await findLandingPath(supabase, data.user?.id, next)}`);
             return toLogin({ error: 'link_expired' });
         }
 
         if (code) {
-            const { error } = await supabase.auth.exchangeCodeForSession(code);
-            if (!error) return NextResponse.redirect(`${origin}${next}`);
+            const { data, error } = await supabase.auth.exchangeCodeForSession(code);
+            if (!error) return NextResponse.redirect(`${origin}${await findLandingPath(supabase, data.user?.id, next)}`);
 
             // Supabase issues a code only after it has confirmed the address, but
             // the code can be exchanged only in the browser that signed up. When

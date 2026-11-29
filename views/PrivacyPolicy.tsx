@@ -6,11 +6,11 @@ import { breadcrumbSchema, PUBLIC_CONTENT_REVIEWED, PUBLIC_CONTENT_REVIEWED_LABE
 export default function PrivacyPolicy() {
     return (
         <article className="mx-auto max-w-4xl px-4 py-8 text-gray-600 lg:px-8 lg:py-12">
-            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'Pawdoption Privacy Policy', url: `${SITE_URL}/privacy-policy`, dateModified: PUBLIC_CONTENT_REVIEWED }) }} />
+            <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd({ '@context': 'https://schema.org', '@type': 'WebPage', name: 'AmPawn Privacy Policy', url: `${SITE_URL}/privacy-policy`, dateModified: PUBLIC_CONTENT_REVIEWED }) }} />
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Privacy policy', path: '/privacy-policy' }])) }} />
             <h1 className="font-heading text-3xl font-bold text-playful-text lg:text-4xl">Privacy policy</h1>
             <p className="mt-3 text-sm">Updated <time dateTime={PUBLIC_CONTENT_REVIEWED}>{PUBLIC_CONTENT_REVIEWED_LABEL}</time>.</p>
-            <p className="mt-5 leading-relaxed">Pawdoption connects caregivers, prospective adopters and a pet-care community. This page explains the information used by those features and the choices available to you. The admins handle platform support and privacy requests.</p>
+            <p className="mt-5 leading-relaxed">AmPawn connects caregivers, prospective adopters and a pet-care community. This page explains the information used by those features and the choices available to you. The admins handle platform support and privacy requests.</p>
             <section className="mt-8 space-y-3">
                 <h2 className="font-heading text-xl font-bold text-playful-text">Information you provide</h2>
                 <ul className="list-disc space-y-2 pl-5 leading-relaxed">
@@ -24,7 +24,7 @@ export default function PrivacyPolicy() {
             <section className="mt-8 space-y-3">
                 <h2 className="font-heading text-xl font-bold text-playful-text">How the platform uses information</h2>
                 <p className="leading-relaxed">Information supports sign-in, profiles, adoption enquiries, member conversations, saved pets, community participation, moderation and account security. Supabase provides account and database services; Render hosts and delivers the website. These providers may process technical request and security information to operate their services.</p>
-                <p className="leading-relaxed">The admins review the information you submit in an adoption application. Authorised platform administrators may access information needed to operate the service, investigate reports or address misuse. Member messages are not advertised as end-to-end encrypted. We do not sell personal information.</p>
+                <p className="leading-relaxed">The admins review the information you submit in an adoption application. Private chats between members can be opened only by the members in them; the admin panel has no access to them. Messages you send to the admins are read by the admins. Messages are stored in our database and are not end-to-end encrypted. We do not sell personal information.</p>
             </section>
             <section className="mt-8 space-y-3">
                 <h2 className="font-heading text-xl font-bold text-playful-text">Optional analytics and Meta Pixel</h2>
@@ -39,7 +39,7 @@ export default function PrivacyPolicy() {
             </section>
             <section className="mt-8 space-y-3">
                 <h2 className="font-heading text-xl font-bold text-playful-text">Product links and external websites</h2>
-                <p className="leading-relaxed">All products in the Store link to Shopee. Following a link opens a separate merchant service with its own policies. The platform does not receive your Shopee password or infer which member purchased from a click. Store visits do not earn PawCoins.</p>
+                <p className="leading-relaxed">All products in the Store link to Amazon. Following a link opens a separate merchant service with its own policies. The platform does not receive your Amazon password or infer which member purchased from a click. Store visits do not earn PawCoins.</p>
             </section>
             <section className="mt-8 space-y-3">
                 <h2 className="font-heading text-xl font-bold text-playful-text">Your content and privacy requests</h2>

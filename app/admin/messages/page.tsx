@@ -4,7 +4,7 @@ import { Suspense, useState, useEffect, useCallback, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { supabase } from '@/lib/supabase/client';
 import {
-    MessageSquare, Search, AlertCircle, Eye, RefreshCw,
+    MessageSquare, Search, AlertCircle, Lock, RefreshCw,
     ArrowLeft, Check, CheckCheck, Users, LifeBuoy, Send, Loader2
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
@@ -59,12 +59,16 @@ function AdminMessages() {
     const [showMobileThread, setShowMobileThread] = useState(false);
     const bottomRef = useRef<HTMLDivElement>(null);
 
-    // Load all conversations
+    // Members' messages to the admins, and the admin's own chats. Private chats
+    // between members are not loaded, and the database refuses them as well.
     const loadConversations = useCallback(async () => {
+        if (!userId) return;
         try {
             const { data: convos, error } = await supabase
                 .from('conversations')
                 .select('*')
+                .eq('is_group_chat', false)
+                .or(`is_support.eq.true,participant_ids.cs.{${userId}}`)
                 .order('last_message_at', { ascending: false });
 
             if (error) throw error;
@@ -108,8 +112,6 @@ function AdminMessages() {
                 .select('conversation_id, sender_id, read_by')
                 .in('conversation_id', convoIds);
 
-            // Unread for the admins: support chats and the admin's own chats
-            const mine = new Set(convos.filter(c => c.is_support || c.participant_ids?.includes(userId ?? '')).map(c => c.id));
             const supportIds = new Map(convos.filter(c => c.is_support).map(c => [c.id, c.participant_ids]));
             const countMap: Record<string, number> = {};
             const unreadMap: Record<string, number> = {};
@@ -117,7 +119,7 @@ function AdminMessages() {
                 countMap[m.conversation_id] = (countMap[m.conversation_id] || 0) + 1;
                 const readBy = (m.read_by as unknown as string[]) || [];
                 const fromMember = supportIds.get(m.conversation_id)?.includes(m.sender_id) ?? m.sender_id !== userId;
-                if (mine.has(m.conversation_id) && fromMember && !readBy.includes(userId ?? '')) {
+                if (fromMember && m.sender_id !== userId && !readBy.includes(userId)) {
                     unreadMap[m.conversation_id] = (unreadMap[m.conversation_id] || 0) + 1;
                 }
             });
@@ -163,12 +165,10 @@ function AdminMessages() {
         }
     }, []);
 
-    // Other members' chats are only looked at, so their read marks stay untouched
     const markOwnAsRead = useCallback(async (convo: AdminConversation) => {
-        if (!convo.is_support && !convo.participant_ids.includes(userId ?? '')) return;
         await markAsRead(convo.id);
         setConversations(prev => prev.map(c => c.id === convo.id ? { ...c, unread_count: 0 } : c));
-    }, [markAsRead, userId]);
+    }, [markAsRead]);
 
     const handleSelectConvo = useCallback((convo: AdminConversation) => {
         setSelectedConvo(convo);
@@ -302,6 +302,9 @@ function AdminMessages() {
                             {unreadTotal > 0 && <strong className="text-playful-coral-text">{unreadTotal} unread · </strong>}
                             {conversations.length} conversations · {conversations.reduce((s, c) => s + c.message_count, 0)} messages
                         </p>
+                        <p className="mt-2 flex items-center gap-1.5 text-xs text-gray-500">
+                            <Lock aria-hidden="true" className="h-3 w-3 shrink-0" /> Private chats between members are not shown here.
+                        </p>
                     </div>
 
                     {/* Conversation List */}
@@ -402,12 +405,6 @@ function AdminMessages() {
                                         </span>
                                     </div>
                                 </div>
-                                {!selectedConvo.is_support && !selectedConvo.participant_ids.includes(userId ?? '') && (
-                                    <div className="flex items-center gap-1 bg-playful-cream px-2 py-1 rounded-full">
-                                        <Eye className="w-3 h-3 text-playful-coral" />
-                                        <span className="text-[10px] font-bold text-playful-coral">MONITORING</span>
-                                    </div>
-                                )}
                             </div>
 
                             {/* Messages */}

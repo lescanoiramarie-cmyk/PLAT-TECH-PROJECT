@@ -1,4 +1,4 @@
-# Pawdoption: public content discovery
+# AmPawn: public content discovery
 # Informational, not a standard crawler access control or a licence grant.
 
 Site: /

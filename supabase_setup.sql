@@ -1,5 +1,5 @@
 -- =============================================================================
--- supabase_setup.sql  -  Pawdoption (IT 412 Final Project)
+-- supabase_setup.sql  -  AmPawn (IT 412 Final Project)
 -- =============================================================================
 -- HOW TO RUN
 --   Supabase Dashboard > SQL Editor > New query > paste this whole file > Run.
@@ -13,10 +13,10 @@
 --   1. pet_listings  - the main table used by /api/pets, Browse and List-a-Pet
 --   2. The other tables the app queries (profiles, adoptions, products, chat...)
 --   3. Row-Level Security (RLS) on every table
---   4. Public SELECT + INSERT on pet_listings, so the demo works without login
+--   4. Public SELECT on pet_listings; only admins can post a pet
 --   5. Triggers for notifications, adoption history and automatic pet status
 --   6. Public storage buckets for uploaded photos
---   7. Sample data: 3 sample pets, 50 dummy pets and 13 Shopee products
+--   7. Sample data: 3 sample pets, 50 dummy pets and 13 Amazon products
 --
 -- Column names and types match lib/supabase/types.ts.
 -- =============================================================================
@@ -101,6 +101,9 @@ CREATE TABLE IF NOT EXISTS public.adoption_applications (
     updated_at            timestamptz NOT NULL DEFAULT now()
 );
 
+-- The group feature was removed from the app. These two tables are kept only so
+-- that nothing is deleted from older databases; nobody can read or change them
+-- through the API any more (see sections 4 and 5).
 CREATE TABLE IF NOT EXISTS public.groups (
     id              uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     name            text NOT NULL,
@@ -221,7 +224,7 @@ CREATE TABLE IF NOT EXISTS public.adoption_status_history (
     created_at     timestamptz NOT NULL DEFAULT now()
 );
 
--- Store products. The CHECK makes sure every product link goes to Shopee.
+-- Store products. The CHECK (added below) makes sure every product link goes to Amazon.
 CREATE TABLE IF NOT EXISTS public.products (
     id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
     name        text NOT NULL CHECK (char_length(btrim(name)) BETWEEN 1 AND 120),
@@ -230,15 +233,37 @@ CREATE TABLE IF NOT EXISTS public.products (
     pet_type    text NOT NULL DEFAULT 'all' CHECK (pet_type IN ('cat', 'dog', 'all')),
     price       numeric(10, 2) CHECK (price >= 0),
     image_url   text CHECK (char_length(image_url) <= 2048),
-    shopee_url  text NOT NULL CHECK (
-        char_length(shopee_url) <= 2048
-        AND shopee_url ~* '^https://([a-z0-9-]+\.)*(shopee\.(ph|sg|vn|tw|cl|co\.id|co\.th|com\.my|com\.br|com\.mx|com\.co)|shope\.ee|shp\.ee)([/?]|$)'
-    ),
+    amazon_url  text NOT NULL,
     is_active   boolean NOT NULL DEFAULT true,
     sort_order  integer NOT NULL DEFAULT 100,
     created_by  uuid REFERENCES auth.users (id) ON DELETE SET NULL,
     created_at  timestamptz NOT NULL DEFAULT now(),
     updated_at  timestamptz NOT NULL DEFAULT now()
+);
+
+-- A database that still has Shopee products: the links become Amazon searches.
+-- Prices are cleared because they were Shopee prices.
+DO $$
+BEGIN
+    IF EXISTS (SELECT 1 FROM information_schema.columns
+               WHERE table_schema = 'public' AND table_name = 'products' AND column_name = 'shopee_url') THEN
+        ALTER TABLE public.products DROP CONSTRAINT IF EXISTS products_shopee_url_check;
+        ALTER TABLE public.products RENAME COLUMN shopee_url TO amazon_url;
+        UPDATE public.products SET
+            amazon_url  = 'https://www.amazon.com/s?k=' || CASE
+                WHEN amazon_url LIKE 'https://shopee.ph/search?keyword=%'
+                    THEN replace(split_part(amazon_url, 'keyword=', 2), '%20', '+')
+                ELSE trim(BOTH '+' FROM regexp_replace(name, '[^A-Za-z0-9]+', '+', 'g'))
+            END,
+            description = replace(description, 'Shopee', 'Amazon'),
+            price       = NULL;
+    END IF;
+END $$;
+
+ALTER TABLE public.products DROP CONSTRAINT IF EXISTS products_amazon_url_check;
+ALTER TABLE public.products ADD CONSTRAINT products_amazon_url_check CHECK (
+    char_length(amazon_url) <= 2048
+    AND amazon_url ~* '^https://([a-z0-9-]+\.)*(amazon\.(com|ca|com\.mx|com\.br|co\.uk|ie|de|fr|it|es|nl|se|pl|com\.be|com\.tr|ae|sa|eg|co\.za|in|co\.jp|sg|com\.au)|amzn\.(to|asia|eu|com)|a\.co|link\.amazon)([/?]|$)'
 );
 
 -- ---- Columns added after the first version (kept separate so that databases
@@ -298,30 +323,15 @@ AS $$
     );
 $$;
 
-CREATE OR REPLACE FUNCTION public.is_group_member(p_group_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-    SELECT EXISTS (
-        SELECT 1 FROM public.group_members m
-        WHERE m.group_id = p_group_id AND m.user_id = auth.uid()
-    );
-$$;
-
-CREATE OR REPLACE FUNCTION public.is_group_creator(p_group_id uuid)
-RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
-AS $$
-    SELECT EXISTS (
-        SELECT 1 FROM public.groups g
-        WHERE g.id = p_group_id AND g.created_by = auth.uid()
-    );
-$$;
-
+-- Posts that were written inside a private group stay hidden.
 CREATE OR REPLACE FUNCTION public.is_private_group(p_group_id uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
     SELECT COALESCE((SELECT g.is_private FROM public.groups g WHERE g.id = p_group_id), false);
 $$;
 
+-- Private chats belong to their participants. Admins can open a conversation only
+-- when they take part in it themselves, or when a member wrote to the admins.
 CREATE OR REPLACE FUNCTION public.can_access_conversation(p_conversation_id uuid)
 RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path = ''
 AS $$
@@ -330,8 +340,7 @@ AS $$
         WHERE c.id = p_conversation_id
           AND (
               auth.uid() = ANY (c.participant_ids)
-              OR (c.group_id IS NOT NULL AND public.is_group_member(c.group_id))
-              OR public.is_admin(auth.uid())   -- admins can read and answer
+              OR (c.is_support AND public.is_admin(auth.uid()))
           )
     );
 $$;
@@ -365,8 +374,6 @@ REVOKE ALL ON FUNCTION public.admin_get_user_emails(uuid[]) FROM PUBLIC, anon, a
 GRANT EXECUTE ON FUNCTION public.admin_get_user_emails(uuid[]) TO authenticated;
 GRANT EXECUTE ON FUNCTION
     public.is_admin(uuid),
-    public.is_group_member(uuid),
-    public.is_group_creator(uuid),
     public.is_private_group(uuid),
     public.can_access_conversation(uuid),
     public.increment_view_count(uuid)
@@ -423,7 +430,7 @@ CREATE TRIGGER pet_listings_updated_at
     BEFORE UPDATE ON public.pet_listings
     FOR EACH ROW EXECUTE FUNCTION public.set_updated_at();
 
--- Keep like / comment / member / post counters in sync.
+-- Keep like / comment counters in sync.
 CREATE OR REPLACE FUNCTION public.sync_counters()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
@@ -437,10 +444,6 @@ BEGIN
         UPDATE public.community_posts SET like_count = greatest(like_count + delta, 0) WHERE id = rec.post_id;
     ELSIF TG_TABLE_NAME = 'post_comments' THEN
         UPDATE public.community_posts SET comment_count = greatest(comment_count + delta, 0) WHERE id = rec.post_id;
-    ELSIF TG_TABLE_NAME = 'group_members' THEN
-        UPDATE public.groups SET member_count = greatest(member_count + delta, 0) WHERE id = rec.group_id;
-    ELSIF TG_TABLE_NAME = 'community_posts' THEN
-        UPDATE public.groups SET post_count = greatest(post_count + delta, 0) WHERE id = rec.group_id;
     END IF;
     RETURN NULL;
 END;
@@ -453,11 +456,7 @@ DROP TRIGGER IF EXISTS post_comments_counter ON public.post_comments;
 CREATE TRIGGER post_comments_counter AFTER INSERT OR DELETE ON public.post_comments
     FOR EACH ROW EXECUTE FUNCTION public.sync_counters();
 DROP TRIGGER IF EXISTS group_members_counter ON public.group_members;
-CREATE TRIGGER group_members_counter AFTER INSERT OR DELETE ON public.group_members
-    FOR EACH ROW EXECUTE FUNCTION public.sync_counters();
 DROP TRIGGER IF EXISTS community_posts_counter ON public.community_posts;
-CREATE TRIGGER community_posts_counter AFTER INSERT OR DELETE ON public.community_posts
-    FOR EACH ROW EXECUTE FUNCTION public.sync_counters();
 
 DROP TRIGGER IF EXISTS products_updated_at ON public.products;
 CREATE TRIGGER products_updated_at
@@ -543,7 +542,7 @@ BEGIN
     FROM public.profiles p WHERE p.id = NEW.sender_id;
     sender := COALESCE(sender, 'A member');
     IF public.is_admin(NEW.sender_id) AND NOT NEW.sender_id = ANY (conv.participant_ids) THEN
-        sender := 'Pawdoption Support';
+        sender := 'AmPawn Support';
     END IF;
     preview := left(regexp_replace(NEW.content, '\s+', ' ', 'g'), 80);
     IF char_length(NEW.content) > 80 THEN preview := preview || '...'; END IF;
@@ -566,6 +565,56 @@ $$;
 DROP TRIGGER IF EXISTS messages_notify ON public.messages;
 CREATE TRIGGER messages_notify AFTER INSERT ON public.messages
     FOR EACH ROW EXECUTE FUNCTION public.notify_new_message();
+
+-- A comment or a like on a post -> notify the author. A reply also notifies the
+-- person who wrote the comment it answers. Nobody is notified about themselves.
+CREATE OR REPLACE FUNCTION public.notify_post_activity()
+RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
+AS $$
+DECLARE
+    post          public.community_posts%ROWTYPE;
+    actor_id      uuid;
+    actor         text;
+    parent_author uuid;
+    title         text;
+    path          text;
+BEGIN
+    SELECT * INTO post FROM public.community_posts p WHERE p.id = NEW.post_id;
+    IF NOT FOUND THEN RETURN NULL; END IF;
+
+    IF TG_TABLE_NAME = 'post_likes' THEN actor_id := NEW.user_id; ELSE actor_id := NEW.author_id; END IF;
+    SELECT COALESCE(nullif(p.display_name, ''), p.username) INTO actor
+    FROM public.profiles p WHERE p.id = actor_id;
+    actor := COALESCE(actor, 'A member');
+    title := left(post.title, 80);
+    path  := '/community/' || post.slug;
+
+    IF TG_TABLE_NAME = 'post_likes' THEN
+        -- Unread likes on one post are merged into one notification.
+        IF post.author_id <> actor_id THEN
+            PERFORM public.push_notification(post.author_id, 'like', actor || ' liked your post "' || title || '".', path, true);
+        END IF;
+        RETURN NULL;
+    END IF;
+
+    IF NEW.parent_comment_id IS NOT NULL THEN
+        SELECT c.author_id INTO parent_author FROM public.post_comments c WHERE c.id = NEW.parent_comment_id;
+        IF parent_author IS NOT NULL AND parent_author <> actor_id THEN
+            PERFORM public.push_notification(parent_author, 'comment', actor || ' replied to your comment on "' || title || '".', path);
+        END IF;
+    END IF;
+    IF post.author_id <> actor_id AND post.author_id IS DISTINCT FROM parent_author THEN
+        PERFORM public.push_notification(post.author_id, 'comment', actor || ' commented on your post "' || title || '".', path);
+    END IF;
+    RETURN NULL;
+END;
+$$;
+DROP TRIGGER IF EXISTS post_comments_notify ON public.post_comments;
+CREATE TRIGGER post_comments_notify AFTER INSERT ON public.post_comments
+    FOR EACH ROW EXECUTE FUNCTION public.notify_post_activity();
+DROP TRIGGER IF EXISTS post_likes_notify ON public.post_likes;
+CREATE TRIGGER post_likes_notify AFTER INSERT ON public.post_likes
+    FOR EACH ROW EXECUTE FUNCTION public.notify_post_activity();
 
 -- ---- Adoption applications ---------------------------------------------------
 --   pending -> reviewed -> approved (confirmed) -> completed
@@ -606,7 +655,11 @@ BEGIN
         RETURN NEW;
     END IF;
 
-    NEW.user_id    := OLD.user_id;
+    -- The applicant cannot be swapped. Clearing it (the account was deleted) and
+    -- filling it in on an application from the first version are allowed.
+    IF OLD.user_id IS NOT NULL AND NEW.user_id IS NOT NULL THEN
+        NEW.user_id := OLD.user_id;
+    END IF;
     NEW.created_at := OLD.created_at;
     NEW.updated_at := now();
 
@@ -765,11 +818,12 @@ GRANT USAGE ON SCHEMA public TO anon, authenticated;
 -- Logged-in users: full access, limited row by row by the policies below.
 GRANT SELECT, INSERT, UPDATE, DELETE ON
     public.profiles, public.user_roles, public.pet_listings, public.pet_favorites,
-    public.adoption_applications, public.groups, public.group_members,
+    public.adoption_applications,
     public.community_posts, public.post_comments, public.post_likes,
     public.saved_posts, public.conversations, public.messages, public.notifications,
     public.products
 TO authenticated;
+REVOKE ALL ON public.groups, public.group_members FROM authenticated;   -- feature removed
 REVOKE ALL ON public.adoption_status_history FROM authenticated;
 GRANT SELECT ON public.adoption_status_history TO authenticated;   -- written by triggers only
 
@@ -782,10 +836,10 @@ REVOKE ALL ON
     public.adoption_status_history, public.products
 FROM anon;
 
-GRANT SELECT, INSERT ON public.pet_listings TO anon;          -- demo: view + add pets
+GRANT SELECT ON public.pet_listings TO anon;                  -- view pets
 GRANT SELECT ON public.products TO anon;                      -- store page
 GRANT SELECT ON
-    public.groups, public.group_members, public.community_posts,
+    public.community_posts,
     public.post_comments, public.post_likes, public.pet_favorites
 TO anon;
 -- Profiles: hide phone numbers and device tokens from visitors.
@@ -814,17 +868,19 @@ ALTER TABLE public.notifications         ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.products              ENABLE ROW LEVEL SECURITY;
 ALTER TABLE public.adoption_status_history ENABLE ROW LEVEL SECURITY;
 
--- ---- pet_listings (the demo table) ------------------------------------------
+-- ---- pet_listings (everyone reads, admins post) -----------------------------
 DROP POLICY IF EXISTS "Public can view pets" ON public.pet_listings;
 CREATE POLICY "Public can view pets" ON public.pet_listings
     FOR SELECT TO anon, authenticated USING (true);
 
--- Anyone may add a pet, but nobody can post in another user's name.
+-- Only admins may post a pet, and never in another user's name.
 DROP POLICY IF EXISTS "Public can add pets" ON public.pet_listings;
-CREATE POLICY "Public can add pets" ON public.pet_listings
-    FOR INSERT TO anon, authenticated
+DROP POLICY IF EXISTS "Admins add pets" ON public.pet_listings;
+CREATE POLICY "Admins add pets" ON public.pet_listings
+    FOR INSERT TO authenticated
     WITH CHECK (
-        status IN ('available', 'pending', 'urgent')
+        public.is_admin(auth.uid())
+        AND status IN ('available', 'pending', 'urgent')
         AND (user_id IS NULL OR user_id = auth.uid())
     );
 
@@ -915,43 +971,14 @@ CREATE POLICY "Users remove own favorites" ON public.pet_favorites
     FOR DELETE TO authenticated USING (user_id = auth.uid());
 
 -- ---- groups -----------------------------------------------------------------
+-- Feature removed: without a policy, Row-Level Security refuses every request.
 DROP POLICY IF EXISTS "View groups" ON public.groups;
-CREATE POLICY "View groups" ON public.groups
-    FOR SELECT TO anon, authenticated
-    USING (NOT is_private OR created_by = auth.uid()
-           OR public.is_group_member(id) OR public.is_admin(auth.uid()));
 DROP POLICY IF EXISTS "Users create groups" ON public.groups;
-CREATE POLICY "Users create groups" ON public.groups
-    FOR INSERT TO authenticated WITH CHECK (created_by = auth.uid());
 DROP POLICY IF EXISTS "Creators update groups" ON public.groups;
-CREATE POLICY "Creators update groups" ON public.groups
-    FOR UPDATE TO authenticated USING (created_by = auth.uid() OR public.is_admin(auth.uid()));
 DROP POLICY IF EXISTS "Creators delete groups" ON public.groups;
-CREATE POLICY "Creators delete groups" ON public.groups
-    FOR DELETE TO authenticated USING (created_by = auth.uid() OR public.is_admin(auth.uid()));
-
--- ---- group_members ----------------------------------------------------------
 DROP POLICY IF EXISTS "View group members" ON public.group_members;
-CREATE POLICY "View group members" ON public.group_members
-    FOR SELECT TO anon, authenticated
-    USING (user_id = auth.uid() OR NOT public.is_private_group(group_id)
-           OR public.is_group_member(group_id) OR public.is_admin(auth.uid()));
--- You can only add yourself. Joining as anything but a plain member, or joining
--- a private group, is reserved for the group's creator.
 DROP POLICY IF EXISTS "Users join groups" ON public.group_members;
-CREATE POLICY "Users join groups" ON public.group_members
-    FOR INSERT TO authenticated
-    WITH CHECK (
-        user_id = auth.uid()
-        AND (
-            (role = 'member' AND NOT public.is_private_group(group_id))
-            OR public.is_group_creator(group_id)
-        )
-    );
 DROP POLICY IF EXISTS "Users leave groups" ON public.group_members;
-CREATE POLICY "Users leave groups" ON public.group_members
-    FOR DELETE TO authenticated
-    USING (user_id = auth.uid() OR public.is_group_creator(group_id) OR public.is_admin(auth.uid()));
 
 -- ---- community_posts --------------------------------------------------------
 DROP POLICY IF EXISTS "View published posts" ON public.community_posts;
@@ -961,7 +988,7 @@ CREATE POLICY "View published posts" ON public.community_posts
         author_id = auth.uid()
         OR public.is_admin(auth.uid())
         OR (status = 'published'
-            AND (group_id IS NULL OR NOT public.is_private_group(group_id) OR public.is_group_member(group_id)))
+            AND (group_id IS NULL OR NOT public.is_private_group(group_id)))
     );
 DROP POLICY IF EXISTS "Users write posts" ON public.community_posts;
 CREATE POLICY "Users write posts" ON public.community_posts
@@ -1005,30 +1032,36 @@ CREATE POLICY "Users manage saved posts" ON public.saved_posts
     FOR ALL TO authenticated USING (user_id = auth.uid()) WITH CHECK (user_id = auth.uid());
 
 -- ---- conversations ----------------------------------------------------------
+-- Chats between members are private: admins get no access to them here, so
+-- neither the app nor the API can show them. is_support marks the chats that
+-- members start with the admins.
 DROP POLICY IF EXISTS "Participants view conversations" ON public.conversations;
 CREATE POLICY "Participants view conversations" ON public.conversations
     FOR SELECT TO authenticated
     USING (auth.uid() = ANY (participant_ids)
-           OR (group_id IS NOT NULL AND public.is_group_member(group_id))
-           OR public.is_admin(auth.uid()));
+           OR (is_support AND public.is_admin(auth.uid())));
 DROP POLICY IF EXISTS "Users start conversations" ON public.conversations;
 CREATE POLICY "Users start conversations" ON public.conversations
     FOR INSERT TO authenticated
     WITH CHECK (auth.uid() = ANY (participant_ids)
                 AND (NOT is_support OR participant_ids = ARRAY[auth.uid()])
-                AND (group_id IS NULL OR public.is_group_member(group_id)));
+                AND group_id IS NULL AND NOT is_group_chat);
 DROP POLICY IF EXISTS "Participants update conversations" ON public.conversations;
 CREATE POLICY "Participants update conversations" ON public.conversations
     FOR UPDATE TO authenticated
     USING (auth.uid() = ANY (participant_ids)
-           OR (group_id IS NOT NULL AND public.is_group_member(group_id))
-           OR public.is_admin(auth.uid()));
+           OR (is_support AND public.is_admin(auth.uid())));
+
+-- Only the preview line may change. Nobody can add people to a chat afterwards,
+-- or turn a private chat into a support chat that admins could open.
+REVOKE UPDATE, DELETE ON public.conversations FROM authenticated;
+GRANT UPDATE (last_message, last_message_at) ON public.conversations TO authenticated;
 
 -- ---- messages ---------------------------------------------------------------
 DROP POLICY IF EXISTS "Participants view messages" ON public.messages;
 CREATE POLICY "Participants view messages" ON public.messages
     FOR SELECT TO authenticated
-    USING (public.can_access_conversation(conversation_id) OR public.is_admin(auth.uid()));
+    USING (public.can_access_conversation(conversation_id));
 DROP POLICY IF EXISTS "Participants send messages" ON public.messages;
 CREATE POLICY "Participants send messages" ON public.messages
     FOR INSERT TO authenticated
@@ -1036,7 +1069,7 @@ CREATE POLICY "Participants send messages" ON public.messages
 DROP POLICY IF EXISTS "Participants update messages" ON public.messages;
 CREATE POLICY "Participants update messages" ON public.messages
     FOR UPDATE TO authenticated
-    USING (public.can_access_conversation(conversation_id) OR public.is_admin(auth.uid()));
+    USING (public.can_access_conversation(conversation_id));
 
 -- Participants may only mark messages as read; moderators use the flag columns.
 REVOKE UPDATE ON public.messages FROM authenticated;
@@ -1057,6 +1090,10 @@ CREATE POLICY "Users delete own notifications" ON public.notifications
 REVOKE INSERT, UPDATE ON public.notifications FROM authenticated;
 GRANT UPDATE (read) ON public.notifications TO authenticated;
 
+-- No policy uses the group helpers any more.
+DROP FUNCTION IF EXISTS public.is_group_member(uuid);
+DROP FUNCTION IF EXISTS public.is_group_creator(uuid);
+
 
 -- =============================================================================
 -- 6. STORAGE (photos) AND REALTIME (chat, notifications, adoption status)
@@ -1073,9 +1110,15 @@ ON CONFLICT (id) DO NOTHING;
 -- instead of cancelling the whole script (pets can still be added without photos).
 DO $$
 BEGIN
+    -- Admins post pets; members keep being able to edit a pet they listed before.
     DROP POLICY IF EXISTS "Public can upload pet images" ON storage.objects;
-    CREATE POLICY "Public can upload pet images" ON storage.objects
-        FOR INSERT TO anon, authenticated WITH CHECK (bucket_id = 'pet-images');
+    DROP POLICY IF EXISTS "Admins and owners upload pet images" ON storage.objects;
+    CREATE POLICY "Admins and owners upload pet images" ON storage.objects
+        FOR INSERT TO authenticated WITH CHECK (
+            bucket_id = 'pet-images'
+            AND (public.is_admin(auth.uid())
+                 OR EXISTS (SELECT 1 FROM public.pet_listings p WHERE p.user_id = auth.uid()))
+        );
 
     DROP POLICY IF EXISTS "Users upload community images" ON storage.objects;
     CREATE POLICY "Users upload community images" ON storage.objects
@@ -1296,25 +1339,25 @@ WHERE NOT EXISTS (
     WHERE p.id BETWEEN '5eed0000-0000-0000-0000-000000000000' AND '5eedffff-ffff-ffff-ffff-ffffffffffff'
 );
 
--- ---- Store products (all links open Shopee) ----------------------------------
--- These open Shopee search results. Admins can add exact product pages in
+-- ---- Store products (all links open Amazon) ----------------------------------
+-- These open Amazon search results. Admins can add exact product pages in
 -- Admin > Products. Added only while the table is still empty.
-INSERT INTO public.products (name, description, category, pet_type, image_url, shopee_url, sort_order)
+INSERT INTO public.products (name, description, category, pet_type, image_url, amazon_url, sort_order)
 SELECT v.* FROM (VALUES
-    ('Cat dry food', 'Complete everyday kibble for kittens and adult cats.', 'food', 'cat', '/images/store/cat-food-dry.webp', 'https://shopee.ph/search?keyword=cat%20dry%20food', 10),
-    ('Dog dry food', 'Everyday kibble for puppies and adult dogs.', 'food', 'dog', '/images/store/dog-food-dry.webp', 'https://shopee.ph/search?keyword=dog%20dry%20food', 20),
-    ('Cat wet food', 'Pouches and cans for extra moisture and flavor.', 'food', 'cat', '/images/store/cat-food-wet.webp', 'https://shopee.ph/search?keyword=cat%20wet%20food', 30),
-    ('Dog wet food', 'Soft meals and toppers for picky eaters.', 'food', 'dog', '/images/store/dog-food-wet.webp', 'https://shopee.ph/search?keyword=dog%20wet%20food', 40),
-    ('Friskies', 'Browse Friskies cat food on Shopee.', 'brand', 'cat', '/images/store/cat-friskies.webp', 'https://shopee.ph/search?keyword=friskies%20cat%20food', 50),
-    ('Whiskas', 'Browse Whiskas cat food on Shopee.', 'brand', 'cat', '/images/store/cat-whiskas.webp', 'https://shopee.ph/search?keyword=whiskas%20cat%20food', 60),
-    ('Sheba', 'Browse Sheba cat food on Shopee.', 'brand', 'cat', '/images/store/cat-sheba.webp', 'https://shopee.ph/search?keyword=sheba%20cat%20food', 70),
-    ('Pedigree', 'Browse Pedigree dog food on Shopee.', 'brand', 'dog', '/images/store/dog-pedigree.webp', 'https://shopee.ph/search?keyword=pedigree%20dog%20food', 80),
-    ('Royal Canin', 'Browse Royal Canin dog food on Shopee.', 'brand', 'dog', '/images/store/dog-royal-canin.webp', 'https://shopee.ph/search?keyword=royal%20canin%20dog%20food', 90),
-    ('Cat toys', 'For chasing, pouncing and play.', 'care', 'cat', '/images/store/cat-toys.webp', 'https://shopee.ph/search?keyword=cat%20toys', 100),
-    ('Cat accessories', 'Collars, beds and everyday extras for your cat.', 'care', 'cat', '/images/store/cat-accessories.webp', 'https://shopee.ph/search?keyword=cat%20accessories', 110),
-    ('Cat spot-on care', 'Flea and tick spot-on products. Ask your vet first.', 'care', 'cat', '/images/store/cat-spot-on.webp', 'https://shopee.ph/search?keyword=cat%20spot%20on%20flea%20tick', 120),
-    ('Cat water fountain', 'Fresh, flowing water that encourages drinking.', 'care', 'cat', '/images/store/cat-fountain.webp', 'https://shopee.ph/search?keyword=cat%20water%20fountain', 130)
-) AS v (name, description, category, pet_type, image_url, shopee_url, sort_order)
+    ('Cat dry food', 'Complete everyday kibble for kittens and adult cats.', 'food', 'cat', '/images/store/cat-food-dry.webp', 'https://www.amazon.com/s?k=cat+dry+food', 10),
+    ('Dog dry food', 'Everyday kibble for puppies and adult dogs.', 'food', 'dog', '/images/store/dog-food-dry.webp', 'https://www.amazon.com/s?k=dog+dry+food', 20),
+    ('Cat wet food', 'Pouches and cans for extra moisture and flavor.', 'food', 'cat', '/images/store/cat-food-wet.webp', 'https://www.amazon.com/s?k=cat+wet+food', 30),
+    ('Dog wet food', 'Soft meals and toppers for picky eaters.', 'food', 'dog', '/images/store/dog-food-wet.webp', 'https://www.amazon.com/s?k=dog+wet+food', 40),
+    ('Friskies', 'Browse Friskies cat food on Amazon.', 'brand', 'cat', '/images/store/cat-friskies.webp', 'https://www.amazon.com/s?k=friskies+cat+food', 50),
+    ('Whiskas', 'Browse Whiskas cat food on Amazon.', 'brand', 'cat', '/images/store/cat-whiskas.webp', 'https://www.amazon.com/s?k=whiskas+cat+food', 60),
+    ('Sheba', 'Browse Sheba cat food on Amazon.', 'brand', 'cat', '/images/store/cat-sheba.webp', 'https://www.amazon.com/s?k=sheba+cat+food', 70),
+    ('Pedigree', 'Browse Pedigree dog food on Amazon.', 'brand', 'dog', '/images/store/dog-pedigree.webp', 'https://www.amazon.com/s?k=pedigree+dog+food', 80),
+    ('Royal Canin', 'Browse Royal Canin dog food on Amazon.', 'brand', 'dog', '/images/store/dog-royal-canin.webp', 'https://www.amazon.com/s?k=royal+canin+dog+food', 90),
+    ('Cat toys', 'For chasing, pouncing and play.', 'care', 'cat', '/images/store/cat-toys.webp', 'https://www.amazon.com/s?k=cat+toys', 100),
+    ('Cat accessories', 'Collars, beds and everyday extras for your cat.', 'care', 'cat', '/images/store/cat-accessories.webp', 'https://www.amazon.com/s?k=cat+accessories', 110),
+    ('Cat spot-on care', 'Flea and tick spot-on products. Ask your vet first.', 'care', 'cat', '/images/store/cat-spot-on.webp', 'https://www.amazon.com/s?k=cat+spot+on+flea+tick', 120),
+    ('Cat water fountain', 'Fresh, flowing water that encourages drinking.', 'care', 'cat', '/images/store/cat-fountain.webp', 'https://www.amazon.com/s?k=cat+water+fountain', 130)
+) AS v (name, description, category, pet_type, image_url, amazon_url, sort_order)
 WHERE NOT EXISTS (SELECT 1 FROM public.products);
 
 
