@@ -114,3 +114,10 @@ export const validatePetData = (pet: Pet): boolean => {
     (pet.image || pet.image_url)
   );
 };
+
+const ANIMAL_TYPES: Record<string, 'Dog' | 'Cat' | 'Bird' | 'Small Pet' | 'Other'> = {
+  dog: 'Dog', cat: 'Cat', bird: 'Bird', 'small pet': 'Small Pet', rabbit: 'Small Pet', other: 'Other',
+};
+
+/** The stored animal type for a word in an address, e.g. "dog" or "rabbit". */
+export const toAnimalType = (value: string | null | undefined) => ANIMAL_TYPES[value?.trim().toLowerCase() ?? ''] ?? null;

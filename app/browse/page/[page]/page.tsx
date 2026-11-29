@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
 import BrowsePets from '@/views/BrowsePets';
 import {
     fetchPetListingsPageServer,
@@ -41,12 +41,12 @@ export default async function BrowsePageRoute({ params }: Props) {
     const { pets: serverPets, total } = await fetchPetListingsPageServer(page, BROWSE_PAGE_SIZE);
     const totalPages = Math.ceil(total / BROWSE_PAGE_SIZE);
 
-    if (page > totalPages) notFound();
+    // Old links: there are fewer pages than before, or pets were adopted
+    if (page > totalPages) redirect(getBrowsePageHref(totalPages));
 
     return (
         <BrowsePets
             initialPets={serverPets.map(serverPetToPet)}
-            initialPage={page}
             initialTotalPets={total}
         />
     );

@@ -43,7 +43,7 @@ The following dead files/directories from the Vite → Next.js migration have be
 #### Move `views/` Into `app/` (Medium Effort)
 
 Each file in `views/` is a 1:1 mapping to an `app/*/page.tsx` that just renders it. For example:
-- `app/about/page.tsx` → renders `<AboutUs />` from `views/AboutUs.tsx`
+- `app/store/page.tsx` → renders `<Store />` from `views/Store.tsx`
 - `app/browse/page.tsx` → renders `<BrowsePets />` from `views/BrowsePets.tsx`
 
 The Next.js way: move the content directly into or co-locate with the route. The `views/` indirection adds no value.

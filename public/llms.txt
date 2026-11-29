@@ -7,7 +7,6 @@
 - [Community](/): Member stories, questions and pet-care experiences.
 - [Browse pets](/browse): Public adoption listings with crawlable pagination.
 - [Explore](/explore): Discover community content.
-- [About](/about): Platform purpose.
 - [Help and FAQs](/help): Adoption, posting, moderation and privacy guidance.
 - [Contact](/contact): Support.
 - [Store](/store): Pet products for cats and dogs. Every product opens on Amazon. Visits and purchases do not earn PawCoins.

@@ -5,7 +5,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/lib/supabase/client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { User, Mail, MapPin, Phone, Building2, Edit, ListChecks, PawPrint, MessageCircle, FileText, Info, LogOut, ChevronRight, Bookmark, Settings, HeartHandshake, History } from 'lucide-react';
+import { User, Mail, MapPin, Phone, Building2, Edit, ListChecks, PawPrint, MessageCircle, FileText, LogOut, ChevronRight, Bookmark, Settings, HeartHandshake, History } from 'lucide-react';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import PawprintLoader from '@/components/ui/PawprintLoader';
@@ -62,10 +62,6 @@ export default function ProfilePage() {
     { icon: FileText, label: 'My Posts', href: '/community/my-posts', color: 'text-green-500' },
     { icon: Bookmark, label: 'Saved Posts', href: '/community/saved', color: 'text-purple-500' },
     { icon: Settings, label: 'Edit Profile & Settings', href: '/profile/settings', color: 'text-gray-500' },
-  ];
-
-  const secondaryMenuItems = [
-    { icon: Info, label: 'About', href: '/about', color: 'text-gray-500' },
   ];
 
   return (
@@ -172,25 +168,6 @@ export default function ProfilePage() {
                   key={item.label}
                   href={item.href}
                   className={`flex items-center gap-3 px-4 py-3.5 active:bg-gray-50 transition-colors ${i < menuItems.length - 1 ? 'border-b border-gray-50' : ''
-                    }`}
-                >
-                  <Icon className={`h-5 w-5 ${item.color}`} />
-                  <span className="flex-1 font-semibold text-playful-text text-[15px]">{item.label}</span>
-                  <ChevronRight className="h-4 w-4 text-gray-300" />
-                </Link>
-              );
-            })}
-          </div>
-
-          {/* Secondary menu */}
-          <div className="bg-white rounded-2xl overflow-hidden shadow-soft">
-            {secondaryMenuItems.map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <Link
-                  key={item.label}
-                  href={item.href}
-                  className={`flex items-center gap-3 px-4 py-3.5 active:bg-gray-50 transition-colors ${i < secondaryMenuItems.length - 1 ? 'border-b border-gray-50' : ''
                     }`}
                 >
                   <Icon className={`h-5 w-5 ${item.color}`} />

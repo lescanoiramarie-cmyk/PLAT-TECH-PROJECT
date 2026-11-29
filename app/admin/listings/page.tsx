@@ -7,6 +7,8 @@ import { Trash2, Search, Eye, CheckCheck, UserPlus, ChevronDown, Pencil, Plus, P
 import { parseSlugId } from '@/utils/slugUtils';
 import PetPreview from './PetPreview';
 import ConfirmDialog from '@/components/ui/ConfirmDialog';
+import Pagination from '@/components/browse/Pagination';
+import { BROWSE_PAGE_SIZE } from '@/lib/browse-pagination';
 import PetListingForm, { type EditablePet } from '@/components/pet-listing/PetListingForm';
 import { useTableChanges } from '@/hooks/useTableChanges';
 import { toast } from 'sonner';
@@ -94,6 +96,7 @@ function Listings() {
     const [listings, setListings] = useState<Listing[]>([]);
     const [loading, setLoading] = useState(true);
     const [search, setSearch] = useState('');
+    const [page, setPage] = useState(1);
     const requestedStatus = searchParams.get('status') ?? '';
     const [statusFilter, setStatusFilter] = useState<string>((statusOptions as readonly string[]).includes(requestedStatus) ? requestedStatus : 'all');
     const [bulkUpdating, setBulkUpdating] = useState(false);
@@ -227,6 +230,11 @@ function Listings() {
         );
     });
 
+    const totalPages = Math.max(1, Math.ceil(filteredListings.length / BROWSE_PAGE_SIZE));
+    // Deleting the last listing of a page goes back one page
+    const currentPage = Math.min(page, totalPages);
+    const shownListings = filteredListings.slice((currentPage - 1) * BROWSE_PAGE_SIZE, currentPage * BROWSE_PAGE_SIZE);
+
     const pendingCount = listings.filter(l => l.status === 'pending').length;
 
     return (
@@ -263,7 +271,7 @@ function Listings() {
                         type="text"
                         placeholder="Search by name, breed, location..."
                         value={search}
-                        onChange={e => setSearch(e.target.value)}
+                        onChange={e => { setSearch(e.target.value); setPage(1); }}
                         className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-playful-teal/30 focus:border-playful-teal"
                     />
                 </div>
@@ -272,7 +280,7 @@ function Listings() {
                     {['all', 'available', 'urgent', 'pending', 'adopted', 'rejected', 'archived'].map(s => (
                         <button
                             key={s}
-                            onClick={() => setStatusFilter(s)}
+                            onClick={() => { setStatusFilter(s); setPage(1); }}
                             className={`px-3 py-2 text-xs font-medium rounded-lg transition-colors capitalize ${statusFilter === s
                                 ? 'bg-playful-teal text-white'
                                 : 'bg-gray-100 text-gray-600 hover:bg-gray-200'
@@ -288,7 +296,7 @@ function Listings() {
                 <div className="text-center py-12 text-gray-500">Loading listings...</div>
             ) : (
                 <div className="grid gap-4">
-                    {filteredListings.map(listing => (
+                    {shownListings.map(listing => (
                         <div
                             key={listing.id}
                             className="bg-white rounded-2xl shadow-soft border border-gray-100 p-4 flex flex-col sm:flex-row gap-4 items-start"
@@ -418,6 +426,16 @@ function Listings() {
                         </div>
                     )}
                 </div>
+            )}
+
+            {!loading && totalPages > 1 && (
+                <Pagination
+                    label="Listing pages"
+                    hrefFor={null}
+                    currentPage={currentPage}
+                    totalPages={totalPages}
+                    onPageChange={next => { setPage(next); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                />
             )}
 
             {/* Close assign dropdown on outside click */}

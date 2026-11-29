@@ -22,8 +22,8 @@ export default function HelpPage() {
             <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbSchema([{ name: 'Home', path: '/' }, { name: 'Help & FAQs', path: '/help' }])) }} />
             <p className="mb-3 text-sm"><Link href="/" className="text-playful-teal-text underline">Home</Link> / Help</p>
             <h1 className="font-heading text-3xl font-bold text-playful-text lg:text-4xl">Help with adoption and the community</h1>
-            <p className="mt-4 text-lg leading-relaxed">Practical answers about finding a pet, sharing stories and keeping the community useful. For the platform&apos;s story, <Link href="/about" className="text-playful-teal-text underline">meet the founder</Link>.</p>
-            <p className="mt-3 text-sm">Maintained by the <Link href="/about" rel="author" className="text-playful-teal-text underline">AmPawn team</Link>. Updated <time dateTime={PUBLIC_CONTENT_REVIEWED}>{PUBLIC_CONTENT_REVIEWED_LABEL}</time>.</p>
+            <p className="mt-4 text-lg leading-relaxed">Practical answers about finding a pet, sharing stories and keeping the community useful.</p>
+            <p className="mt-3 text-sm">Maintained by the AmPawn team. Updated <time dateTime={PUBLIC_CONTENT_REVIEWED}>{PUBLIC_CONTENT_REVIEWED_LABEL}</time>.</p>
             <section className="mt-8 rounded-2xl border border-playful-text/10 bg-white p-6 lg:p-8">
                 <h2 className="font-heading text-2xl font-bold text-playful-text">How do I get started?</h2>
                 <ol className="mt-4 list-decimal space-y-3 pl-5 leading-relaxed">

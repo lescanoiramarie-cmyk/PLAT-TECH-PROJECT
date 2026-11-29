@@ -10,8 +10,8 @@ export default function CommunityGuide() {
                 <li><Link href="/explore" className="font-medium text-playful-teal-text underline underline-offset-4">Explore community stories</Link>, questions and experiences from other members.</li>
                 <li><Link href="/help" className="font-medium text-playful-teal-text underline underline-offset-4">Read adoption and community FAQs</Link> before making a decision or sharing personal information.</li>
             </ul>
-            <h2 className="mb-2 mt-6 font-heading text-xl font-bold text-playful-text">Who is behind the community?</h2>
-            <p><Link href="/about" className="text-playful-teal-text underline underline-offset-4">Learn about AmPawn</Link> and why the platform was built. Community posts are written by the members named on each post. You can <Link href="/contact" className="text-playful-teal-text underline underline-offset-4">contact the team</Link> about a concern or read our <Link href="/privacy-policy" className="text-playful-teal-text underline underline-offset-4">privacy policy</Link>.</p>
+            <h2 className="mb-2 mt-6 font-heading text-xl font-bold text-playful-text">Who writes the posts?</h2>
+            <p>Community posts are written by the members named on each post. You can <Link href="/contact" className="text-playful-teal-text underline underline-offset-4">contact the team</Link> about a concern or read our <Link href="/privacy-policy" className="text-playful-teal-text underline underline-offset-4">privacy policy</Link>.</p>
         </section>
     );
 }

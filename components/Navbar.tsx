@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, Suspense } from "react";
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { PawPrint, LogIn, LogOut, User, MessageCircle, FileText, Settings } from "lucide-react";
 import PrimaryButton from "@/components/ui/PrimaryButton";
 import { useAuth } from "@/contexts/AuthContext";
@@ -14,7 +14,6 @@ const NavbarInner = () => {
     const { data: unreadCount = 0 } = useUnreadCount();
     const pathname = usePathname();
     const router = useRouter();
-    const searchParams = useSearchParams();
     const userMenuRef = useRef<HTMLDivElement>(null);
     const { user, profile, isAuthenticated, signOut } = useAuth();
 
@@ -54,7 +53,6 @@ const NavbarInner = () => {
         { name: "Home", path: "/" },
         { name: "Browse Pets", path: "/browse" },
         ...(isAuthenticated ? [{ name: "History", path: "/my-adoptions/history" }] : []),
-        { name: "About", path: "/about" },
     ];
 
     // Page title for mobile app bar
@@ -67,9 +65,6 @@ const NavbarInner = () => {
         if (pathname.startsWith('/messages')) return 'Messages';
         if (pathname.startsWith('/user') || pathname.startsWith('/profile')) return 'Profile';
         if (pathname.startsWith('/list-pet')) return 'List a Pet';
-        if (pathname.startsWith('/about')) {
-            return searchParams.get('tab') === 'store' ? 'Store' : 'About';
-        }
         if (pathname.startsWith('/pet/')) {
             // Extract pet name prefix from the slug (e.g., pithe-xxxx -> pithe)
             const slugSegments = pathname.split('/');
@@ -112,7 +107,6 @@ const NavbarInner = () => {
                                         pathname.startsWith('/messages') ? 'bg-blue-100 text-blue-700' :
                                             pathname.startsWith('/user') || pathname.startsWith('/profile') ? 'bg-playful-coral/15 text-playful-coral' :
                                                 pathname.startsWith('/list-pet') ? 'bg-green-100 text-green-700' :
-                                                    pathname.startsWith('/about') ? 'bg-teal-100 text-teal-700' :
                                                         pathname.startsWith('/login') || pathname.startsWith('/signup') ? 'bg-playful-coral/15 text-playful-coral' :
                                                             pathname.startsWith('/pet/') ? 'bg-playful-coral text-white' :
                                                                 'bg-playful-yellow text-playful-text'

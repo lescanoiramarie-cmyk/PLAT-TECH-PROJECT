@@ -29,7 +29,6 @@ export default function TopBar() {
         if (matchesRoute('/login')) return { label: 'Login', className: CORAL_BADGE_CLASSES };
         if (matchesRoute('/community')) return { label: 'Community', className: TEAL_BADGE_CLASSES };
         if (matchesRoute('/store')) return { label: 'Store', className: TEAL_BADGE_CLASSES };
-        if (matchesRoute('/about')) return { label: 'About', className: TEAL_BADGE_CLASSES };
         if (matchesRoute('/welcome')) return { label: 'Welcome', className: TEAL_BADGE_CLASSES };
         if (matchesRoute('/my-adoptions/history')) return { label: 'History', className: CORAL_BADGE_CLASSES };
         if (matchesRoute('/my-adoptions')) return { label: 'My Adoptions', className: CORAL_BADGE_CLASSES };

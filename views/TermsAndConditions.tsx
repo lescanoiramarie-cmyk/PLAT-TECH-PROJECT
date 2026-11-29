@@ -5,11 +5,14 @@ import ContactLink from '@/components/ContactLink';
 import Link from 'next/link';
 import { ArrowLeft, FileText, Check, ScrollText, X } from 'lucide-react';
 import InlineIcon from '@/components/ui/InlineIcon';
-import PrimaryButton from '@/components/ui/PrimaryButton';
+import { primaryButtonClass } from '@/components/ui/PrimaryButton';
+import { useAuth } from '@/contexts/AuthContext';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import { PUBLIC_CONTENT_REVIEWED, PUBLIC_CONTENT_REVIEWED_LABEL } from '@/lib/site';
 
 const TermsAndConditions = () => {
+  const { isAdmin } = useAuth();
+
   useEffect(() => {
     window.scrollTo(0, 0);
   }, []);
@@ -134,11 +137,9 @@ const TermsAndConditions = () => {
           </div>
 
           <div className="flex justify-center mt-12">
-            <Link href="/">
-              <PrimaryButton size="lg">
-                <ArrowLeft className="mr-2 h-5 w-5" />
-                Return to Home
-              </PrimaryButton>
+            <Link href={isAdmin ? '/admin' : '/'} className={primaryButtonClass('primary', 'lg')}>
+              <ArrowLeft aria-hidden="true" className="mr-2 h-5 w-5" />
+              {isAdmin ? 'Return to Dashboard' : 'Return to Home'}
             </Link>
           </div>
         </ScrollReveal>

@@ -30,7 +30,7 @@ const PlayfulCallToAction = () => {
                                 Adopt Now
                             </PrimaryButton>
                         </Link>
-                        <Link href="/about?tab=patrons">
+                        <Link href="/contact">
                             <PrimaryButton size="lg" variant="outline" className="border-playful-teal text-playful-teal-text hover:bg-playful-teal/10">
                                 <Heart className="mr-2 h-5 w-5" />
                                 Donate to Shelter

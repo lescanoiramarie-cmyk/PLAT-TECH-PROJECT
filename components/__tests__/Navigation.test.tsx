@@ -195,7 +195,6 @@ describe('mobile top bar', () => {
     ['/pet/buddy-123', 'Meet Buddy'],
     ['/login', 'Login'],
     ['/community', 'Community'],
-    ['/about', 'About'],
     ['/store', 'Store'],
     ['/welcome', 'Welcome'],
     ['/list-pet', 'List a Pet'],

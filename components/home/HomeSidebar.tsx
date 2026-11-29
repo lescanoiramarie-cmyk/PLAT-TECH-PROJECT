@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
-import { PawPrint, Flame, Heart, MessageCircle, ArrowRight, BookOpen, Award, Sparkles } from 'lucide-react';
+import { PawPrint, Flame, Heart, MessageCircle, ArrowRight, Award, Sparkles } from 'lucide-react';
 import SpeciesIcon from '@/components/ui/SpeciesIcon';
 import { supabase } from '@/lib/supabase/client';
 import { useCommunityPosts } from '@/hooks/useCommunity';
@@ -124,7 +124,6 @@ const ExploreSidebar = () => {
                 <div className="p-2">
                     {[
                         { href: '/success-stories', label: 'Success Stories', icon: Award, color: 'text-green-500' },
-                        { href: '/welcome', label: 'About AmPawn', icon: BookOpen, color: 'text-playful-teal' },
                     ].map(link => (
                         <Link
                             key={link.href}

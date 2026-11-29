@@ -59,15 +59,16 @@ const fetchPetCount = async (): Promise<number> => {
 // ─── Hooks ────────────────────────────────────────────────
 
 /** Hook to fetch all pets — cached, auto-refetches on window focus */
-export const usePets = (initialData?: Pet[]) => {
-  const { data: pets = [], isLoading, error, isFetchedAfterMount } = useQuery({
+export const usePets = (firstPage?: Pet[]) => {
+  // The server sends one page only. It is a placeholder and never enters the
+  // cache, which always holds every pet.
+  const { data: pets = [], isLoading, error, isPlaceholderData } = useQuery({
     queryKey: ['pets'],
     queryFn: fetchPets,
-    initialData,
-    initialDataUpdatedAt: initialData ? 0 : undefined,
+    placeholderData: firstPage,
   });
 
-  return { pets, isLoading, error: error?.message ?? null, isFetchedAfterMount };
+  return { pets, isLoading, error: error?.message ?? null, isPlaceholderData };
 };
 
 /** Hook to fetch a single pet by slug ID prefix */

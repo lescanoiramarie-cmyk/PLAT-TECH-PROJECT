@@ -9,7 +9,9 @@ const nextConfig = {
     async redirects() {
         return [
             { source: '/about', has: [{ type: 'query', key: 'tab', value: 'store' }], destination: '/store', permanent: true },
-            { source: '/sponsors', destination: '/about?tab=patrons', permanent: true },
+            // The About Us page was removed.
+            { source: '/about', destination: '/', permanent: false },
+            { source: '/sponsors', destination: '/', permanent: false },
             { source: '/resources', destination: '/store', permanent: true },
             { source: '/pet-essentials', destination: '/store', permanent: true },
             { source: '/community', destination: '/', permanent: true },

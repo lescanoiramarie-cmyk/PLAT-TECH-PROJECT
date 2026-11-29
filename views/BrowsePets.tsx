@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
+import { usePathname } from 'next/navigation';
 import { usePets } from '@/hooks/usePets';
 import { useFilters } from '@/hooks/useFilters';
 import PetFilters from '@/components/browse/PetFilters';
@@ -9,30 +10,25 @@ import { Search, Filter, PawPrint, Frown } from 'lucide-react';
 import PrimaryButton from '@/components/ui/PrimaryButton';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 import SmoothScroll from '@/components/ui/SmoothScroll';
-import { BROWSE_PAGE_SIZE, getBrowsePageHref } from '@/lib/browse-pagination';
+import { BROWSE_PAGE_SIZE, getBrowsePageFromPath, getBrowsePageHref } from '@/lib/browse-pagination';
+import { toAnimalType } from '@/utils/petUtils';
 
 interface BrowsePetsProps {
   initialPets?: import('@/types/pet.types').Pet[];
-  initialPage?: number;
   initialTotalPets?: number;
 }
 
-const BrowsePets = ({ initialPets, initialPage = 1, initialTotalPets }: BrowsePetsProps) => {
-  // Get URL parameters
-  const getUrlParams = () => {
-    if (typeof window === 'undefined') return { search: '', type: 'all' };
-
-    const urlSearchParams = new URLSearchParams(window.location.search);
-    return {
-      search: urlSearchParams.get('search') || '',
-      type: urlSearchParams.get('type') || 'all'
-    };
-  };
-
-  const { search: initialSearch, type: initialType } = getUrlParams();
+const BrowsePets = ({ initialPets, initialTotalPets }: BrowsePetsProps) => {
+  // Search and type of the address, e.g. from the home page. Read after the first
+  // render, because the server does not know them.
+  const [{ search: initialSearch, type: initialType }, setUrlParams] = useState({ search: '', type: 'all' });
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    setUrlParams({ search: params.get('search') || '', type: toAnimalType(params.get('type')) ?? 'all' });
+  }, []);
 
   // Custom hooks for data management
-  const { pets, isLoading, error, isFetchedAfterMount } = usePets(initialPets);
+  const { pets, isLoading, error, isPlaceholderData } = usePets(initialPets);
   const {
     filters,
     showFilters,
@@ -42,12 +38,11 @@ const BrowsePets = ({ initialPets, initialPage = 1, initialTotalPets }: BrowsePe
     getFilteredAndSortedPets
   } = useFilters(initialSearch, initialType);
 
-  // Pagination state
-  const [currentPage, setCurrentPage] = useState(initialPage);
-
-  useEffect(() => {
-    setCurrentPage(initialPage);
-  }, [initialPage]);
+  // The address holds the page, so that Back, Forward and Reload work
+  const currentPage = getBrowsePageFromPath(usePathname());
+  const goToFirstPage = () => {
+    if (currentPage > 1) window.history.replaceState(null, '', getBrowsePageHref(1));
+  };
 
   // Handle side effects
   useEffect(() => {
@@ -60,7 +55,7 @@ const BrowsePets = ({ initialPets, initialPage = 1, initialTotalPets }: BrowsePe
   const filteredAndSortedPets = getFilteredAndSortedPets(pets);
 
   // Pagination logic
-  const hasFetchedFullCollection = !initialPets || isFetchedAfterMount;
+  const hasFetchedFullCollection = !isPlaceholderData;
   const totalPetCount = hasFetchedFullCollection
     ? filteredAndSortedPets.length
     : initialTotalPets ?? filteredAndSortedPets.length;
@@ -76,25 +71,25 @@ const BrowsePets = ({ initialPets, initialPage = 1, initialTotalPets }: BrowsePe
   // Handle search change
   const handleSearchChange = (value: string) => {
     updateFilter('searchTerm', value);
-    setCurrentPage(1); // Reset to first page when searching
+    goToFirstPage(); // Reset to first page when searching
   };
 
   // Filters start again from the first page
   const handleFilterChange: typeof updateFilter = (key, value) => {
     updateFilter(key, value);
-    setCurrentPage(1);
+    goToFirstPage();
   };
 
   // Once every pet is loaded, pages are switched here so that filters are kept
   const handlePageChange = (page: number) => {
-    setCurrentPage(page);
-    window.history.replaceState(null, '', getBrowsePageHref(page));
+    if (page !== currentPage) window.history.pushState(null, '', getBrowsePageHref(page));
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   // Handle sort change
   const handleSortChange = (value: string) => {
     updateFilter('sortBy', value as 'newest' | 'oldest' | 'nameAsc' | 'nameDesc');
+    goToFirstPage();
   };
 
   // Handle error state
@@ -182,7 +177,7 @@ const BrowsePets = ({ initialPets, initialPage = 1, initialTotalPets }: BrowsePe
         <PetFilters
           filters={filters}
           onFilterChange={handleFilterChange}
-          onResetFilters={() => { resetFilters(); setCurrentPage(1); }}
+          onResetFilters={() => { resetFilters(); goToFirstPage(); }}
           showFilters={showFilters}
           onClose={toggleFilters}
         />

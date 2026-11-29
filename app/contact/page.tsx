@@ -24,7 +24,7 @@ export default function ContactPage() {
             </ul>
             {OFFICIAL_SOCIALS.length > 0 && <><h2 className="mt-8 font-heading text-xl font-bold text-playful-text">Which social profiles are official?</h2>
             <ul className="mt-3 space-y-2">{OFFICIAL_SOCIALS.map(social => <li key={social.name}><a href={social.url} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-playful-teal-text underline">AmPawn on {social.name}</a></li>)}</ul></>}
-            <p className="mt-6 leading-relaxed"><Link href="/about" className="text-playful-teal-text underline">Learn about AmPawn</Link>, find answers in <Link href="/help" className="text-playful-teal-text underline">Help &amp; FAQs</Link>, or read the <Link href="/privacy-policy" className="text-playful-teal-text underline">Privacy Policy</Link>.</p>
+            <p className="mt-6 leading-relaxed">Find answers in <Link href="/help" className="text-playful-teal-text underline">Help &amp; FAQs</Link> or read the <Link href="/privacy-policy" className="text-playful-teal-text underline">Privacy Policy</Link>.</p>
             <p className="mt-6 text-sm">Updated <time dateTime={PUBLIC_CONTENT_REVIEWED}>{PUBLIC_CONTENT_REVIEWED_LABEL}</time>.</p>
         </article>
     );

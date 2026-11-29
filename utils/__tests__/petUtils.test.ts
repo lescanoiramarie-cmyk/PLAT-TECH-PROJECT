@@ -1,4 +1,5 @@
 import { describe, it, expect } from 'vitest';
+import { toAnimalType } from '../petUtils';
 
 // Import the actual petUtils functions
 // Note: Adjust imports based on actual implementation
@@ -89,5 +90,11 @@ describe('Pet Utilities', () => {
       expect(results1).toHaveLength(1);
       expect(results2).toHaveLength(1);
     });
+  });
+});
+
+describe('toAnimalType', () => {
+  it.each([['dog', 'Dog'], ['CAT', 'Cat'], ['rabbit', 'Small Pet'], ['Small Pet', 'Small Pet'], ['dragon', null], ['', null], [null, null]])('%s -> %s', (value, expected) => {
+    expect(toAnimalType(value)).toBe(expected);
   });
 });

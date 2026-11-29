@@ -30,7 +30,9 @@ describe('admins have no member view', () => {
         ['/profile/my-listings', '/admin/listings'],
         ['/user/alex', '/admin/users'],
         ['/store', '/admin/products'],
-        ['/about', '/admin'],
+        ['/terms', '/admin/terms'],
+        ['/privacy-policy', '/admin/privacy-policy'],
+        ['/help', '/admin'],
     ])('%s leads to %s', (from, to) => expect(toAdminPath(from)).toBe(to));
 
     it('cannot be used to leave the site', () => {

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { motion } from 'framer-motion';
 import { X, Heart, Send } from 'lucide-react';
 import PrimaryButton from '@/components/ui/PrimaryButton';
@@ -236,7 +237,7 @@ const AdoptionModal = ({
             <label className="flex items-start gap-3 cursor-pointer group">
               <input type="checkbox" name="agreed_terms" checked={formData.agreed_terms} onChange={handleChange} className="mt-1 w-4 h-4 rounded border-gray-300 text-playful-coral focus:ring-playful-coral" />
               <span className="text-xs text-gray-600 group-hover:text-gray-800">
-                I agree to the adoption terms and conditions of AmPawn. *
+                I agree to the adoption <Link href="/terms" target="_blank" rel="noopener noreferrer" className="font-bold text-playful-teal-text underline">terms and conditions<span className="sr-only"> (opens in a new tab)</span></Link> of AmPawn. *
               </span>
             </label>
           </div>

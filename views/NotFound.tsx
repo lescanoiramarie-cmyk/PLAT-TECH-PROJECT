@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect } from 'react';
 import { Dog, Cat, ArrowLeft } from 'lucide-react';
-import PrimaryButton from '@/components/ui/PrimaryButton';
+import { primaryButtonClass } from '@/components/ui/PrimaryButton';
 import ScrollReveal from '@/components/ui/ScrollReveal';
 
 const NotFound = () => {
@@ -67,11 +67,9 @@ const NotFound = () => {
           delay={0.5}
           width="100%"
         >
-          <Link href="/">
-            <PrimaryButton size="lg" className="shadow-xl shadow-playful-coral/20 hover:shadow-playful-coral/30">
-              <ArrowLeft className="mr-2 h-5 w-5" />
-              Return to Home
-            </PrimaryButton>
+          <Link href="/" className={primaryButtonClass('primary', 'lg', 'shadow-xl shadow-playful-coral/20 hover:shadow-playful-coral/30')}>
+            <ArrowLeft aria-hidden="true" className="mr-2 h-5 w-5" />
+            Return to Home
           </Link>
         </ScrollReveal>
       </div>

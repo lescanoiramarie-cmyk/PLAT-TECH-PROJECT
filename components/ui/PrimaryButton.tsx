@@ -8,9 +8,8 @@ interface PrimaryButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElemen
     className?: string;
 }
 
-const PrimaryButton = React.forwardRef<HTMLButtonElement, PrimaryButtonProps>(
-    ({ className, variant = 'primary', size = 'md', children, ...props }, ref) => {
-
+/** The look of the button, also for links: a button inside a link is not valid HTML. */
+export function primaryButtonClass(variant: NonNullable<PrimaryButtonProps['variant']> = 'primary', size: NonNullable<PrimaryButtonProps['size']> = 'md', className?: string) {
         const baseStyles = "inline-flex items-center justify-center font-heading font-bold leading-normal rounded-full transition-all duration-300 active:scale-95 hover:-translate-y-1 hover:shadow-lg disabled:opacity-50 disabled:pointer-events-none";
 
         const variants = {
@@ -28,16 +27,15 @@ const PrimaryButton = React.forwardRef<HTMLButtonElement, PrimaryButtonProps>(
             icon: "h-10 w-10 p-2 flex items-center justify-center",
         };
 
-        return (
-            <button
-                ref={ref}
-                className={cn(baseStyles, variants[variant], sizes[size], className)}
-                {...props}
-            >
-                {children}
-            </button>
-        );
-    }
+        return cn(baseStyles, variants[variant], sizes[size], className);
+}
+
+const PrimaryButton = React.forwardRef<HTMLButtonElement, PrimaryButtonProps>(
+    ({ className, variant = 'primary', size = 'md', children, ...props }, ref) => (
+        <button ref={ref} className={primaryButtonClass(variant, size, className)} {...props}>
+            {children}
+        </button>
+    )
 );
 
 PrimaryButton.displayName = "PrimaryButton";

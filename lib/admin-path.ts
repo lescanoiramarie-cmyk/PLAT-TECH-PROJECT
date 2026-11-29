@@ -33,6 +33,8 @@ export function toAdminPath(target: string): string {
         case 'my-adoptions': return item === 'history' ? '/admin/history' : '/admin/applications';
         case 'profile': return item === 'my-listings' ? '/admin/listings' : '/admin/settings';
         case 'user': return '/admin/users';
+        case 'terms': return '/admin/terms';
+        case 'privacy-policy': return '/admin/privacy-policy';
         case 'store': return '/admin/products';
         case 'explore': return '/admin/posts';
         default: return '/admin';

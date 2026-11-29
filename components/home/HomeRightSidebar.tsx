@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { PenSquare, Clock, BookOpen, Award, Sparkles } from 'lucide-react';
+import { PenSquare, Clock, Award, Sparkles } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { useMyPosts } from '@/hooks/usePostActions';
 
@@ -73,7 +73,6 @@ const HomeRightSidebar = () => {
                 <div className="p-2">
                     {[
                         { href: '/success-stories', label: 'Success Stories', icon: Award, color: 'text-green-500' },
-                        { href: '/welcome', label: 'About AmPawn', icon: BookOpen, color: 'text-playful-teal' },
                     ].map(link => (
                         <Link
                             key={link.href}

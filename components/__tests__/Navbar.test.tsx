@@ -67,8 +67,7 @@ describe('Navbar', () => {
     const browseLinks = screen.getAllByText(/browse/i);
     expect(browseLinks.length).toBeGreaterThan(0);
 
-    const aboutLinks = screen.getAllByText(/about/i);
-    expect(aboutLinks.length).toBeGreaterThan(0);
+    expect(screen.queryByText(/about/i)).not.toBeInTheDocument();
   });
 
   it('has no admin tools', () => {

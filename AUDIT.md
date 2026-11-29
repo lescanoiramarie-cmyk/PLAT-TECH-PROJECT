@@ -157,3 +157,28 @@ Files: `lib/admin-path.ts`, `components/LayoutShell.tsx`, `app/admin/*`. This is
 | Browser test with a simulated Supabase, as admin and as member | all checks pass |
 
 **Not tested:** the live database, real e-mails, and the live updates of the real Supabase Realtime service.
+
+## Second update of 30 November 2026
+
+Compared with commit `c1b1a41`. No database change.
+
+| Request | What was wrong | Now |
+|---|---|---|
+| Remove About Us | | The page, the "Our Story" part of the welcome page, and every link to them are gone. `/about` and `/sponsors` lead to the home page. The "Donate to Shelter" button, which opened a tab of About Us, opens Contact. |
+| Terms and Conditions cannot be opened when a pet is added | It was text that looked like a link; clicking it removed the tick | Terms and Privacy Policy are links that open in a new tab, so the form keeps what was typed. Admins read them inside the panel (`/admin/terms`, `/admin/privacy-policy`). The adoption form links to the terms too. |
+| Return to Home does not work | Admins were sent away from the Terms page, so they never reached the button. It was also a button inside a link, which is not valid HTML. | One real link. Admins see "Return to Dashboard". |
+| 16 pets per page | 8 per page | 16 in Browse and in Admin > Listings |
+
+Other errors that were fixed:
+
+| Problem | Solution |
+|---|---|
+| Coming back to Browse showed all pets on one page | The first page from the server no longer enters the list of all pets |
+| The Back button of the browser left Browse instead of going to the previous page | The address holds the page |
+| Changing the order kept the page number | It starts on page 1 |
+| An old link to a page that no longer exists showed an error | It opens the last page |
+| Dogs, Cats, Birds and Rabbits of the home page search found nothing | The type is understood in any spelling |
+| The last cards of a page appeared late | Shorter animation |
+| With many pages, all numbers were shown | 1 … 4 5 6 … 20 |
+
+Tests: type check, lint, build, 351 of 351 unit and component tests, and the browser tests as visitor, member and admin at 320, 390 and 1400 pixels with a simulated Supabase all pass.

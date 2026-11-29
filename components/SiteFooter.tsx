@@ -21,7 +21,7 @@ export default function SiteFooter() {
                     </div>
                     {[
                         { title: 'Community', links: [['/browse', 'Find a pet'], ['/explore', 'Explore stories'], ['/store', 'Shop for pets']] },
-                        { title: 'Here to help', links: [['/about', 'About us'], ['/help', 'Help & FAQs'], ['/contact', 'Contact']] },
+                        { title: 'Here to help', links: [['/help', 'Help & FAQs'], ['/contact', 'Contact']] },
                     ].map(group => <nav key={group.title} aria-label={group.title}>
                         <h2 className="mb-2 font-heading font-semibold text-playful-text">{group.title}</h2>
                         <ul>{group.links.map(([href, label]) => <li key={href}><Link href={href} className="inline-flex min-h-11 items-center rounded-md hover:text-playful-coral-text focus-visible:outline focus-visible:outline-2">{label}</Link></li>)}</ul>

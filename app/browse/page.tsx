@@ -26,5 +26,5 @@ export default async function BrowsePage() {
     const { pets: serverPets, total } = await fetchPetListingsPageServer(1, BROWSE_PAGE_SIZE);
     const initialPets = serverPets.map(serverPetToPet);
 
-    return <BrowsePets initialPets={initialPets} initialPage={1} initialTotalPets={total} />;
+    return <BrowsePets initialPets={initialPets} initialTotalPets={total} />;
 }

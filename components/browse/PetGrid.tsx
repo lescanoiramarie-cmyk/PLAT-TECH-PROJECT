@@ -34,7 +34,7 @@ const PetGrid = ({
     visible: (custom: number) => ({
       opacity: 1,
       y: 0,
-      transition: { delay: custom * 0.1, duration: 0.5 },
+      transition: { delay: Math.min(custom * 0.04, 0.4), duration: 0.4 },
     }),
   };
 
