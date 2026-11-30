@@ -18,7 +18,7 @@ import AdminComments from './AdminComments';
 
 const actionClass = 'inline-flex min-h-11 items-center gap-2 rounded-xl border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-700 transition-colors hover:bg-gray-50 disabled:opacity-50';
 
-/** One post with everything an admin can do with it. */
+/** One post with everything an admin can do with it. Posts of other users can only be deleted. */
 export default function AdminPostView({ idOrSlug }: { idOrSlug: string }) {
     const router = useRouter();
     const { user } = useAuth();
@@ -59,18 +59,19 @@ export default function AdminPostView({ idOrSlug }: { idOrSlug: string }) {
         }
     };
 
+    const isMine = post.author_id === user?.id;
     const edited = Date.parse(post.updated_at) - Date.parse(post.created_at) > 60_000;
 
     return (
         <div className="max-w-4xl">
             {back}
             <div className="mb-4 flex flex-wrap items-center gap-2">
-                <StatusMenu status={post.status} title={post.title} disabled={moderate.isPending} onChange={(status) => change({ status }, `The post is now ${POST_STATUS_INFO[status].label.toLowerCase()}`)} />
+                <StatusMenu status={post.status} title={post.title} disabled={moderate.isPending} onChange={isMine ? (status) => change({ status }, `The post is now ${POST_STATUS_INFO[status].label.toLowerCase()}`) : undefined} />
                 <span className="mr-auto text-xs text-gray-500">{POST_STATUS_INFO[toPostStatus(post.status)].description}</span>
-                <Link href={`/admin/posts/${post.id}/edit`} className={actionClass}><Pencil aria-hidden="true" className="h-4 w-4" /> Edit</Link>
-                <button type="button" disabled={moderate.isPending} onClick={() => change({ is_pinned: !post.is_pinned }, post.is_pinned ? 'The post is no longer pinned' : 'The post is pinned to the top of the feed')} className={actionClass}>
+                {isMine && <Link href={`/admin/posts/${post.id}/edit`} className={actionClass}><Pencil aria-hidden="true" className="h-4 w-4" /> Edit</Link>}
+                {isMine && <button type="button" disabled={moderate.isPending} onClick={() => change({ is_pinned: !post.is_pinned }, post.is_pinned ? 'The post is no longer pinned' : 'The post is pinned to the top of the feed')} className={actionClass}>
                     {post.is_pinned ? <><PinOff aria-hidden="true" className="h-4 w-4" /> Unpin</> : <><Pin aria-hidden="true" className="h-4 w-4" /> Pin</>}
-                </button>
+                </button>}
                 <button type="button" onClick={() => setConfirming(true)} className={`${actionClass} !text-red-600 hover:!bg-red-50`}><Trash2 aria-hidden="true" className="h-4 w-4" /> Delete</button>
             </div>
 
@@ -91,7 +92,7 @@ export default function AdminPostView({ idOrSlug }: { idOrSlug: string }) {
                             <PostStat icon={MessageCircle} label="Comments" value={post.comment_count} />
                             <PostStat icon={Eye} label="Views" value={post.view_count} />
                         </span>
-                        {post.author_id !== user?.id && (
+                        {!isMine && (
                             <Link href={`/admin/messages?to=${post.author_id}`} className="inline-flex items-center gap-1.5 font-semibold text-playful-teal-text hover:underline">
                                 <MessageCircle aria-hidden="true" className="h-4 w-4" /> Message the author
                             </Link>
@@ -112,7 +113,7 @@ export default function AdminPostView({ idOrSlug }: { idOrSlug: string }) {
                 onClose={() => setConfirming(false)}
                 onConfirm={deletePost}
                 title="Delete this post?"
-                message={`"${post.title}" and its comments will be deleted for good. To only hide it, use "Removed".`}
+                message={`"${post.title}" and its comments will be deleted for good.${isMine ? ' To only hide it, use "Removed".' : ''}`}
                 confirmLabel="Delete"
                 variant="danger"
                 loading={remove.isPending}

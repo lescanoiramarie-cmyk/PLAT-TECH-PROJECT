@@ -44,19 +44,43 @@ describe('post management', () => {
         render(<PostsPage />);
         for (const link of screen.getAllByRole('link')) expect(link.getAttribute('href')).toMatch(/^\/admin\//);
         expect(screen.getByRole('link', { name: 'Write a Post' })).toHaveAttribute('href', '/admin/posts/new');
-        expect(screen.getByRole('link', { name: 'Edit First' })).toHaveAttribute('href', '/admin/posts/1/edit');
+        expect(screen.getByRole('link', { name: 'Edit News' })).toHaveAttribute('href', '/admin/posts/3/edit');
     });
 
-    it('changes the status of a post', async () => {
+    it('only offers to read and delete posts of other users', () => {
+        render(<PostsPage />);
+        for (const title of ['First', 'Second']) {
+            expect(screen.queryByRole('link', { name: `Edit ${title}` })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: `Pin ${title}` })).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: new RegExp(`^Status of ${title}`) })).not.toBeInTheDocument();
+            expect(screen.getByRole('link', { name: `View ${title}` })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: `Delete ${title}` })).toBeInTheDocument();
+        }
+    });
+
+    it('only deletes when a post of another user is selected', async () => {
         const user = userEvent.setup();
         render(<PostsPage />);
-        await user.click(screen.getByRole('button', { name: /^Status of First/ }));
-        await user.click(screen.getByRole('button', { name: 'Removed' }));
-        expect(mocks.moderate).toHaveBeenCalledExactlyOnceWith({ ids: ['1'], changes: { status: 'removed' } });
-        await waitFor(() => expect(mocks.success).toHaveBeenCalledWith('"First" is now removed'));
+        await user.click(screen.getByRole('checkbox', { name: 'Select First' }));
+        await user.click(screen.getByRole('checkbox', { name: 'Select News' }));
+        const bar = within(screen.getByRole('region', { name: 'Selected posts' }));
+        expect(bar.getAllByRole('button').map((button) => button.textContent)).toEqual(['Delete', 'Clear']);
+        await user.click(bar.getByRole('button', { name: 'Delete' }));
+        await user.click(screen.getAllByRole('button', { name: 'Delete' }).at(-1)!); // in the dialog
+        expect(new Set(mocks.remove.mock.calls[0][0])).toEqual(new Set(['1', '3']));
     });
 
-    it('pins and unpins', async () => {
+    it('changes the status of an own post', async () => {
+        const user = userEvent.setup();
+        render(<PostsPage />);
+        await user.click(screen.getByRole('button', { name: /^Status of News/ }));
+        await user.click(screen.getByRole('button', { name: 'Removed' }));
+        expect(mocks.moderate).toHaveBeenCalledExactlyOnceWith({ ids: ['3'], changes: { status: 'removed' } });
+        await waitFor(() => expect(mocks.success).toHaveBeenCalledWith('"News" is now removed'));
+    });
+
+    it('pins and unpins own posts', async () => {
+        load([post('1', 'First', { author_id: 'admin' }), post('3', 'News', { author_id: 'admin', is_pinned: true })]);
         const user = userEvent.setup();
         render(<PostsPage />);
         await user.click(screen.getByRole('button', { name: 'Pin First' }));
@@ -75,7 +99,8 @@ describe('post management', () => {
         await waitFor(() => expect(mocks.error).toHaveBeenCalled());
     });
 
-    it('works on several posts at once', async () => {
+    it('works on several own posts at once', async () => {
+        load([post('1', 'First', { author_id: 'admin' }), post('2', 'Second', { author_id: 'admin' })]);
         const user = userEvent.setup();
         render(<PostsPage />);
         await user.click(screen.getByRole('checkbox', { name: 'Select First' }));

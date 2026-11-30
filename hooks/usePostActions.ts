@@ -54,6 +54,7 @@ export function useEditablePost(postId: string | undefined) {
 }
 
 export function useUpdatePost() {
+    const { user } = useAuth();
     const refresh = useRefreshPosts();
 
     return useMutation({
@@ -71,6 +72,7 @@ export function useUpdatePost() {
                 .from('community_posts')
                 .update({ ...fields, content: content as unknown as Json, updated_at: new Date().toISOString() })
                 .eq('id', id)
+                .eq('author_id', user?.id ?? '')
                 .select('id, slug')
                 .maybeSingle();
             if (error) throw error;

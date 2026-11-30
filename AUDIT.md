@@ -182,3 +182,18 @@ Other errors that were fixed:
 | With many pages, all numbers were shown | 1 … 4 5 6 … 20 |
 
 Tests: type check, lint, build, 351 of 351 unit and component tests, and the browser tests as visitor, member and admin at 320, 390 and 1400 pixels with a simulated Supabase all pass.
+
+## Third update of 30 November 2026
+
+Compared with commit `9d8f255`. **The database script must be run again.**
+
+| Request | Before | Now |
+|---|---|---|
+| Admins must not edit posts of other users, only delete them | Admins could edit the content, status and pin of every post | On posts of other users an admin can read, comment, message the author, and delete. Edit, Pin, the status menu and the bulk status buttons appear only for the admin's own posts. Opening the edit address of another user's post shows "This post cannot be edited". |
+| | The database let admins change every post | The database lets only the author change a post. Admins can still delete it, and the author is notified. |
+
+This replaces "Edit", "Publish, make draft, flag, remove" and the pin of other users' posts in "Complete post management" above. Other admins count as other users.
+
+Files: `app/admin/posts/*`, `app/admin/page.tsx`, `views/CommunityWrite.tsx`, `hooks/useAdminPosts.ts`, `hooks/usePostActions.ts`, `supabase_setup.sql`.
+
+Tests: type check, lint, build, 353 of 353 unit and component tests, 109 of 109 database checks, and the browser test as admin (390 and 1400 pixels) and as the author with a simulated Supabase all pass. Not tested: the live database.

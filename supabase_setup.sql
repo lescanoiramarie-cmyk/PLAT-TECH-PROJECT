@@ -617,8 +617,8 @@ CREATE TRIGGER post_likes_notify AFTER INSERT ON public.post_likes
     FOR EACH ROW EXECUTE FUNCTION public.notify_post_activity();
 
 -- ---- Post moderation ----------------------------------------------------------
--- Members may publish their posts or keep them as drafts. Pinning, flagging,
--- removing and the counters belong to admins and to the triggers above. (Inside a
+-- Members may publish their posts or keep them as drafts. Admins may also pin, flag
+-- and remove their own posts. The counters belong to the triggers above. (Inside a
 -- SECURITY DEFINER function current_user is the owner, so counters still work.)
 CREATE OR REPLACE FUNCTION public.guard_community_post()
 RETURNS trigger LANGUAGE plpgsql SET search_path = ''
@@ -654,34 +654,20 @@ DROP TRIGGER IF EXISTS community_posts_guard ON public.community_posts;
 CREATE TRIGGER community_posts_guard BEFORE INSERT OR UPDATE ON public.community_posts
     FOR EACH ROW EXECUTE FUNCTION public.guard_community_post();
 
--- Tell the author when an admin moderates or deletes the post.
+-- Tell the author when an admin deletes the post.
 CREATE OR REPLACE FUNCTION public.notify_post_moderation()
 RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = ''
 AS $$
-DECLARE
-    title text := '"' || left(OLD.title, 80) || '"';
-    body  text;
 BEGIN
     IF auth.uid() IS NULL OR OLD.author_id = auth.uid() OR NOT public.is_admin(auth.uid()) THEN RETURN NULL; END IF;
 
-    IF TG_OP = 'DELETE' THEN
-        body := 'Your post ' || title || ' was deleted by the admins.';
-    ELSIF NEW.status IS DISTINCT FROM OLD.status THEN
-        body := CASE NEW.status
-            WHEN 'flagged'   THEN 'Your post ' || title || ' was flagged by the admins and is hidden for now.'
-            WHEN 'removed'   THEN 'Your post ' || title || ' was removed by the admins.'
-            WHEN 'draft'     THEN 'Your post ' || title || ' was changed to a draft by the admins.'
-            WHEN 'published' THEN 'Your post ' || title || ' is published.'
-        END;
-    END IF;
-    IF body IS NOT NULL THEN
-        PERFORM public.push_notification(OLD.author_id, 'post', body, '/community/my-posts');
-    END IF;
+    PERFORM public.push_notification(OLD.author_id, 'post',
+        'Your post "' || left(OLD.title, 80) || '" was deleted by the admins.', '/community/my-posts');
     RETURN NULL;
 END;
 $$;
 DROP TRIGGER IF EXISTS community_posts_moderation ON public.community_posts;
-CREATE TRIGGER community_posts_moderation AFTER UPDATE OF status OR DELETE ON public.community_posts
+CREATE TRIGGER community_posts_moderation AFTER DELETE ON public.community_posts
     FOR EACH ROW EXECUTE FUNCTION public.notify_post_moderation();
 
 -- ---- Adoption applications ---------------------------------------------------
@@ -1061,9 +1047,10 @@ CREATE POLICY "View published posts" ON public.community_posts
 DROP POLICY IF EXISTS "Users write posts" ON public.community_posts;
 CREATE POLICY "Users write posts" ON public.community_posts
     FOR INSERT TO authenticated WITH CHECK (author_id = auth.uid());
+-- Only the author changes a post. Admins can read and delete posts of other users.
 DROP POLICY IF EXISTS "Authors update posts" ON public.community_posts;
 CREATE POLICY "Authors update posts" ON public.community_posts
-    FOR UPDATE TO authenticated USING (author_id = auth.uid() OR public.is_admin(auth.uid()));
+    FOR UPDATE TO authenticated USING (author_id = auth.uid()) WITH CHECK (author_id = auth.uid());
 DROP POLICY IF EXISTS "Authors delete posts" ON public.community_posts;
 CREATE POLICY "Authors delete posts" ON public.community_posts
     FOR DELETE TO authenticated USING (author_id = auth.uid() OR public.is_admin(auth.uid()));

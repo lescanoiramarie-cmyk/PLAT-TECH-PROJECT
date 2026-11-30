@@ -4,7 +4,7 @@ Steps that must be done in the Supabase, Google and Render dashboards. Replace `
 
 ## 1. Database (required)
 
-> The live project `oljbzygaazzpkqnuvyfj` has the script of 29 November 2026. **Run it again**: the version of 30 November adds the rules for posts (members cannot undo moderation, and authors are notified).
+> The live project `oljbzygaazzpkqnuvyfj` has the script of 29 November 2026. **Run it again**: the version of 30 November adds the rules for posts (only the author can change a post, admins can delete it, and the author is notified).
 
 [Open the SQL Editor of the live project](https://supabase.com/dashboard/project/oljbzygaazzpkqnuvyfj/sql/new), paste all of [supabase_setup.sql](supabase_setup.sql), and press **Run**.
 
@@ -20,7 +20,18 @@ SELECT to_regclass('public.adoption_status_history') IS NOT NULL AS history_exis
        EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'adoption_applications' AND column_name = 'admin_note') AS status_updates_work,
        NOT EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Public can add pets') AS only_admins_post,
        EXISTS (SELECT 1 FROM pg_trigger WHERE tgname = 'community_posts_guard') AS moderation_is_protected,
+       EXISTS (SELECT 1 FROM pg_policies WHERE policyname = 'Authors update posts' AND qual NOT LIKE '%is_admin%') AS only_authors_edit_posts,
        pg_get_functiondef('public.can_access_conversation(uuid)'::regprocedure) LIKE '%is_support AND%' AS chats_are_private;
+```
+
+### Posts that admins hid before this update
+
+Admins can no longer change posts of other users, so a post of a member that was flagged or removed stays hidden. The first query lists such posts; the second one shows one again:
+
+```sql
+SELECT id, title, status FROM public.community_posts WHERE status IN ('flagged', 'removed');
+
+UPDATE public.community_posts SET status = 'published' WHERE id = 'POST-ID';
 ```
 
 ### Applications from before this update

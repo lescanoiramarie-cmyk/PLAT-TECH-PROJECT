@@ -28,7 +28,7 @@ A modern, open-source pet adoption platform and community hub connecting shelter
 - **Community Forums** — Discuss tips, share success stories, and ask for advice
 - **Store** — Pet products that all open on Amazon
 - **Direct Messaging** — Connect directly with shelters, caregivers, and fellow adopters
-- **Admin Panel** — Add pets and products, confirm applications, answer messages to the admins, and manage posts and comments. Admins have no member view
+- **Admin Panel** — Add pets and products, confirm applications, answer messages to the admins, write posts, and delete posts and comments of other users (they cannot edit them). Admins have no member view
 
 ### Technical Highlights
 - **SSR + SEO** — Server-rendered pages with dynamic Open Graph meta tags per pet

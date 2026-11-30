@@ -4,8 +4,8 @@ import { useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import { POST_STATUSES, POST_STATUS_INFO, toPostStatus, type PostStatus } from '@/lib/posts';
 
-/** The status of a post, and the menu that changes it. */
-export default function StatusMenu({ status, title, disabled, onChange }: { status: string; title: string; disabled?: boolean; onChange: (status: PostStatus) => void }) {
+/** The status of a post, and the menu that changes it. Without `onChange` it only shows the status. */
+export default function StatusMenu({ status, title, disabled, onChange }: { status: string; title: string; disabled?: boolean; onChange?: (status: PostStatus) => void }) {
     const [open, setOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
     const current = toPostStatus(status);
@@ -21,6 +21,15 @@ export default function StatusMenu({ status, title, disabled, onChange }: { stat
             document.removeEventListener('keydown', onKeyDown);
         };
     }, [open]);
+
+    if (!onChange) {
+        return (
+            <span className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${POST_STATUS_INFO[current].badge}`}>
+                <span aria-hidden="true" className={`h-1.5 w-1.5 rounded-full ${POST_STATUS_INFO[current].dot}`} />
+                {POST_STATUS_INFO[current].label}
+            </span>
+        );
+    }
 
     return (
         <div ref={ref} className="relative inline-block text-left">

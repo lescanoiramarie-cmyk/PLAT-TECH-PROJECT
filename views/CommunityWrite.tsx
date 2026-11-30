@@ -38,7 +38,7 @@ interface CommunityWriteProps {
 /** Write a new post, or edit an existing one when `postId` is given. */
 const CommunityWrite = ({ postId, admin = false }: CommunityWriteProps) => {
     const router = useRouter();
-    const { isAuthenticated, isLoading: authLoading, isAdmin, user } = useAuth();
+    const { isAuthenticated, isLoading: authLoading, user } = useAuth();
     const createPost = useCreatePost();
     const updatePost = useUpdatePost();
     const { data: existing, isLoading: postLoading } = useEditablePost(postId);
@@ -169,12 +169,12 @@ const CommunityWrite = ({ postId, admin = false }: CommunityWriteProps) => {
         return <PawprintLoader fullScreen size="lg" message="Loading..." />;
     }
 
-    if (isAuthenticated && isEditing && (!existing || (existing.author_id !== user?.id && !isAdmin))) {
+    if (isAuthenticated && isEditing && (!existing || existing.author_id !== user?.id)) {
         return (
             <div className="flex min-h-[70vh] items-center justify-center bg-playful-cream px-4">
                 <div className="rounded-[2rem] bg-white p-10 text-center shadow-soft">
                     <h1 className="mb-2 font-heading text-2xl font-black text-playful-text">This post cannot be edited</h1>
-                    <p className="mb-6 text-sm text-gray-500">It was removed, or it belongs to another member.</p>
+                    <p className="mb-6 text-sm text-gray-500">It was removed, or it belongs to another user.</p>
                     <Link href={admin ? '/admin/posts' : '/community/my-posts'}><PrimaryButton>{admin ? 'All Posts' : 'My Posts'}</PrimaryButton></Link>
                 </div>
             </div>

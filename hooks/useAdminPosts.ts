@@ -2,6 +2,7 @@
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
 import { useRefreshPosts } from '@/hooks/usePostActions';
 import type { AdminPost, PostStatus } from '@/lib/posts';
 import type { Tables } from '@/lib/supabase/types';
@@ -62,12 +63,13 @@ export function useAdminPost(idOrSlug: string) {
     });
 }
 
-/** Change the status or the pin of one or more posts. */
+/** Change the status or the pin of the admin's own posts. Posts of other users can only be deleted. */
 export function useModeratePosts() {
+    const { user } = useAuth();
     const refresh = useRefreshPosts();
     return useMutation({
         mutationFn: async ({ ids, changes }: { ids: string[]; changes: { status?: PostStatus; is_pinned?: boolean } }) => {
-            const { data, error } = await supabase.from('community_posts').update(changes).in('id', ids).select('id');
+            const { data, error } = await supabase.from('community_posts').update(changes).in('id', ids).eq('author_id', user?.id ?? '').select('id');
             if (error) throw error;
             // Row-Level Security leaves out posts that may not be changed.
             if (data.length !== ids.length) throw new Error('Not every post could be changed.');

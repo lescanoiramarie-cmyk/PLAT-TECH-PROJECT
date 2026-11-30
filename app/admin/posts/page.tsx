@@ -48,6 +48,8 @@ function Posts() {
     const currentPage = Math.min(page, pages);
     const shown = sorted.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
     const chosen = shown.filter((post) => selected.has(post.id));
+    /** Posts of other users can only be read and deleted. */
+    const isMine = (post: AdminPost) => post.author_id === user?.id;
     const tags = [...new Set([...Object.keys(TAG_LABELS), ...posts.flatMap((post) => post.tags)])];
     const authors = [...new Map(posts.map((post) => [post.author_id, post.author_name])).entries()].sort((a, b) => a[1].localeCompare(b[1]));
 
@@ -88,7 +90,7 @@ function Posts() {
             <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div>
                     <h1 className="text-3xl font-heading font-bold text-playful-text">Posts</h1>
-                    <p className="mt-1 text-gray-500">Write, edit and moderate community posts and their comments</p>
+                    <p className="mt-1 text-gray-500">Write your own posts, and delete posts and comments of other users</p>
                 </div>
                 <div className="flex gap-2">
                     <button type="button" onClick={() => refetch()} aria-label="Refresh" title="Refresh" className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-600 hover:bg-gray-50">
@@ -143,13 +145,13 @@ function Posts() {
             {chosen.length > 0 && (
                 <div role="region" aria-label="Selected posts" className="mb-4 flex flex-wrap items-center gap-2 rounded-xl border border-playful-teal/30 bg-playful-teal/10 px-4 py-3 text-sm">
                     <span className="mr-2 font-semibold text-playful-text">{chosen.length} selected</span>
-                    {POST_STATUSES.map((value) => (
+                    {chosen.every(isMine) && POST_STATUSES.map((value) => (
                         <button key={value} type="button" disabled={busy} onClick={() => setPostStatus(chosen, value)} className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">
                             {value === 'published' ? 'Publish' : value === 'draft' ? 'Make draft' : value === 'flagged' ? 'Flag' : 'Remove'}
                         </button>
                     ))}
-                    <button type="button" disabled={busy} onClick={() => setPinned(chosen, true)} className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">Pin</button>
-                    <button type="button" disabled={busy} onClick={() => setPinned(chosen, false)} className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">Unpin</button>
+                    {chosen.every(isMine) && <button type="button" disabled={busy} onClick={() => setPinned(chosen, true)} className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">Pin</button>}
+                    {chosen.every(isMine) && <button type="button" disabled={busy} onClick={() => setPinned(chosen, false)} className="rounded-lg bg-white px-3 py-1.5 text-xs font-semibold text-gray-700 hover:bg-gray-50 disabled:opacity-50">Unpin</button>}
                     <button type="button" disabled={busy} onClick={() => setDeleting(chosen)} className="rounded-lg bg-red-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-red-700 disabled:opacity-50">Delete</button>
                     <button type="button" onClick={() => setSelected(new Set())} className="ml-auto text-xs font-semibold text-gray-600 underline">Clear</button>
                     {busy && <Loader2 aria-label="Saving" className="h-4 w-4 animate-spin text-gray-500" />}
@@ -203,7 +205,7 @@ function Posts() {
                                         </td>
                                         <td data-label="Author" className="px-4 py-4 text-gray-600">{post.author_name}</td>
                                         <td data-label="Status" className="px-4 py-4">
-                                            <StatusMenu status={post.status} title={post.title} disabled={busy} onChange={(value) => setPostStatus([post], value)} />
+                                            <StatusMenu status={post.status} title={post.title} disabled={busy} onChange={isMine(post) ? (value) => setPostStatus([post], value) : undefined} />
                                         </td>
                                         <td data-label="Activity" className="px-4 py-4">
                                             <span className="flex items-center gap-3 text-xs text-gray-500">
@@ -218,10 +220,10 @@ function Posts() {
                                         <td data-label="Actions" className="px-4 py-4">
                                             <div className="flex items-center justify-end gap-1">
                                                 <Link href={`/admin/posts/${post.id}`} title="View" aria-label={`View ${post.title}`} className={`${iconButton} hover:bg-playful-teal/10 hover:text-playful-teal-text`}><Eye className="h-4 w-4" /></Link>
-                                                <Link href={`/admin/posts/${post.id}/edit`} title="Edit" aria-label={`Edit ${post.title}`} className={`${iconButton} hover:bg-playful-teal/10 hover:text-playful-teal-text`}><Pencil className="h-4 w-4" /></Link>
-                                                <button type="button" disabled={busy} onClick={() => setPinned([post], !post.is_pinned)} title={post.is_pinned ? 'Unpin' : 'Pin'} aria-label={`${post.is_pinned ? 'Unpin' : 'Pin'} ${post.title}`} className={`${iconButton} hover:bg-playful-coral/10 hover:text-playful-coral-text`}>
+                                                {isMine(post) && <Link href={`/admin/posts/${post.id}/edit`} title="Edit" aria-label={`Edit ${post.title}`} className={`${iconButton} hover:bg-playful-teal/10 hover:text-playful-teal-text`}><Pencil className="h-4 w-4" /></Link>}
+                                                {isMine(post) && <button type="button" disabled={busy} onClick={() => setPinned([post], !post.is_pinned)} title={post.is_pinned ? 'Unpin' : 'Pin'} aria-label={`${post.is_pinned ? 'Unpin' : 'Pin'} ${post.title}`} className={`${iconButton} hover:bg-playful-coral/10 hover:text-playful-coral-text`}>
                                                     {post.is_pinned ? <PinOff className="h-4 w-4" /> : <Pin className="h-4 w-4" />}
-                                                </button>
+                                                </button>}
                                                 <button type="button" disabled={busy} onClick={() => setDeleting([post])} title="Delete" aria-label={`Delete ${post.title}`} className={`${iconButton} hover:bg-red-50 hover:text-red-600`}><Trash2 className="h-4 w-4" /></button>
                                             </div>
                                         </td>
@@ -246,7 +248,7 @@ function Posts() {
                 onClose={() => setDeleting(null)}
                 onConfirm={confirmDelete}
                 title={deleting?.length === 1 ? 'Delete this post?' : `Delete ${deleting?.length ?? 0} posts?`}
-                message={`${deleting?.length === 1 ? `"${deleting[0].title}" and its comments` : 'The posts and their comments'} will be deleted for good. To only hide a post, use "Removed".`}
+                message={`${deleting?.length === 1 ? `"${deleting[0].title}" and its comments` : 'The posts and their comments'} will be deleted for good.${deleting?.every(isMine) ? ' To only hide a post, use "Removed".' : ''}`}
                 confirmLabel="Delete"
                 variant="danger"
                 loading={remove.isPending}

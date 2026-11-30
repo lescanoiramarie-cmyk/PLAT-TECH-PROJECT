@@ -10,7 +10,7 @@
 | GitHub repository | https://github.com/lescanoiramarie-cmyk/PLAT-TECH-PROJECT |
 | Database | Supabase (managed PostgreSQL) |
 
-AmPawn lets visitors browse pets that need a home. Members apply to adopt, follow the progress live and chat in private. Admins work in the admin panel only, where they manage pets, applications, posts and comments, messages to the admins and Amazon products. Dashboard steps are in [SETUP_GUIDE.md](SETUP_GUIDE.md). It is a Next.js application running on Node.js. It is deployed on Render (PaaS) and stores its data in Supabase (managed PostgreSQL).
+AmPawn lets visitors browse pets that need a home. Members apply to adopt, follow the progress live and chat in private. Admins work in the admin panel only, where they manage pets, applications, their own posts, messages to the admins and Amazon products. They can delete posts and comments of other users, but cannot edit them. Dashboard steps are in [SETUP_GUIDE.md](SETUP_GUIDE.md). It is a Next.js application running on Node.js. It is deployed on Render (PaaS) and stores its data in Supabase (managed PostgreSQL).
 
 ---
 
