@@ -1,12 +1,10 @@
 # AmPawn setup guide
 
-Steps that must be done in the Supabase, Google and Render dashboards. Replace `YOUR-APP` with the real Render service name.
+Use this guide to set up AmPawn with your own Supabase project and Render web service. Replace `YOUR-APP` with your Render service name.
 
 ## 1. Database (required)
 
-> The live project `oljbzygaazzpkqnuvyfj` has the script of 29 November 2026. **Run it again**: the version of 30 November adds the rules for posts (only the author can change a post, admins can delete it, and the author is notified).
-
-[Open the SQL Editor of the live project](https://supabase.com/dashboard/project/oljbzygaazzpkqnuvyfj/sql/new), paste all of [supabase_setup.sql](supabase_setup.sql), and press **Run**.
+Open **SQL Editor** in your Supabase project, paste all of [supabase_setup.sql](supabase_setup.sql), and press **Run**. Set up the web app using the [README](README.md#getting-started) before creating the first admin account.
 
 - It is safe to run on the existing database, and to run again. Accounts, posts, pets, chats and applications are kept.
 - Supabase may warn about "destructive operations" because the script replaces policies and triggers. It does not delete data. Confirm to continue.
@@ -61,7 +59,7 @@ Only admins can post a pet (**Admin > Listings > Add Pet**). More admins can be 
 
 ## 3. E-mail confirmation links (required)
 
-The links opened `localhost` because Supabase's **Site URL** is still the default. The app now sends the correct address, but Supabase accepts it only after this step.
+Set the deployed address as the **Site URL** and allow the redirect URLs used by AmPawn.
 
 Supabase Dashboard > **Authentication** > **URL Configuration**:
 
@@ -93,7 +91,7 @@ Optional: paste the designs from [email-templates](email-templates) into **Authe
 
 ## 4. Google sign-in (SSO)
 
-Google sign-in is on in the live project (checked on 30 November 2026). These steps are for another project, or for problems. Until it is done, the button shows "Google sign-in is not enabled". It is switched on with a Client ID and a Client Secret from Google. Both are free, and nothing has to be deployed again.
+Google sign-in is optional. To enable it, create a Google OAuth client and add its Client ID and Client Secret in Supabase.
 
 ### A. Google: describe the app
 
@@ -111,13 +109,12 @@ Google sign-in is on in the live project (checked on 30 November 2026). These st
 2. **Authorized JavaScript origins** > add both:
    - `https://YOUR-APP.onrender.com`
    - `http://localhost:3000`
-3. **Authorized redirect URIs** > add exactly this one. It is the Supabase address, not the address of the site:
-   - `https://oljbzygaazzpkqnuvyfj.supabase.co/auth/v1/callback`
+3. **Authorized redirect URIs** > add the callback URL shown in your Supabase project's Google provider settings.
 4. **Create**, then copy the **Client ID** and the **Client Secret**. Keep the secret private: it belongs in Supabase only, never in the code or in GitHub.
 
 ### C. Supabase: switch it on
 
-1. [Authentication > Sign In / Providers](https://supabase.com/dashboard/project/oljbzygaazzpkqnuvyfj/auth/providers) > **Google**.
+1. In your Supabase dashboard, open **Authentication > Sign In / Providers > Google**.
 2. Turn on **Enable Sign in with Google**, paste the Client ID and the Client Secret > **Save**.
 3. Do step 3 of this guide too (Site URL and Redirect URLs). Without it, Google returns to the wrong address.
 
@@ -138,7 +135,7 @@ Changes in Google can take a few minutes to work.
 
 ## 5. Render
 
-Push the code and let Render deploy it. No new environment variables are required. Optional ones:
+Create the Render web service using the [deployment instructions](README.md#render). Set `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` before the first build. Optional variables:
 
 | Variable | Purpose |
 |---|---|
