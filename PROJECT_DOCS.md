@@ -1,12 +1,24 @@
 # AmPawn: Project Documentation
 
 **Course:** IT 412 Platform Technologies, Final Project
-**Members:** _(fill in)_
-**Section:** _(fill in)_
+**Members:** GROUP 4
+Balahadia, Shaina Marie M.
+Calda, Nhel Sander F.
+Chavez, Arth Christian D.
+Chavez, Arth Christopher D.
+Claveria, Daniella C.
+Enriquez, Bernadeth L.
+Lescano, Ira Marie R.
+Llanto, Alyssa B.
+**Section:** BA-4101
+
+NOTE: If you want to check the admin dashboard, you may use the credentials:
+email: lescanoiramarie@gmail.com
+password: ichi_haru
 
 | Item | Link |
 |---|---|
-| Live application | `https://YOUR-APP.onrender.com` |
+| Live application | https://plat-tech-project.onrender.com |
 | GitHub repository | https://github.com/lescanoiramarie-cmyk/PLAT-TECH-PROJECT |
 | Database | Supabase (managed PostgreSQL) |
 
