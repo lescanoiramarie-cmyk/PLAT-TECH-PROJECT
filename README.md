@@ -185,7 +185,7 @@ See [PROJECT_DOCS.md](PROJECT_DOCS.md) for the architecture and API testing guid
 
 ## Contributing
 
-We welcome contributions! See [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines.
+We welcome contributions! See the [contribution guide](docs/CONTRIBUTING.md) for guidelines.
 
 1. Fork the repository
 2. Create a feature branch (`git checkout -b feature/amazing-feature`)
